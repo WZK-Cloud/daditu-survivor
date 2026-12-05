@@ -213,6 +213,18 @@ canvas { display:block; background:#0a1418; touch-action:none; }
     0%,100% { box-shadow:0 0 25px #ff404080; transform:scale(1); }
     50% { box-shadow:0 0 40px #ff4040b0; transform:scale(1.05); }
 }
+/* 地形徽章：进入草地/沙漠/雪地时显示 */
+.biome-badge {
+    position:absolute; bottom:330px; left:12px;
+    background:linear-gradient(135deg,rgba(16,34,40,0.94),rgba(10,22,28,0.94));
+    border:2px solid rgba(126,214,223,0.4); border-radius:20px;
+    padding:3px 12px; color:#9fd8e0; font-weight:bold;
+    font-size:clamp(0.62rem,2.6vw,0.76rem); letter-spacing:1px;
+    z-index:10; pointer-events:none; display:none; align-items:center; gap:6px;
+    box-shadow:0 0 18px rgba(0,0,0,0.55);
+    transition:color .25s, border-color .25s;
+}
+.biome-badge.show { display:flex; }
 .mj-combo { position:absolute; top:20%; left:50%; transform:translateX(-50%); font-size:clamp(2rem,8vw,4rem); font-weight:bold; color:#ffffff; text-shadow:0 0 20px #ffffff, 0 0 40px #ffcc00, 0 4px 8px black; letter-spacing:4px; z-index:25; pointer-events:none; opacity:0; transition:opacity 0.2s; font-family:'Courier New', monospace; }
 .mj-combo.show { opacity:1; }
 #errorBox { position:fixed; top:0; left:0; right:0; background:rgba(200,0,0,0.9); color:#fff; padding:10px; font-size:12px; z-index:9999; display:none; white-space:pre-wrap; max-height:50vh; overflow:auto; }
@@ -1172,7 +1184,7 @@ body.modal-open { overflow:hidden; }
 .achievement-toast { z-index:950; }
 .settings-saved-tip { z-index:950; }
 /* 安全区补全：左下徽章、AI 指示条、教学卡、主菜单 */
-.ai-power-badge, .mj-badge, .heavy-badge, .weapon-badge, .fuel-badge, .immortal-badge, .flame-badge, .difficulty-badge { left:max(12px, env(safe-area-inset-left)); }
+.ai-power-badge, .mj-badge, .heavy-badge, .weapon-badge, .fuel-badge, .immortal-badge, .flame-badge, .difficulty-badge, .biome-badge { left:max(12px, env(safe-area-inset-left)); }
 .ai-indicator { bottom:max(20px, env(safe-area-inset-bottom)); }
 #tutorialTrack { left:max(12px, env(safe-area-inset-left)); }
 .menu-left { padding-left:max(clamp(20px, 5vw, 48px), env(safe-area-inset-left)); }
@@ -1531,6 +1543,7 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
         <div class="immortal-badge" id="immortalBadge">🧙 <span data-i18n="immortalBadgeName">仙人形态</span> <span id="immortalTimer">12.0</span>s</div>
         <div class="flame-badge" id="flameBadge">🔥 <span data-i18n="flameBadgeName">火焰附魔</span> ×<span id="flameLevelDisplay">1</span></div>
         <div class="difficulty-badge" id="difficultyBadge">💀 困难模式</div>
+        <div class="biome-badge" id="biomeBadge">🗺️ 原野</div>
         <div class="heavy-badge" id="heavyBadge">⚔️ <span data-i18n="heavyBadgeName">破甲:</span> <span id="heavyBonusDisplay">0</span></div>
         <div class="weapon-badge" id="weaponBadge">⚔️ <span id="weaponNameDisplay">大剑</span></div>
         <div id="storyObjective"><span class="obj-chapter" id="storyObjChapter"></span><span class="obj-time" id="storyObjTime"></span><span class="obj-kill" id="storyObjKills"></span></div>
@@ -5163,6 +5176,181 @@ window.addEventListener('unhandledrejection', function(e){
     let killFlash = 0;
     let gridPattern = null;
 
+    // ========== 地形（生物群系） ==========
+    // 世界底层仍是原来的青色荒地，上面叠三块有独立观感与移速修正的区域
+    const BIOMES = {
+        base:   { key:'base',  speed:1.00, tint:'rgba(10,20,24,0)' },
+        grass:  { key:'grass', speed:1.10, fill:'#1c4526', edge:'rgba(58,140,78,0.55)', tuft:'#4fbf6a', ripple:null },
+        desert: { key:'desert',speed:0.92, fill:'#4a3a1c', edge:'rgba(196,158,84,0.5)', tuft:null, ripple:'#d8b878' },
+        snow:   { key:'snow',  speed:0.90, fill:'#2b4450', edge:'rgba(186,226,240,0.5)', tuft:null, ripple:'#dff4ff' }
+    };
+    const BIOME_TEXT = {
+        zh:{ base:'原野 · 无修正', grass:'草地 · 移速 +10%', desert:'沙漠 · 移速 -8%', snow:'雪地 · 移速 -10%' },
+        en:{ base:'Wasteland · no modifier', grass:'Grassland · +10% speed', desert:'Desert · -8% speed', snow:'Snowfield · -10% speed' },
+        ja:{ base:'原野 · 補正なし', grass:'草原 · 移動+10%', desert:'砂漠 · 移動-8%', snow:'雪原 · 移動-10%' },
+        ko:{ base:'황야 · 보정 없음', grass:'초원 · 이동 +10%', desert:'사막 · 이동 -8%', snow:'설원 · 이동 -10%' },
+        es:{ base:'Páramo · sin mod.', grass:'Pradera · +10% velocidad', desert:'Desierto · -8% velocidad', snow:'Nieve · -10% velocidad' },
+        fr:{ base:'Friche · sans modif.', grass:'Prairie · +10% vitesse', desert:'Désert · -8% vitesse', snow:'Neige · -10% vitesse' },
+        de:{ base:'Ödland · kein Bonus', grass:'Wiese · +10% Tempo', desert:'Wüste · -8% Tempo', snow:'Schnee · -10% Tempo' },
+        ru:{ base:'Пустошь · без модиф.', grass:'Луг · +10% скорости', desert:'Пустыня · -8% скорости', snow:'Снега · -10% скорости' }
+    };
+    let biomeBlobs = [];
+    let worldGroundCanvas = null;
+    let currentBiomeKey = 'base';
+    let biomeBadgeEl = null;
+
+    function biomeText(key){
+        const table = BIOME_TEXT[I18N.getLang()] || BIOME_TEXT.en;
+        return table[key] || table.base;
+    }
+    // 固定布局：每次开局重新生成一次，保证同一局内位置不变
+    function layoutBiomes(){
+        biomeBlobs = [
+            { key:'grass',  x:720,  y:640,  rx:640, ry:500, rot:-0.22 },
+            { key:'desert', x:2280, y:1430, rx:720, ry:540, rot: 0.34 },
+            { key:'snow',   x:2320, y:560,  rx:580, ry:620, rot:-0.12 }
+        ];
+    }
+    // 返回坐标所在 biome（椭圆判定，带轻微内缩避免边缘抖动）
+    function biomeAt(x, y){
+        for(const b of biomeBlobs){
+            const dx = x - b.x, dy = y - b.y;
+            const cos = Math.cos(-b.rot), sin = Math.sin(-b.rot);
+            const lx = dx*cos - dy*sin, ly = dx*sin + dy*cos;
+            if((lx*lx)/(b.rx*b.rx) + (ly*ly)/(b.ry*b.ry) <= 1) return b.key;
+        }
+        return 'base';
+    }
+    function biomeSpeedAt(x, y){
+        const b = BIOMES[biomeAt(x, y)];
+        return b ? b.speed : 1;
+    }
+    // 把三块地形烘焙成一张半分辨率的世界贴图，每帧只贴可视区域
+    function buildWorldGround(){
+        if(!biomeBlobs.length) layoutBiomes();
+        const SCALE = 0.5;
+        const cvs = document.createElement('canvas');
+        cvs.width = Math.ceil(WORLD_WIDTH * SCALE);
+        cvs.height = Math.ceil(WORLD_HEIGHT * SCALE);
+        const g = cvs.getContext('2d');
+        g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+        let seed = 20261205;
+        const rnd = ()=>{ seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+
+        biomeBlobs.forEach(b=>{
+            const cfg = BIOMES[b.key];
+            g.save();
+            g.translate(b.x, b.y);
+            g.rotate(b.rot);
+            // 底色：中心实、边缘渐隐，接壤处自然过渡
+            const grad = g.createRadialGradient(0, 0, Math.min(b.rx, b.ry) * 0.35, 0, 0, Math.max(b.rx, b.ry));
+            grad.addColorStop(0, cfg.fill);
+            grad.addColorStop(0.72, cfg.fill);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            g.save();
+            g.scale(1, b.ry / b.rx);
+            g.beginPath(); g.arc(0, 0, b.rx, 0, Math.PI*2);
+            g.fillStyle = grad; g.fill();
+            g.restore();
+            // 边界不画硬线，靠上面那层渐变自然过渡
+            // 纹理：草簇 / 沙纹 / 雪点，全部裁剪在椭圆内
+            g.save();
+            g.beginPath(); g.ellipse(0, 0, b.rx*0.96, b.ry*0.96, 0, 0, Math.PI*2); g.clip();
+            // 明暗斑块：避免整块地形是一团纯色
+            {
+                const light = b.key === 'snow' ? '210,240,255' : b.key === 'desert' ? '232,198,132' : '112,212,132';
+                for(let i=0;i<14;i++){
+                    const a = rnd()*Math.PI*2, r = Math.sqrt(rnd());
+                    const px = Math.cos(a)*b.rx*r, py = Math.sin(a)*b.ry*r;
+                    const rad = 60 + rnd()*170;
+                    const pg = g.createRadialGradient(px, py, 0, px, py, rad);
+                    const alpha = 0.04 + rnd()*0.05;
+                    pg.addColorStop(0, `rgba(${light},${alpha})`);
+                    pg.addColorStop(1, `rgba(${light},0)`);
+                    g.fillStyle = pg;
+                    g.beginPath(); g.arc(px, py, rad, 0, Math.PI*2); g.fill();
+                }
+            }
+            if(b.key === 'grass'){
+                for(let i=0;i<520;i++){
+                    const a = rnd()*Math.PI*2, r = Math.sqrt(rnd());
+                    const px = Math.cos(a)*b.rx*r, py = Math.sin(a)*b.ry*r;
+                    const h = 4 + rnd()*7;
+                    g.strokeStyle = `rgba(86,190,110,${0.16 + rnd()*0.22})`;
+                    g.lineWidth = 1.4;
+                    g.beginPath();
+                    g.moveTo(px, py);
+                    g.lineTo(px + (rnd()-0.5)*3, py - h);
+                    g.stroke();
+                }
+            } else if(b.key === 'desert'){
+                for(let i=0;i<90;i++){
+                    const a = rnd()*Math.PI*2, r = Math.sqrt(rnd());
+                    const px = Math.cos(a)*b.rx*r, py = Math.sin(a)*b.ry*r;
+                    const len = 30 + rnd()*70;
+                    g.strokeStyle = `rgba(216,184,120,${0.10 + rnd()*0.14})`;
+                    g.lineWidth = 1.6;
+                    g.beginPath();
+                    g.moveTo(px, py);
+                    g.quadraticCurveTo(px + len*0.5, py - 9, px + len, py);
+                    g.stroke();
+                }
+            } else if(b.key === 'snow'){
+                for(let i=0;i<420;i++){
+                    const a = rnd()*Math.PI*2, r = Math.sqrt(rnd());
+                    const px = Math.cos(a)*b.rx*r, py = Math.sin(a)*b.ry*r;
+                    g.fillStyle = `rgba(226,246,255,${0.10 + rnd()*0.22})`;
+                    g.beginPath(); g.arc(px, py, 0.8 + rnd()*1.8, 0, Math.PI*2); g.fill();
+                }
+                for(let i=0;i<26;i++){
+                    const a = rnd()*Math.PI*2, r = Math.sqrt(rnd());
+                    const px = Math.cos(a)*b.rx*r, py = Math.sin(a)*b.ry*r;
+                    g.strokeStyle = `rgba(198,232,248,${0.10 + rnd()*0.10})`;
+                    g.lineWidth = 1.2;
+                    g.beginPath();
+                    g.moveTo(px, py);
+                    g.lineTo(px + 18 + rnd()*26, py + (rnd()-0.5)*16);
+                    g.stroke();
+                }
+            }
+            g.restore();
+            g.restore();
+        });
+        worldGroundCanvas = cvs;
+        currentBiomeKey = 'base';
+    }
+    // 地形贴图跟随镜头，只贴屏幕覆盖的那块
+    function drawWorldGround(w, h){
+        if(!worldGroundCanvas) return;
+        const SCALE = 0.5;
+        const sx = Math.max(0, camera.x * SCALE);
+        const sy = Math.max(0, camera.y * SCALE);
+        const sw = Math.min(worldGroundCanvas.width - sx, w * SCALE);
+        const sh = Math.min(worldGroundCanvas.height - sy, h * SCALE);
+        if(sw <= 0 || sh <= 0) return;
+        ctx.drawImage(worldGroundCanvas, sx, sy, sw, sh, 0, 0, sw / SCALE, sh / SCALE);
+    }
+    function updateBiomeBadge(force){
+        if(!player) return;
+        const key = biomeAt(player.x, player.y);
+        if(key === currentBiomeKey && !force) return;
+        currentBiomeKey = key;
+        if(!biomeBadgeEl) biomeBadgeEl = document.getElementById('biomeBadge');
+        if(!biomeBadgeEl) return;
+        const cfg = BIOMES[key];
+        biomeBadgeEl.textContent = (key === 'grass' ? '🌿 ' : key === 'desert' ? '🏜️ ' : key === 'snow' ? '❄️ ' : '🗺️ ') + biomeText(key);
+        biomeBadgeEl.classList.toggle('show', key !== 'base');
+        biomeBadgeEl.style.borderColor = key === 'base' ? 'rgba(126,214,223,0.4)'
+            : key === 'grass' ? 'rgba(86,190,110,0.75)'
+            : key === 'desert' ? 'rgba(216,184,120,0.75)'
+            : 'rgba(198,232,248,0.8)';
+        biomeBadgeEl.style.color = key === 'base' ? '#9fd8e0'
+            : key === 'grass' ? '#8ff0a6'
+            : key === 'desert' ? '#f0d79a'
+            : '#dcf6ff';
+        if(cfg) biomeBadgeEl.dataset.biome = key;
+    }
+
     let touchMoveActive=false, touchMoveId=null;
     let touchMoveStartX=0, touchMoveStartY=0, touchMoveCurrentX=0, touchMoveCurrentY=0;
     const touchMaxDist = 80;
@@ -5444,6 +5632,12 @@ window.addEventListener('unhandledrejection', function(e){
         for(let i=0;i<6;i++){
             nebulas.push({ x: Math.random()*WORLD_WIDTH, y: Math.random()*WORLD_HEIGHT, radius: 200+Math.random()*300, hue: 180 + Math.random()*60, phase: Math.random()*Math.PI*2, speed: 0.001 + Math.random()*0.002 });
         }
+
+        // 地形：重新布局并烘焙贴图（草地/沙漠/雪地）
+        layoutBiomes();
+        buildWorldGround();
+        currentBiomeKey = 'base';
+        updateBiomeBadge(true);
 
         aiState = {displayMode:'hunt',strafeDir:Math.random()<0.5?1:-1,strafeTimer:0,lastAttackFrame:-999,positionHistory:[],panicTimer:0,lockedTarget:null,lockTimer:0,retreatTimer:0,retreatDir:{x:0,y:0},lastDangerLevel:0,moveDir:{x:0,y:0},modeLockTimer:0,lastMode:'hunt',attackAttempts:0,hitCount:0};
 
@@ -8973,8 +9167,10 @@ window.addEventListener('unhandledrejection', function(e){
         const immortalSpeedMult = player.immortalActive ? 2 : 1;
         const auraSlow = player.auraSlowFactor || 1.0;
         if(dx!==0||dy!==0){
-            player.x += dx*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMult*auraSlow*challengeHeatSpeedFactor;
-            player.y += dy*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMult*auraSlow*challengeHeatSpeedFactor;
+            const biomeSpd = biomeSpeedAt(player.x, player.y);
+            player.x += dx*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMult*auraSlow*challengeHeatSpeedFactor*biomeSpd;
+            player.y += dy*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMult*auraSlow*challengeHeatSpeedFactor*biomeSpd;
+            updateBiomeBadge();
             if(!swingAnim.active && !isMouseMoving() && !Settings.get('mouseFacing')) player.facing = Math.atan2(dy,dx);
         }
         player.x = Math.max(PLAYER_RADIUS, Math.min(WORLD_WIDTH-PLAYER_RADIUS, player.x));
@@ -9907,8 +10103,9 @@ window.addEventListener('unhandledrejection', function(e){
             }
             const immortalSpeedMultAI = player.immortalActive ? 2 : 1;
             const auraSlowAI = player.auraSlowFactor || 1.0;
-            player.x += aiState.moveDir.x*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMultAI*auraSlowAI*challengeHeatSpeedFactor;
-            player.y += aiState.moveDir.y*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMultAI*auraSlowAI*challengeHeatSpeedFactor;
+            player.x += aiState.moveDir.x*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMultAI*auraSlowAI*challengeHeatSpeedFactor*biomeSpeedAt(player.x, player.y);
+            player.y += aiState.moveDir.y*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMultAI*auraSlowAI*challengeHeatSpeedFactor*biomeSpeedAt(player.x, player.y);
+            updateBiomeBadge();
         }
         player.x = Math.max(PLAYER_RADIUS, Math.min(WORLD_WIDTH-PLAYER_RADIUS, player.x));
         player.y = Math.max(PLAYER_RADIUS, Math.min(WORLD_HEIGHT-PLAYER_RADIUS, player.y));
@@ -11104,6 +11301,9 @@ window.addEventListener('unhandledrejection', function(e){
         
         ctx.fillStyle = '#0a1418';
         ctx.fillRect(-20,-20,w+40,h+40);
+
+        // 地形层：草地/沙漠/雪地，贴在网格与星云之下
+        drawWorldGround(w, h);
         
         for(const nb of nebulas){
             const nx = nb.x - camera.x;
@@ -12687,6 +12887,7 @@ window.addEventListener('unhandledrejection', function(e){
         // 隐藏状态下也要重绘，否则切换语言后要手动重开面板才会更新
         renderChallengePanel();
         updateAchievementUI();
+        updateBiomeBadge(true);
         if(settingsPanel && settingsPanel.classList.contains('show')) renderSettingsPanel();
         if(gameListPanel && gameListPanel.classList.contains('show')) renderGameList();
         if(gameOver) updateDeathStats();
