@@ -832,6 +832,35 @@ input[type="range"].settings-slider::-moz-range-thumb {
 .story-title { font-size:clamp(1.25rem,4.8vw,2rem); color:#f5e56b; font-weight:bold; letter-spacing:2px; text-shadow:0 0 20px #f5e56b80, 0 3px 8px black; }
 .story-sub { font-size:clamp(0.64rem,2.3vw,0.82rem); color:#b0e0d6; margin-top:4px; letter-spacing:1px; }
 .story-chapters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:10px; width:100%; max-width:920px; max-height:72vh; overflow-y:auto; padding:2px 4px 8px; grid-auto-rows:max-content; align-content:start; }
+/* ===== 可拖动的关卡大地图 ===== */
+.story-map-wrap { width:min(1080px,100%); flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; }
+.story-map-viewport { position:relative; flex:1 1 auto; min-height:240px; height:min(62vh,600px); border-radius:18px; overflow:hidden; border:1px solid rgba(126,214,223,0.22); background:#04121a; box-shadow:inset 0 0 70px rgba(0,0,0,0.7), 0 12px 30px rgba(0,0,0,0.4); touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; }
+.story-map-viewport.dragging { cursor:grabbing; }
+.story-map-world { position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform; }
+.story-map-bg { position:absolute; left:0; top:0; width:100%; height:100%; display:block; pointer-events:none; }
+.story-map-paths { position:absolute; left:0; top:0; overflow:visible; pointer-events:none; }
+.story-map-layer { position:absolute; left:0; top:0; width:100%; height:100%; }
+.story-map-layer .map-node { position:absolute; transform:translate(-50%,-50%); }
+.story-map-layer .map-node:not(.locked):hover,
+.story-map-layer .map-node:not(.locked):focus-visible { transform:translate(-50%,-50%) scale(1.07); }
+.story-map-chapter-label { position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; gap:2px; padding:5px 12px; border-radius:12px; border:1px solid rgba(126,214,223,0.35); background:linear-gradient(135deg, rgba(10,30,34,0.92), rgba(6,18,22,0.94)); color:#dff1ea; white-space:nowrap; pointer-events:none; box-shadow:0 6px 16px rgba(0,0,0,0.45); }
+.story-map-chapter-label .ch-no { font-size:0.58rem; letter-spacing:2px; color:#7ed6df; }
+.story-map-chapter-label .ch-name { font-size:0.86rem; font-weight:bold; letter-spacing:1px; }
+.story-map-chapter-label .ch-stars { font-size:0.6rem; color:#f5e56b; font-family:'Courier New',monospace; }
+.story-map-chapter-label .ch-reward { font-size:0.6rem; color:#a8d8c8; }
+.story-map-chapter-label .ch-lore { font-size:0.6rem; line-height:1.4; color:#9fc4c4; max-width:220px; white-space:normal; }
+.story-map-chapter-label.locked { opacity:0.5; filter:grayscale(0.5); }
+.story-map-chapter-label.done { border-color:rgba(126,214,160,0.5); }
+.story-map-tip { text-align:center; color:#8fb8b8; font-size:clamp(0.6rem,2.1vw,0.72rem); letter-spacing:1px; }
+.story-map-zoom { position:absolute; right:10px; bottom:10px; display:flex; flex-direction:column; gap:6px; z-index:4; }
+.story-map-zoom button { width:36px; height:36px; border-radius:10px; border:1px solid rgba(126,214,223,0.38); background:rgba(8,26,32,0.85); color:#cdeee9; font-family:inherit; font-size:1rem; font-weight:bold; line-height:1; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.4); }
+.story-map-zoom button:active { transform:translateY(2px); }
+.story-map-zoom button:disabled { opacity:0.32; cursor:default; transform:none; }
+@media (max-width:640px) {
+    .story-map-viewport { height:min(56vh,480px); }
+    .story-map-chapter-label .ch-name { font-size:0.76rem; }
+    .story-map-zoom button { width:32px; height:32px; }
+}
 .story-chapter:last-child { grid-column:auto; }
 .story-chapter:last-child .story-levels { width:auto; max-width:none; margin:0; }
 .story-chapter { flex:0 0 auto; position:relative; overflow:hidden; border:2px solid #3b6b6b; border-radius:16px; background:
@@ -1672,7 +1701,22 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
                 <span class="legend-star-total" id="storyStarTotal">★ 0 / 150</span>
             </div>
         </div>
-        <div class="story-chapters" id="storyChapters"></div>
+        <div class="story-map-wrap">
+            <div class="story-map-viewport" id="storyMapViewport">
+                <div class="story-map-world" id="storyMapWorld">
+                    <canvas class="story-map-bg" id="storyMapBg"></canvas>
+                    <svg class="story-map-paths" id="storyMapPaths" xmlns="http://www.w3.org/2000/svg"></svg>
+                    <div class="story-map-layer" id="storyMapLabels"></div>
+                    <div class="story-map-layer" id="storyMapNodes"></div>
+                </div>
+                <div class="story-map-zoom">
+                    <button id="storyMapZoomOut" type="button" aria-label="缩小">−</button>
+                    <button id="storyMapZoomIn" type="button" aria-label="放大">+</button>
+                    <button id="storyMapRecenter" type="button" aria-label="回到当前关">◎</button>
+                </div>
+            </div>
+            <div class="story-map-tip" data-i18n="storyMapDragHint">拖动地图查看全部关卡 · 点击关卡开始</div>
+        </div>
         <button id="closeStoryBtn" data-i18n="storyBackMenu">返回主菜单</button>
     </div>
 
@@ -2483,6 +2527,7 @@ const I18N = (function(){
             storyLevelClear:'关卡完成！', storyLevelFail:'关卡失败',
             storyClearSub:'用时 {t}s · 击杀 {k}', storyFailSub:'目标 {n} 击杀，还差 {d}',
             storyMapTitle:'🗺️ 关卡地图', storyMapSubtitle:'十章 · 每章五关 · 三星评价与最佳记录',
+        storyMapDragHint:'拖动地图查看全部关卡 · 点击关卡开始',
             storyStarRule:'★ 通关 · ★★ 限时内 · ★★★ 无伤', storyStarRuleTime:'★ 通关 · ★★ {t}s 内 · ★★★ 无伤', storyStarPar:'三星条件：{t}s 内通关且不受伤',
             storyStatTime:'用时', storyStatKills:'击杀', storyStatDamage:'受伤', storyStatBest:'最佳',
             storyNoStars:'本关失败，未获得星星', storyPerfect:'完美通关！三星达成', storyNewRecord:'新纪录！',
@@ -2670,6 +2715,7 @@ const I18N = (function(){
             storyLevelClear:'Stage Clear!', storyLevelFail:'Stage Failed',
             storyClearSub:'Time {t}s · Kills {k}', storyFailSub:'Target {n} kills · {d} short',
             storyMapTitle:'🗺️ Level Map', storyMapSubtitle:'10 chapters · 5 stages each · 3-star rating & best records',
+        storyMapDragHint:'Drag to explore all stages · tap a stage to start',
             storyStarRule:'★ Clear · ★★ Under par time · ★★★ No damage', storyStarRuleTime:'★ Clear · ★★ Under {t}s · ★★★ No damage', storyStarPar:'3-star: clear under {t}s with no damage',
             storyStatTime:'Time', storyStatKills:'Kills', storyStatDamage:'Damage', storyStatBest:'Best',
             storyNoStars:'Level failed — no stars earned', storyPerfect:'Perfect clear! 3 stars', storyNewRecord:'New record!',
@@ -2857,6 +2903,7 @@ const I18N = (function(){
             storyLevelClear:'ステージクリア！', storyLevelFail:'ステージ失敗',
             storyClearSub:'タイム {t}s · 撃破 {k}', storyFailSub:'目標 {n} 撃破、あと {d}',
             storyMapTitle:'🗺️ ステージマップ', storyMapSubtitle:'10章 · 各5ステージ · 3つ星評価とベスト記録',
+        storyMapDragHint:'ドラッグで全ステージを表示 · ステージをタップで開始',
             storyStarRule:'★ クリア · ★★ 制限時間内 · ★★★ ノーダメージ', storyStarRuleTime:'★ クリア · ★★ {t}s 以内 · ★★★ ノーダメージ', storyStarPar:'3つ星条件：{t}s 以内にクリア＆被弾なし',
             storyStatTime:'タイム', storyStatKills:'撃破', storyStatDamage:'被弾', storyStatBest:'ベスト',
             storyNoStars:'失敗 — 星を獲得できませんでした', storyPerfect:'パーフェクトクリア！3つ星', storyNewRecord:'新記録！',
@@ -3044,6 +3091,7 @@ const I18N = (function(){
             storyLevelClear:'스테이지 클리어!', storyLevelFail:'스테이지 실패',
             storyClearSub:'시간 {t}s · 처치 {k}', storyFailSub:'목표 {n} 처치, {d} 부족',
             storyMapTitle:'🗺️ 스테이지 맵', storyMapSubtitle:'10개 챕터 · 각 5개 스테이지 · 3성 평가와 최고 기록',
+        storyMapDragHint:'드래그해 모든 스테이지 보기 · 스테이지 클릭으로 시작',
             storyStarRule:'★ 클리어 · ★★ 제한 시간 내 · ★★★ 무피해', storyStarRuleTime:'★ 클리어 · ★★ {t}s 이내 · ★★★ 무피해', storyStarPar:'3성 조건: {t}s 내 클리어 및 무피해',
             storyStatTime:'시간', storyStatKills:'처치', storyStatDamage:'피해', storyStatBest:'최고',
             storyNoStars:'실패 — 별을 얻지 못했습니다', storyPerfect:'퍼펙트 클리어! 3성', storyNewRecord:'신기록!',
@@ -3231,6 +3279,7 @@ const I18N = (function(){
             storyLevelClear:'¡Nivel superado!', storyLevelFail:'Nivel fallido',
             storyClearSub:'Tiempo {t}s · Bajas {k}', storyFailSub:'Objetivo {n} bajas · faltan {d}',
             storyMapTitle:'🗺️ Mapa de niveles', storyMapSubtitle:'10 capítulos · 5 niveles cada uno · 3 estrellas y mejores récords',
+        storyMapDragHint:'Arrastra para ver todos los niveles · toca uno para empezar',
             storyStarRule:'★ Completar · ★★ Bajo el tiempo · ★★★ Sin daño', storyStarRuleTime:'★ Completar · ★★ En {t}s · ★★★ Sin daño', storyStarPar:'3 estrellas: completar en {t}s sin daño',
             storyStatTime:'Tiempo', storyStatKills:'Bajas', storyStatDamage:'Daño', storyStatBest:'Mejor',
             storyNoStars:'Nivel fallido — sin estrellas', storyPerfect:'¡Victoria perfecta! 3 estrellas', storyNewRecord:'¡Nuevo récord!',
@@ -3418,6 +3467,7 @@ const I18N = (function(){
             storyLevelClear:'Niveau terminé !', storyLevelFail:'Niveau échoué',
             storyClearSub:'Temps {t}s · Éliminés {k}', storyFailSub:'Objectif {n} éliminés · il manque {d}',
             storyMapTitle:'🗺️ Carte des niveaux', storyMapSubtitle:'10 chapitres · 5 niveaux chacun · 3 étoiles et meilleurs records',
+        storyMapDragHint:'Glissez pour voir tous les niveaux · touchez pour commencer',
             storyStarRule:'★ Terminer · ★★ Sous le temps · ★★★ Sans dégâts', storyStarRuleTime:'★ Terminer · ★★ En {t}s · ★★★ Sans dégâts', storyStarPar:'3 étoiles : terminer en {t}s sans dégâts',
             storyStatTime:'Temps', storyStatKills:'Éliminés', storyStatDamage:'Dégâts', storyStatBest:'Record',
             storyNoStars:'Niveau échoué — aucune étoile', storyPerfect:'Victoire parfaite ! 3 étoiles', storyNewRecord:'Nouveau record !',
@@ -3605,6 +3655,7 @@ const I18N = (function(){
             storyLevelClear:'Level geschafft!', storyLevelFail:'Level gescheitert',
             storyClearSub:'Zeit {t}s · Kills {k}', storyFailSub:'Ziel {n} Kills · {d} fehlen',
             storyMapTitle:'🗺️ Levelkarte', storyMapSubtitle:'10 Kapitel · je 5 Level · 3-Sterne-Wertung und Bestwerte',
+        storyMapDragHint:'Ziehen, um alle Level zu sehen · Level antippen zum Start',
             storyStarRule:'★ Abschluss · ★★ Unter Zeit · ★★★ Ohne Schaden', storyStarRuleTime:'★ Abschluss · ★★ Unter {t}s · ★★★ Ohne Schaden', storyStarPar:'3 Sterne: in {t}s abschließen, ohne Schaden',
             storyStatTime:'Zeit', storyStatKills:'Kills', storyStatDamage:'Schaden', storyStatBest:'Bestwert',
             storyNoStars:'Level fehlgeschlagen — keine Sterne', storyPerfect:'Perfekter Abschluss! 3 Sterne', storyNewRecord:'Neuer Rekord!',
@@ -3792,6 +3843,7 @@ const I18N = (function(){
             storyLevelClear:'Уровень пройден!', storyLevelFail:'Уровень провален',
             storyClearSub:'Время {t}s · Убито {k}', storyFailSub:'Цель {n} убийств · не хватает {d}',
             storyMapTitle:'🗺️ Карта уровней', storyMapSubtitle:'10 глав · по 5 уровней · 3 звезды и лучшие рекорды',
+        storyMapDragHint:'Перетащите, чтобы увидеть все уровни · нажмите на уровень',
             storyStarRule:'★ Прохождение · ★★ В пределах времени · ★★★ Без урона', storyStarRuleTime:'★ Прохождение · ★★ За {t}s · ★★★ Без урона', storyStarPar:'3 звезды: пройти за {t}s без урона',
             storyStatTime:'Время', storyStatKills:'Убито', storyStatDamage:'Урон', storyStatBest:'Рекорд',
             storyNoStars:'Уровень провален — звёзд нет', storyPerfect:'Идеальное прохождение! 3 звезды', storyNewRecord:'Новый рекорд!',
@@ -4247,7 +4299,16 @@ window.addEventListener('unhandledrejection', function(e){
     const difficultyBadge = document.getElementById('difficultyBadge');
     const storyModeBtn = document.getElementById('storyModeBtn');
     const storyPanel = document.getElementById('storyPanel');
-    const storyChaptersEl = document.getElementById('storyChapters');
+    const storyChaptersEl = document.getElementById('storyMapViewport');
+    const storyMapViewport = document.getElementById('storyMapViewport');
+    const storyMapWorld = document.getElementById('storyMapWorld');
+    const storyMapBg = document.getElementById('storyMapBg');
+    const storyMapPaths = document.getElementById('storyMapPaths');
+    const storyMapLabels = document.getElementById('storyMapLabels');
+    const storyMapNodes = document.getElementById('storyMapNodes');
+    const storyMapZoomIn = document.getElementById('storyMapZoomIn');
+    const storyMapZoomOut = document.getElementById('storyMapZoomOut');
+    const storyMapRecenter = document.getElementById('storyMapRecenter');
     const storyProgressText = document.getElementById('storyProgressText');
     const storyProgressFill = document.getElementById('storyProgressFill');
     const storyStarLegend = document.getElementById('storyStarLegend');
@@ -4499,12 +4560,36 @@ window.addEventListener('unhandledrejection', function(e){
         zh: {
             chapters:['血月沼泽','钢铁王座','风暴穹顶','虚空回廊','终焉神域'],
             bosses:['荒原巨像','枯林巫后','熔岩暴君','霜铠守卫','深渊主宰','血月女皇','钢铁泰坦','风暴之眼','虚空吞噬者','终焉之神'],
-            boons:['击杀回复 +10%','最大生命 +2','攻击速度 +12%','伤害 +1','全属性 +10%']
+            boons:['击杀回复 +10%','最大生命 +2','攻击速度 +12%','伤害 +1','全属性 +10%'],
+            lore:[
+                '裂缝里渗出低语，像有人在地底数着你走过的每一步。',
+                '枯死的林子仍有回声，跟着你的脚步一唱一和。',
+                '裂谷喷着热气，脚下的沙被烤成一层薄薄的壳。',
+                '冰层下封着一座旧城，窗后的影子还没散场。',
+                '城门的大钟停在最后一响，钟摆却还在动。',
+                '血月压得很低，沼泽每一口呼吸都带着铁锈味。',
+                '王座锈成了褐色，坐上去的人一个也没走下来。',
+                '穹顶之上，雷声像无数把刀在互相磨。',
+                '回廊没有尽头，只有你自己的脚步声越来越轻。',
+                '神的残骸铺成地面，你踩的每一寸都曾是祂的一部分。'
+            ]
         },
         en: {
             chapters:['Bloodmoon Marsh','Iron Throne','Storm Vault','Void Gallery','Divine Ruin'],
             bosses:['Wasteland Colossus','Hollowwood Witch','Magma Tyrant','Frostguard','Abyss Overlord','Bloodmoon Empress','Iron Titan','Eye of the Storm','Void Devourer','God of the End'],
-            boons:['Lifesteal +10%','Max HP +2','Attack speed +12%','Damage +1','All stats +10%']
+            boons:['Lifesteal +10%','Max HP +2','Attack speed +12%','Damage +1','All stats +10%'],
+            lore:[
+                'Whispers seep from the cracks, counting every step you take.',
+                'The dead woods still echo, singing along with your footsteps.',
+                'The rift breathes heat; the sand bakes into a thin crust.',
+                'An old city sleeps under the ice, its windows still watching.',
+                'The gate bell stopped at its final toll — the pendulum has not.',
+                'The blood moon hangs low; every breath here tastes of rust.',
+                'The throne has rusted brown. No one who sat on it came down.',
+                'Above the vault, thunder grinds like a thousand blades.',
+                'The gallery never ends — only your footsteps grow quieter.',
+                'The ground is a god\u2019s remains. Every step was once part of Him.'
+            ]
         },
         ja: {
             chapters:['血月の沼','鋼鉄の玉座','嵐の穹頂','虚空回廊','終焉の神域'],
@@ -4817,6 +4902,12 @@ window.addEventListener('unhandledrejection', function(e){
             if(list[c - 5]) return list[c - 5];
         }
         return I18N.t('ch' + (c+1) + 'Name');
+    }
+    // 每章的导语：只提供中英两版，其它语言回落到英文
+    function storyChapterLore(c){
+        const pack = storyExtraText();
+        const arr = (pack && pack.lore) || (STORY_EXTRA_TEXT.en && STORY_EXTRA_TEXT.en.lore) || [];
+        return arr[c] || '';
     }
     // 追加武器在剧情模式中的解锁门槛：通关第 N 章后进入武器池（不占用章节奖励槽）
     const STORY_EXTRA_WEAPONS = [
@@ -5177,12 +5268,12 @@ window.addEventListener('unhandledrejection', function(e){
     let gridPattern = null;
 
     // ========== 地形（生物群系） ==========
-    // 世界底层仍是原来的青色荒地，上面叠三块有独立观感与移速修正的区域
+    // 世界底层：整张地图只铺一种地形，具体是哪种由本局关卡决定
     const BIOMES = {
         base:   { key:'base',  speed:1.00, tint:'rgba(10,20,24,0)' },
         grass:  { key:'grass', speed:1.10, fill:'#1c4526', edge:'rgba(58,140,78,0.55)', tuft:'#4fbf6a', ripple:null },
-        desert: { key:'desert',speed:0.92, fill:'#4a3a1c', edge:'rgba(196,158,84,0.5)', tuft:null, ripple:'#d8b878' },
-        snow:   { key:'snow',  speed:0.90, fill:'#2b4450', edge:'rgba(186,226,240,0.5)', tuft:null, ripple:'#dff4ff' }
+        desert: { key:'desert',speed:0.92, fill:'#8a6a33', edge:'rgba(224,188,112,0.55)', tuft:null, ripple:'#f6dfa6' },
+        snow:   { key:'snow',  speed:0.90, fill:'#6b93a8', edge:'rgba(214,240,252,0.6)', tuft:null, ripple:'#f2fbff' }
     };
     const BIOME_TEXT = {
         zh:{ base:'原野 · 无修正', grass:'草地 · 移速 +10%', desert:'沙漠 · 移速 -8%', snow:'雪地 · 移速 -10%' },
@@ -5194,41 +5285,38 @@ window.addEventListener('unhandledrejection', function(e){
         de:{ base:'Ödland · kein Bonus', grass:'Wiese · +10% Tempo', desert:'Wüste · -8% Tempo', snow:'Schnee · -10% Tempo' },
         ru:{ base:'Пустошь · без модиф.', grass:'Луг · +10% скорости', desert:'Пустыня · -8% скорости', snow:'Снега · -10% скорости' }
     };
-    let biomeBlobs = [];
+    // 整张地图只用一种地形：每次开局由关卡决定，不再是固定三块
+    const BIOME_ORDER = ['base','grass','desert','snow'];
+    let currentBiome = 'base';
+    let pendingBiome = null;   // 开局前由模式/关卡指定
+    let lastRandomBiome = 'base';
+    let biomeBadgeKey = null;
     let worldGroundCanvas = null;
-    let currentBiomeKey = 'base';
     let biomeBadgeEl = null;
+    function biomeSpeed(){ const b = BIOMES[currentBiome]; return b ? b.speed : 1; }
+    // 关卡指定地形：优先级最高，reset 时消费一次
+    function planBiome(key){ pendingBiome = BIOMES[key] ? key : 'base'; }
+    // 普通模式：随机，但不和上一局重复（演示模式调用时传 false，不占用“上一局”记录）
+    function pickRandomBiome(track){
+        const pool = BIOME_ORDER.filter(k => k !== lastRandomBiome);
+        const key = pool[Math.floor(Math.random() * pool.length)] || 'base';
+        if(track !== false) lastRandomBiome = key;
+        return key;
+    }
+    function resolveBiome(){
+        const key = pendingBiome || pickRandomBiome();
+        pendingBiome = null;
+        return BIOMES[key] ? key : 'base';
+    }
 
     function biomeText(key){
         const table = BIOME_TEXT[I18N.getLang()] || BIOME_TEXT.en;
         return table[key] || table.base;
     }
-    // 固定布局：每次开局重新生成一次，保证同一局内位置不变
-    function layoutBiomes(){
-        biomeBlobs = [
-            { key:'grass',  x:720,  y:640,  rx:640, ry:500, rot:-0.22 },
-            { key:'desert', x:2280, y:1430, rx:720, ry:540, rot: 0.34 },
-            { key:'snow',   x:2320, y:560,  rx:580, ry:620, rot:-0.12 }
-        ];
-    }
-    // 返回坐标所在 biome（椭圆判定，带轻微内缩避免边缘抖动）
-    function biomeAt(x, y){
-        for(const b of biomeBlobs){
-            const dx = x - b.x, dy = y - b.y;
-            const cos = Math.cos(-b.rot), sin = Math.sin(-b.rot);
-            const lx = dx*cos - dy*sin, ly = dx*sin + dy*cos;
-            if((lx*lx)/(b.rx*b.rx) + (ly*ly)/(b.ry*b.ry) <= 1) return b.key;
-        }
-        return 'base';
-    }
-    function biomeSpeedAt(x, y){
-        const b = BIOMES[biomeAt(x, y)];
-        return b ? b.speed : 1;
-    }
-    // 把三块地形烘焙成一张半分辨率的世界贴图，每帧只贴可视区域
+    // 通关卡地形铺满整个世界：底色 + 明暗斑块 + 专属纹理
     function buildWorldGround(){
-        if(!biomeBlobs.length) layoutBiomes();
         const SCALE = 0.5;
+        const key = currentBiome;
         const cvs = document.createElement('canvas');
         cvs.width = Math.ceil(WORLD_WIDTH * SCALE);
         cvs.height = Math.ceil(WORLD_HEIGHT * SCALE);
@@ -5237,44 +5325,31 @@ window.addEventListener('unhandledrejection', function(e){
         let seed = 20261205;
         const rnd = ()=>{ seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
 
-        biomeBlobs.forEach(b=>{
-            const cfg = BIOMES[b.key];
-            g.save();
-            g.translate(b.x, b.y);
-            g.rotate(b.rot);
-            // 底色：中心实、边缘渐隐，接壤处自然过渡
-            const grad = g.createRadialGradient(0, 0, Math.min(b.rx, b.ry) * 0.35, 0, 0, Math.max(b.rx, b.ry));
-            grad.addColorStop(0, cfg.fill);
-            grad.addColorStop(0.72, cfg.fill);
-            grad.addColorStop(1, 'rgba(0,0,0,0)');
-            g.save();
-            g.scale(1, b.ry / b.rx);
-            g.beginPath(); g.arc(0, 0, b.rx, 0, Math.PI*2);
-            g.fillStyle = grad; g.fill();
-            g.restore();
-            // 边界不画硬线，靠上面那层渐变自然过渡
-            // 纹理：草簇 / 沙纹 / 雪点，全部裁剪在椭圆内
-            g.save();
-            g.beginPath(); g.ellipse(0, 0, b.rx*0.96, b.ry*0.96, 0, 0, Math.PI*2); g.clip();
-            // 明暗斑块：避免整块地形是一团纯色
-            {
-                const light = b.key === 'snow' ? '210,240,255' : b.key === 'desert' ? '232,198,132' : '112,212,132';
-                for(let i=0;i<14;i++){
-                    const a = rnd()*Math.PI*2, r = Math.sqrt(rnd());
-                    const px = Math.cos(a)*b.rx*r, py = Math.sin(a)*b.ry*r;
-                    const rad = 60 + rnd()*170;
-                    const pg = g.createRadialGradient(px, py, 0, px, py, rad);
-                    const alpha = 0.04 + rnd()*0.05;
-                    pg.addColorStop(0, `rgba(${light},${alpha})`);
-                    pg.addColorStop(1, `rgba(${light},0)`);
-                    g.fillStyle = pg;
-                    g.beginPath(); g.arc(px, py, rad, 0, Math.PI*2); g.fill();
-                }
+        if(key !== 'base'){
+            const cfg = BIOMES[key];
+            // 铺满全图，四边略暗做出景深
+            g.fillStyle = cfg.fill;
+            g.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+            const light = key === 'snow' ? '238,250,255' : key === 'desert' ? '248,224,160' : '112,212,132';
+            for(let i=0;i<70;i++){
+                const px = rnd()*WORLD_WIDTH, py = rnd()*WORLD_HEIGHT;
+                const rad = 120 + rnd()*320;
+                const pg = g.createRadialGradient(px, py, 0, px, py, rad);
+                const alpha = (key === 'base' ? 0.035 : 0.05) + rnd()*0.07;
+                pg.addColorStop(0, `rgba(${light},${alpha})`);
+                pg.addColorStop(1, `rgba(${light},0)`);
+                g.fillStyle = pg;
+                g.beginPath(); g.arc(px, py, rad, 0, Math.PI*2); g.fill();
             }
-            if(b.key === 'grass'){
-                for(let i=0;i<520;i++){
-                    const a = rnd()*Math.PI*2, r = Math.sqrt(rnd());
-                    const px = Math.cos(a)*b.rx*r, py = Math.sin(a)*b.ry*r;
+            // 与边界接壤处压暗一圈，避免地形和边框硬碰
+            const edge = g.createLinearGradient(0, WORLD_HEIGHT-260, 0, WORLD_HEIGHT);
+            edge.addColorStop(0, 'rgba(0,0,0,0)');
+            edge.addColorStop(1, 'rgba(0,0,0,0.22)');
+            g.fillStyle = edge; g.fillRect(0, WORLD_HEIGHT-260, WORLD_WIDTH, 260);
+
+            if(key === 'grass'){
+                for(let i=0;i<5200;i++){
+                    const px = rnd()*WORLD_WIDTH, py = rnd()*WORLD_HEIGHT;
                     const h = 4 + rnd()*7;
                     g.strokeStyle = `rgba(86,190,110,${0.16 + rnd()*0.22})`;
                     g.lineWidth = 1.4;
@@ -5283,29 +5358,26 @@ window.addEventListener('unhandledrejection', function(e){
                     g.lineTo(px + (rnd()-0.5)*3, py - h);
                     g.stroke();
                 }
-            } else if(b.key === 'desert'){
-                for(let i=0;i<90;i++){
-                    const a = rnd()*Math.PI*2, r = Math.sqrt(rnd());
-                    const px = Math.cos(a)*b.rx*r, py = Math.sin(a)*b.ry*r;
+            } else if(key === 'desert'){
+                for(let i=0;i<900;i++){
+                    const px = rnd()*WORLD_WIDTH, py = rnd()*WORLD_HEIGHT;
                     const len = 30 + rnd()*70;
-                    g.strokeStyle = `rgba(216,184,120,${0.10 + rnd()*0.14})`;
+                    g.strokeStyle = `rgba(240,215,155,${0.16 + rnd()*0.20})`;
                     g.lineWidth = 1.6;
                     g.beginPath();
                     g.moveTo(px, py);
                     g.quadraticCurveTo(px + len*0.5, py - 9, px + len, py);
                     g.stroke();
                 }
-            } else if(b.key === 'snow'){
-                for(let i=0;i<420;i++){
-                    const a = rnd()*Math.PI*2, r = Math.sqrt(rnd());
-                    const px = Math.cos(a)*b.rx*r, py = Math.sin(a)*b.ry*r;
-                    g.fillStyle = `rgba(226,246,255,${0.10 + rnd()*0.22})`;
+            } else if(key === 'snow'){
+                for(let i=0;i<4200;i++){
+                    const px = rnd()*WORLD_WIDTH, py = rnd()*WORLD_HEIGHT;
+                    g.fillStyle = `rgba(244,252,255,${0.22 + rnd()*0.36})`;
                     g.beginPath(); g.arc(px, py, 0.8 + rnd()*1.8, 0, Math.PI*2); g.fill();
                 }
-                for(let i=0;i<26;i++){
-                    const a = rnd()*Math.PI*2, r = Math.sqrt(rnd());
-                    const px = Math.cos(a)*b.rx*r, py = Math.sin(a)*b.ry*r;
-                    g.strokeStyle = `rgba(198,232,248,${0.10 + rnd()*0.10})`;
+                for(let i=0;i<260;i++){
+                    const px = rnd()*WORLD_WIDTH, py = rnd()*WORLD_HEIGHT;
+                    g.strokeStyle = `rgba(226,246,255,${0.18 + rnd()*0.16})`;
                     g.lineWidth = 1.2;
                     g.beginPath();
                     g.moveTo(px, py);
@@ -5313,11 +5385,8 @@ window.addEventListener('unhandledrejection', function(e){
                     g.stroke();
                 }
             }
-            g.restore();
-            g.restore();
-        });
+        }
         worldGroundCanvas = cvs;
-        currentBiomeKey = 'base';
     }
     // 地形贴图跟随镜头，只贴屏幕覆盖的那块
     function drawWorldGround(w, h){
@@ -5332,15 +5401,14 @@ window.addEventListener('unhandledrejection', function(e){
     }
     function updateBiomeBadge(force){
         if(!player) return;
-        const key = biomeAt(player.x, player.y);
-        if(key === currentBiomeKey && !force) return;
-        currentBiomeKey = key;
+        const key = currentBiome;
+        if(key === biomeBadgeKey && !force) return;
+        biomeBadgeKey = key;
         if(!biomeBadgeEl) biomeBadgeEl = document.getElementById('biomeBadge');
         if(!biomeBadgeEl) return;
-        const cfg = BIOMES[key];
         biomeBadgeEl.textContent = (key === 'grass' ? '🌿 ' : key === 'desert' ? '🏜️ ' : key === 'snow' ? '❄️ ' : '🗺️ ') + biomeText(key);
-        biomeBadgeEl.classList.toggle('show', key !== 'base');
-        biomeBadgeEl.style.borderColor = key === 'base' ? 'rgba(126,214,223,0.4)'
+        biomeBadgeEl.classList.add('show');
+        biomeBadgeEl.style.borderColor = key === 'base' ? 'rgba(126,214,223,0.55)'
             : key === 'grass' ? 'rgba(86,190,110,0.75)'
             : key === 'desert' ? 'rgba(216,184,120,0.75)'
             : 'rgba(198,232,248,0.8)';
@@ -5348,7 +5416,7 @@ window.addEventListener('unhandledrejection', function(e){
             : key === 'grass' ? '#8ff0a6'
             : key === 'desert' ? '#f0d79a'
             : '#dcf6ff';
-        if(cfg) biomeBadgeEl.dataset.biome = key;
+        biomeBadgeEl.dataset.biome = key;
     }
 
     let touchMoveActive=false, touchMoveId=null;
@@ -5633,10 +5701,9 @@ window.addEventListener('unhandledrejection', function(e){
             nebulas.push({ x: Math.random()*WORLD_WIDTH, y: Math.random()*WORLD_HEIGHT, radius: 200+Math.random()*300, hue: 180 + Math.random()*60, phase: Math.random()*Math.PI*2, speed: 0.001 + Math.random()*0.002 });
         }
 
-        // 地形：重新布局并烘焙贴图（草地/沙漠/雪地）
-        layoutBiomes();
+        // 地形：整张地图一种地形，由本局关卡决定
+        currentBiome = resolveBiome();
         buildWorldGround();
-        currentBiomeKey = 'base';
         updateBiomeBadge(true);
 
         aiState = {displayMode:'hunt',strafeDir:Math.random()<0.5?1:-1,strafeTimer:0,lastAttackFrame:-999,positionHistory:[],panicTimer:0,lockedTarget:null,lockTimer:0,retreatTimer:0,retreatDir:{x:0,y:0},lastDangerLevel:0,moveDir:{x:0,y:0},modeLockTimer:0,lastMode:'hunt',attackAttempts:0,hitCount:0};
@@ -5688,6 +5755,7 @@ window.addEventListener('unhandledrejection', function(e){
 
     function startDemoMode() {
         BGM.setTrack(Settings.get('bgmTrack'));
+        planBiome(pickRandomBiome(false));   // 主菜单演示每局换一种地面，顺便展示地形
         initGame();
         isDemoMode = true;
         aiMode = true;
@@ -5778,6 +5846,209 @@ window.addEventListener('unhandledrejection', function(e){
         }
     }
 
+    // ========== 剧情：可拖动的大地图选关 ==========
+    const STORY_MAP_W = 1200;
+    const STORY_MAP_H = 3300;
+    const STORY_MAP_TOP = 240;
+    const STORY_MAP_BAND = 300;
+    const STORY_MAP_ZOOMS = [0.55, 0.7, 0.85, 1, 1.2];
+    let storyMapZoomIdx = 3;
+    let storyMapPos = { x:0, y:0 };
+    let storyMapDragState = null;
+    let storyMapDragEndAt = 0;
+    let storyMapNodesList = [];
+
+    // 关卡在巨图上的坐标：十章自上而下排成蛇形路线，每章五关横向铺开
+    function storyMapNodePos(c, l){
+        const top = STORY_MAP_TOP + c * STORY_MAP_BAND;
+        const ltr = c % 2 === 0;
+        const fx = ltr ? (0.27 + l * 0.115) : (0.73 - l * 0.115);
+        return { x: fx * STORY_MAP_W, y: top + 12 + Math.sin(l * 1.25) * 34 };
+    }
+    function storyMapScale(){ return STORY_MAP_ZOOMS[storyMapZoomIdx]; }
+    // 缩得太小会出现左右黑边：下限就是“刚好铺满视口宽度”
+    function storyMapMinZoomIdx(){
+        if(!storyMapViewport) return 0;
+        const vw = storyMapViewport.clientWidth;
+        for(let i=0;i<STORY_MAP_ZOOMS.length;i++){
+            if(STORY_MAP_W * STORY_MAP_ZOOMS[i] >= vw) return i;
+        }
+        return STORY_MAP_ZOOMS.length - 1;
+    }
+    function storyMapApply(){
+        if(!storyMapWorld) return;
+        storyMapWorld.style.transform = 'translate(' + storyMapPos.x.toFixed(1) + 'px,' + storyMapPos.y.toFixed(1) + 'px) scale(' + storyMapScale() + ')';
+        if(storyMapZoomOut) storyMapZoomOut.disabled = storyMapZoomIdx <= storyMapMinZoomIdx();
+        if(storyMapZoomIn) storyMapZoomIn.disabled = storyMapZoomIdx >= STORY_MAP_ZOOMS.length - 1;
+    }
+    function storyMapClamp(){
+        if(!storyMapViewport) return;
+        const k = storyMapScale();
+        const vw = storyMapViewport.clientWidth, vh = storyMapViewport.clientHeight;
+        const w = STORY_MAP_W * k, h = STORY_MAP_H * k;
+        storyMapPos.x = w <= vw ? (vw - w) / 2 : Math.min(0, Math.max(vw - w, storyMapPos.x));
+        storyMapPos.y = h <= vh ? (vh - h) / 2 : Math.min(0, Math.max(vh - h, storyMapPos.y));
+    }
+    function storyMapSetZoom(idx){
+        if(!storyMapViewport) return;
+        const k0 = storyMapScale();
+        const vw = storyMapViewport.clientWidth, vh = storyMapViewport.clientHeight;
+        const cx = (vw / 2 - storyMapPos.x) / k0;
+        const cy = (vh / 2 - storyMapPos.y) / k0;
+        storyMapZoomIdx = Math.max(storyMapMinZoomIdx(), Math.min(STORY_MAP_ZOOMS.length - 1, idx));
+        const k = storyMapScale();
+        storyMapPos.x = vw / 2 - cx * k;
+        storyMapPos.y = vh / 2 - cy * k;
+        storyMapClamp();
+        storyMapApply();
+    }
+    // 把镜头对到“当前该打的那一关”，没有就对准最新解锁的关卡
+    function storyMapFocusCurrent(){
+        if(!storyMapViewport || !storyMapNodesList.length) return;
+        let target = null;
+        for(const n of storyMapNodesList){ if(n.open && !n.cleared){ target = n; break; } }
+        if(!target){ for(const n of storyMapNodesList){ if(n.open) target = n; } }
+        if(!target) target = storyMapNodesList[0];
+        const k = storyMapScale();
+        // 以整章为中心取景：手机上也能一屏看全本章五个关卡
+        storyMapPos.x = storyMapViewport.clientWidth / 2 - (STORY_MAP_W / 2) * k;
+        storyMapPos.y = storyMapViewport.clientHeight * 0.42 - target.y * k;
+        storyMapClamp();
+        storyMapApply();
+    }
+    // 底图：每章一条按地形配色的大区块（和关卡实际地形一致）
+    function paintStoryMapGround(){
+        if(!storyMapBg) return;
+        const SCALE = 0.5;
+        storyMapBg.width = Math.round(STORY_MAP_W * SCALE);
+        storyMapBg.height = Math.round(STORY_MAP_H * SCALE);
+        storyMapBg.style.width = STORY_MAP_W + 'px';
+        storyMapBg.style.height = STORY_MAP_H + 'px';
+        const g = storyMapBg.getContext('2d');
+        g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+        const grad = g.createLinearGradient(0, 0, 0, STORY_MAP_H);
+        grad.addColorStop(0, '#071a20');
+        grad.addColorStop(1, '#040d12');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, STORY_MAP_W, STORY_MAP_H);
+        let seed = 77123;
+        const rnd = ()=>{ seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+        const hex2rgba = (hex, a)=>{
+            const n = parseInt(hex.slice(1), 16);
+            return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+        };
+        STORY_CHAPTERS.forEach((ch, c)=>{
+            const key = BIOME_ORDER[c % BIOME_ORDER.length];
+            const cfg = BIOMES[key] || BIOMES.base;
+            const top = STORY_MAP_TOP + c * STORY_MAP_BAND - 110;
+            const bandH = STORY_MAP_BAND + 60;
+            const baseColor = key === 'base' ? '#16383c' : cfg.fill;
+            // 上下边缘渐隐，避免出现一条条硬横线
+            const bandGrad = g.createLinearGradient(0, top, 0, top + bandH);
+            bandGrad.addColorStop(0, hex2rgba(baseColor, 0));
+            bandGrad.addColorStop(0.16, hex2rgba(baseColor, 0.8));
+            bandGrad.addColorStop(0.84, hex2rgba(baseColor, 0.8));
+            bandGrad.addColorStop(1, hex2rgba(baseColor, 0));
+            g.fillStyle = bandGrad;
+            g.fillRect(0, top, STORY_MAP_W, bandH);
+            const light = key === 'snow' ? '235,250,255' : key === 'desert' ? '250,225,160' : key === 'grass' ? '120,210,140' : '110,190,200';
+            for(let i=0;i<24;i++){
+                const px = rnd() * STORY_MAP_W, py = top + rnd() * bandH, rad = 60 + rnd() * 190;
+                const rg = g.createRadialGradient(px, py, 0, px, py, rad);
+                rg.addColorStop(0, 'rgba(' + light + ',' + (0.05 + rnd() * 0.07) + ')');
+                rg.addColorStop(1, 'rgba(' + light + ',0)');
+                g.fillStyle = rg;
+                g.beginPath(); g.arc(px, py, rad, 0, Math.PI * 2); g.fill();
+            }
+            // 每种地形加一点专属地噪，远看像地貌纹理
+            if(key === 'grass'){
+                for(let i=0;i<220;i++){
+                    const px = rnd() * STORY_MAP_W, py = top + 30 + rnd() * (bandH - 60), h = 6 + rnd() * 10;
+                    g.strokeStyle = 'rgba(120,210,140,' + (0.08 + rnd() * 0.12) + ')';
+                    g.lineWidth = 1.5;
+                    g.beginPath(); g.moveTo(px, py); g.lineTo(px + (rnd() - 0.5) * 4, py - h); g.stroke();
+                }
+            } else if(key === 'desert'){
+                for(let i=0;i<110;i++){
+                    const px = rnd() * STORY_MAP_W, py = top + 40 + rnd() * (bandH - 80), len = 50 + rnd() * 90;
+                    g.strokeStyle = 'rgba(250,225,160,' + (0.08 + rnd() * 0.10) + ')';
+                    g.lineWidth = 1.8;
+                    g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + len * 0.5, py - 12, px + len, py); g.stroke();
+                }
+            } else if(key === 'snow'){
+                for(let i=0;i<260;i++){
+                    const px = rnd() * STORY_MAP_W, py = top + 30 + rnd() * (bandH - 60);
+                    g.fillStyle = 'rgba(240,252,255,' + (0.10 + rnd() * 0.22) + ')';
+                    g.beginPath(); g.arc(px, py, 1 + rnd() * 1.8, 0, Math.PI * 2); g.fill();
+                }
+            }
+        });
+        g.strokeStyle = 'rgba(126,214,223,0.05)';
+        g.lineWidth = 1;
+        for(let x=0;x<=STORY_MAP_W;x+=150){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,STORY_MAP_H); g.stroke(); }
+        for(let y=0;y<=STORY_MAP_H;y+=150){ g.beginPath(); g.moveTo(0,y); g.lineTo(STORY_MAP_W,y); g.stroke(); }
+        const vg = g.createRadialGradient(STORY_MAP_W/2, STORY_MAP_H/2, Math.min(STORY_MAP_W, STORY_MAP_H) * 0.2, STORY_MAP_W/2, STORY_MAP_H/2, STORY_MAP_H * 0.6);
+        vg.addColorStop(0, 'rgba(0,0,0,0)');
+        vg.addColorStop(1, 'rgba(0,0,0,0.5)');
+        g.fillStyle = vg;
+        g.fillRect(0, 0, STORY_MAP_W, STORY_MAP_H);
+    }
+    // 拖动 / 滚轮 / 缩放按钮，只绑定一次
+    function bindStoryMap(){
+        if(!storyMapViewport || storyMapViewport.dataset.mapBound) return;
+        storyMapViewport.dataset.mapBound = '1';
+        storyMapViewport.addEventListener('pointerdown', (e)=>{
+            if(e.pointerType === 'mouse' && e.button !== 0) return;
+            if(e.target.closest('.story-map-zoom')) return;
+            storyMapDragState = { id:e.pointerId, sx:e.clientX, sy:e.clientY, ox:storyMapPos.x, oy:storyMapPos.y, moved:false, captured:false };
+            storyMapViewport.classList.add('dragging');
+        });
+        storyMapViewport.addEventListener('pointermove', (e)=>{
+            const d = storyMapDragState;
+            if(!d || e.pointerId !== d.id) return;
+            const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+            if(!d.moved && Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
+            if(!d.moved) return;
+            // 真正开始拖动后才捕获指针，否则点击事件会被吞到视口上，节点点不动
+            if(!d.captured){
+                d.captured = true;
+                try{ storyMapViewport.setPointerCapture(e.pointerId); }catch(_e2){}
+            }
+            storyMapPos.x = d.ox + dx;
+            storyMapPos.y = d.oy + dy;
+            storyMapClamp();
+            storyMapApply();
+        });
+        const endDrag = (e)=>{
+            const d = storyMapDragState;
+            if(!d) return;
+            if(e && e.pointerId !== undefined && e.pointerId !== d.id) return;
+            if(d.moved) storyMapDragEndAt = Date.now();
+            storyMapDragState = null;
+            storyMapViewport.classList.remove('dragging');
+        };
+        storyMapViewport.addEventListener('pointerup', endDrag);
+        storyMapViewport.addEventListener('pointercancel', endDrag);
+        storyMapViewport.addEventListener('wheel', (e)=>{
+            e.preventDefault();
+            const unit = e.deltaMode === 1 ? 16 : 1;
+            storyMapPos.y -= e.deltaY * unit;
+            storyMapPos.x -= (e.deltaX || 0) * unit;
+            storyMapClamp();
+            storyMapApply();
+        }, { passive:false });
+        if(storyMapZoomIn) storyMapZoomIn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); storyMapSetZoom(storyMapZoomIdx + 1); });
+        if(storyMapZoomOut) storyMapZoomOut.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); storyMapSetZoom(storyMapZoomIdx - 1); });
+        if(storyMapRecenter) storyMapRecenter.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); storyMapFocusCurrent(); });
+        window.addEventListener('resize', ()=>{
+            if(storyPanel && storyPanel.classList.contains('show')){
+                if(storyMapZoomIdx < storyMapMinZoomIdx()) storyMapZoomIdx = storyMapMinZoomIdx();
+                storyMapClamp();
+                storyMapApply();
+            }
+        });
+    }
+
     function renderStoryPanel(){
         if(!storyChaptersEl) return;
         const totalLevels = STORY_CHAPTERS.reduce((n,ch)=>n+ch.levels.length, 0);
@@ -5787,22 +6058,67 @@ window.addEventListener('unhandledrejection', function(e){
         if(storyProgressFill) storyProgressFill.style.width = (clearedLevels / totalLevels * 100) + '%';
         if(storyStarLegend) storyStarLegend.textContent = I18N.t('storyStarRule');
         if(storyStarTotal) storyStarTotal.textContent = '★ ' + totalStoryStars() + ' / ' + (totalLevels * 3);
-        storyChaptersEl.innerHTML = '';
+
+        bindStoryMap();
+        storyMapWorld.style.width = STORY_MAP_W + 'px';
+        storyMapWorld.style.height = STORY_MAP_H + 'px';
+        paintStoryMapGround();
+        storyMapPaths.setAttribute('viewBox', '0 0 ' + STORY_MAP_W + ' ' + STORY_MAP_H);
+        storyMapPaths.setAttribute('width', STORY_MAP_W);
+        storyMapPaths.setAttribute('height', STORY_MAP_H);
+        storyMapPaths.innerHTML = '';
+        storyMapLabels.innerHTML = '';
+        storyMapNodes.innerHTML = '';
+        storyMapNodesList = [];
+
+        // 先算出全部节点坐标，再画路线和节点
+        const positions = [];
+        STORY_CHAPTERS.forEach((ch, c)=>{
+            ch.levels.forEach((lv, l)=>{
+                const p = storyMapNodePos(c, l);
+                p.c = c; p.l = l;
+                positions.push(p);
+            });
+        });
+
+        const NS = 'http://www.w3.org/2000/svg';
+        const routeD = positions.map((p, i)=> (i === 0 ? 'M ' : 'L ') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
+        const glow = document.createElementNS(NS, 'path');
+        glow.setAttribute('d', routeD);
+        glow.setAttribute('fill', 'none');
+        glow.setAttribute('stroke', 'rgba(126,214,223,0.10)');
+        glow.setAttribute('stroke-width', '14');
+        glow.setAttribute('stroke-linejoin', 'round');
+        storyMapPaths.appendChild(glow);
+        const dashed = document.createElementNS(NS, 'path');
+        dashed.setAttribute('d', routeD);
+        dashed.setAttribute('fill', 'none');
+        dashed.setAttribute('stroke', 'rgba(126,214,223,0.26)');
+        dashed.setAttribute('stroke-width', '3');
+        dashed.setAttribute('stroke-dasharray', '10 12');
+        dashed.setAttribute('stroke-linecap', 'round');
+        storyMapPaths.appendChild(dashed);
+        // 已通关的路线用金色高亮
+        for(let i=0;i<positions.length - 1;i++){
+            const a = positions[i], b = positions[i + 1];
+            if(!isStoryLevelCleared(a.c, a.l) || !isStoryLevelCleared(b.c, b.l)) continue;
+            const seg = document.createElementNS(NS, 'line');
+            seg.setAttribute('x1', a.x); seg.setAttribute('y1', a.y);
+            seg.setAttribute('x2', b.x); seg.setAttribute('y2', b.y);
+            seg.setAttribute('stroke', 'rgba(245,229,107,0.55)');
+            seg.setAttribute('stroke-width', '3.5');
+            seg.setAttribute('stroke-linecap', 'round');
+            storyMapPaths.appendChild(seg);
+        }
+
         STORY_CHAPTERS.forEach((ch, c)=>{
             const unlocked = isStoryChapterUnlocked(c);
             const complete = isStoryChapterComplete(c);
-            const chap = document.createElement('div');
-            chap.className = 'story-chapter' + (unlocked ? '' : ' locked');
-            const head = document.createElement('div');
-            head.className = 'story-chapter-head';
-            const rewardCls = complete ? 'story-chapter-reward on' : 'story-chapter-reward';
             let chapterStars = 0;
             ch.levels.forEach((lv, l)=>{ chapterStars += getStoryStarRecord(c, l).stars; });
             let rewardText = '';
             const reward = ch.reward || {};
-            if(reward.weapon && WEAPONS[reward.weapon]){
-                rewardText = WEAPONS[reward.weapon].icon + ' ' + I18N.t('w_' + reward.weapon);
-            }
+            if(reward.weapon && WEAPONS[reward.weapon]) rewardText = WEAPONS[reward.weapon].icon + ' ' + I18N.t('w_' + reward.weapon);
             if(reward.skill){
                 if(rewardText) rewardText += ' · ';
                 rewardText += storySkillIcon(reward.skill) + ' ' + storySkillName(reward.skill);
@@ -5811,20 +6127,32 @@ window.addEventListener('unhandledrejection', function(e){
                 const bi = STORY_BOONS.findIndex(b=>b.key === reward.boon);
                 rewardText = (bi >= 0 ? STORY_BOONS[bi].icon + ' ' : '') + storyBoonLabel(bi >= 0 ? bi : 0);
             }
-            head.innerHTML = '<span class="story-chapter-no">CH ' + (c+1) + '</span>'
-                + '<span class="story-chapter-name">' + storyChapterName(c) + '</span>'
-                + '<span class="story-chapter-stars">★ ' + chapterStars + ' / 15</span>'
-                + (rewardText ? '<span class="' + rewardCls + '">' + rewardText + '</span>' : '');
-            chap.appendChild(head);
 
-            const levels = document.createElement('div');
-            levels.className = 'story-levels';
+            // 章节路牌
+            const label = document.createElement('div');
+            label.className = 'story-map-chapter-label' + (unlocked ? '' : ' locked') + (complete ? ' done' : '');
+            const first = positions.find(p=>p.c === c);
+            const last = positions.filter(p=>p.c === c).pop();
+            label.style.left = ((first.x + last.x) / 2) + 'px';
+            label.style.top = (STORY_MAP_TOP + c * STORY_MAP_BAND - 72) + 'px';
+            label.innerHTML = '<span class="ch-no">CH ' + String(c + 1).padStart(2, '0') + '</span>'
+                + '<span class="ch-name">' + storyChapterName(c) + '</span>'
+                + (storyChapterLore(c) ? '<span class="ch-lore">' + storyChapterLore(c) + '</span>' : '')
+                + '<span class="ch-stars">★ ' + chapterStars + ' / 15' + (unlocked ? '' : ' · ' + I18N.t('storyLocked')) + '</span>'
+                + (rewardText ? '<span class="ch-reward">' + rewardText + '</span>' : '');
+            label.title = storyChapterName(c) + (rewardText ? '\n' + I18N.t('storyRewardTag') + ' ' + rewardText : '');
+            storyMapLabels.appendChild(label);
+
             ch.levels.forEach((lv, l)=>{
+                const p = positions.find(q=>q.c === c && q.l === l);
                 const cleared = isStoryLevelCleared(c, l);
                 const open = isStoryLevelUnlocked(c, l);
                 const rec = getStoryStarRecord(c, l);
                 const btn = document.createElement('button');
-                btn.className = 'story-level' + (cleared ? ' cleared' : '') + (open ? '' : ' locked') + (!cleared && open ? ' current' : '') + (lv.boss ? ' boss' : '');
+                btn.className = 'story-level map-node' + (cleared ? ' cleared' : '') + (open ? '' : ' locked') + (!cleared && open ? ' current' : '') + (lv.boss ? ' boss' : '');
+                btn.type = 'button';
+                btn.style.left = p.x + 'px';
+                btn.style.top = p.y + 'px';
                 btn.disabled = !open;
                 let stateText;
                 if(cleared) stateText = I18N.t('storyCleared') + ' · ★' + rec.stars + '/3';
@@ -5837,22 +6165,25 @@ window.addEventListener('unhandledrejection', function(e){
                     + '<span class="story-node-stars' + (rec.stars ? '' : ' empty') + '">' + starLine + '</span>'
                     + (badge ? '<span class="story-node-badge">' + badge + '</span>' : '');
                 btn.title = storyChapterName(c) + ' · ' + I18N.t('storyStageLabel', { n: lv.stage }) + '\n'
+                    + (storyChapterLore(c) ? storyChapterLore(c) + '\n' : '')
                     + stateText + '\n'
                     + I18N.t('storyStageKills', { n: lv.kills }) + ' · ' + I18N.t('storyEnemyBoost', { s: lv.hpScale.toFixed(2) })
                     + '\n' + I18N.t('storyStarPar', { t: lv.starTime })
                     + (lv.boss ? '\n' + I18N.t('storyBossWarning') : '');
-                if(open){
-                    btn.addEventListener('click', (ev)=>{
-                        ev.preventDefault(); ev.stopPropagation();
-                        if(typeof AudioEngine !== 'undefined') AudioEngine.play('button_click');
-                        startStoryLevel(c, l);
-                    });
-                }
-                levels.appendChild(btn);
+                btn.addEventListener('click', (ev)=>{
+                    ev.preventDefault(); ev.stopPropagation();
+                    if(Date.now() - storyMapDragEndAt < 260) return;   // 拖地图时误触不算点击
+                    if(!open) return;
+                    if(typeof AudioEngine !== 'undefined') AudioEngine.play('button_click');
+                    startStoryLevel(c, l);
+                });
+                storyMapNodes.appendChild(btn);
+                storyMapNodesList.push({ c, l, x:p.x, y:p.y, open, cleared, el:btn });
             });
-            chap.appendChild(levels);
-            storyChaptersEl.appendChild(chap);
         });
+
+        storyMapClamp();
+        storyMapApply();
     }
 
     function openStoryPanel(e){
@@ -5861,6 +6192,12 @@ window.addEventListener('unhandledrejection', function(e){
         if(settingsPanel) settingsPanel.classList.remove('show');
         renderStoryPanel();
         if(storyPanel) storyPanel.classList.add('show');
+        // 面板显示后才有真实尺寸：按屏宽选缩放，并定位到当前关卡
+        requestAnimationFrame(()=>{
+            storyMapZoomIdx = (storyMapViewport && storyMapViewport.clientWidth < 700) ? 0 : 3;
+            storyMapZoomIdx = Math.max(storyMapMinZoomIdx(), storyMapZoomIdx);
+            storyMapFocusCurrent();
+        });
         if(typeof AudioEngine !== 'undefined') AudioEngine.play('button_click');
     }
     function closeStoryPanel(e){
@@ -6044,9 +6381,12 @@ window.addEventListener('unhandledrejection', function(e){
         if(id === 'chaos') return xt('chlChaosName');
         return xt('chlGlassName');
     }
+    // 每种挑战固定一种地形，玩家开局前就知道要面对什么地面
+    const CHALLENGE_BIOMES = { timed:'grass', boss:'desert', glass:'snow', heat:'desert', bounty:'grass', chaos:'base' };
     function startChallenge(id){
         const cfg = CHALLENGES[id];
         if(!cfg) return;
+        planBiome(CHALLENGE_BIOMES[id] || 'base');
         if(typeof AudioEngine !== 'undefined') AudioEngine.play('button_click');
         BGM.setTrack(id === 'heat' ? (Settings.get('bgmTrack') === 'music.m4a' ? 'music2.mp3' : Settings.get('bgmTrack')) : Settings.get('bgmTrack'));
         BGM.play();
@@ -6472,6 +6812,8 @@ window.addEventListener('unhandledrejection', function(e){
         challengeId = '';
         storyChapter = c;
         storyLevel = l;
+        // 章节决定地形：荒原 → 草地 → 沙漠（暖色，配熔岩章）→ 雪地，之后循环
+        planBiome(['base','grass','desert','snow'][c % 4]);
         storyFinished = false;
         storyElapsed = 0;
         storyDamageTaken = 0;
@@ -9167,10 +9509,9 @@ window.addEventListener('unhandledrejection', function(e){
         const immortalSpeedMult = player.immortalActive ? 2 : 1;
         const auraSlow = player.auraSlowFactor || 1.0;
         if(dx!==0||dy!==0){
-            const biomeSpd = biomeSpeedAt(player.x, player.y);
+            const biomeSpd = biomeSpeed();
             player.x += dx*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMult*auraSlow*challengeHeatSpeedFactor*biomeSpd;
             player.y += dy*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMult*auraSlow*challengeHeatSpeedFactor*biomeSpd;
-            updateBiomeBadge();
             if(!swingAnim.active && !isMouseMoving() && !Settings.get('mouseFacing')) player.facing = Math.atan2(dy,dx);
         }
         player.x = Math.max(PLAYER_RADIUS, Math.min(WORLD_WIDTH-PLAYER_RADIUS, player.x));
@@ -10103,9 +10444,8 @@ window.addEventListener('unhandledrejection', function(e){
             }
             const immortalSpeedMultAI = player.immortalActive ? 2 : 1;
             const auraSlowAI = player.auraSlowFactor || 1.0;
-            player.x += aiState.moveDir.x*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMultAI*auraSlowAI*challengeHeatSpeedFactor*biomeSpeedAt(player.x, player.y);
-            player.y += aiState.moveDir.y*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMultAI*auraSlowAI*challengeHeatSpeedFactor*biomeSpeedAt(player.x, player.y);
-            updateBiomeBadge();
+            player.x += aiState.moveDir.x*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMultAI*auraSlowAI*challengeHeatSpeedFactor*biomeSpeed();
+            player.y += aiState.moveDir.y*PLAYER_SPEED*player.speedMultiplier*sm*immortalSpeedMultAI*auraSlowAI*challengeHeatSpeedFactor*biomeSpeed();
         }
         player.x = Math.max(PLAYER_RADIUS, Math.min(WORLD_WIDTH-PLAYER_RADIUS, player.x));
         player.y = Math.max(PLAYER_RADIUS, Math.min(WORLD_HEIGHT-PLAYER_RADIUS, player.y));
@@ -12798,6 +13138,7 @@ window.addEventListener('unhandledrejection', function(e){
         if(storyObjective) storyObjective.style.display = 'none';
         if(mainMenu) mainMenu.classList.add('hide');
         if(gameUI) gameUI.style.display = 'block';
+        planBiome(pickRandomBiome());   // 普通模式每局随机一种地形（不与上局重复）
         initGame();
         gameStarted = true;
         updateModeBadge();
@@ -12839,6 +13180,7 @@ window.addEventListener('unhandledrejection', function(e){
             startChallenge(challengeId);
             return;
         }
+        planBiome(currentBiome);   // 重开同局：沿用同一地形
         initGame();
         resizeCanvas();
         gameStarted = true;
