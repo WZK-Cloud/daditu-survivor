@@ -4968,9 +4968,26 @@ window.addEventListener('unhandledrejection', function(e){
     }
     let shopState = loadShopState();
     let coinSurvivalMark = 30;
-    function saveShopState(){
+    let shopSaveTimer = null;
+    function persistShopState(){
         try { localStorage.setItem(SHOP_SAVE_KEY, JSON.stringify(shopState)); } catch(e) {}
     }
+    // 击杀、每 30 秒奖励都会改金币；合并落盘，避免每次击杀都同步写一次 localStorage
+    function saveShopState(immediate){
+        if(immediate){
+            if(shopSaveTimer){ clearTimeout(shopSaveTimer); shopSaveTimer = null; }
+            persistShopState();
+            return;
+        }
+        if(shopSaveTimer) clearTimeout(shopSaveTimer);
+        shopSaveTimer = setTimeout(()=>{ shopSaveTimer = null; persistShopState(); }, 400);
+    }
+    function flushShopState(){
+        if(shopSaveTimer){ clearTimeout(shopSaveTimer); shopSaveTimer = null; }
+        persistShopState();
+    }
+    window.addEventListener('pagehide', flushShopState);
+    document.addEventListener('visibilitychange', ()=>{ if(document.hidden) flushShopState(); });
     function shopItems(cat){ return SHOP_ITEMS[cat] || []; }
     function getShopItem(cat, id){
         return shopItems(cat).find(it=>it.id === id) || shopItems(cat)[0];
@@ -5010,7 +5027,7 @@ window.addEventListener('unhandledrejection', function(e){
         n = Math.max(0, Math.floor(n));
         if(shopState.coins < n) return false;
         shopState.coins -= n;
-        saveShopState();
+        saveShopState(true);
         if(typeof updateCoinUI === 'function') updateCoinUI(false);
         return true;
     }
@@ -5717,6 +5734,9 @@ window.addEventListener('unhandledrejection', function(e){
         if(challengeSubEl) challengeSubEl.textContent = xt('chlSubtitle');
         if(challengeRecordHintEl) challengeRecordHintEl.textContent = xt('chlRecordHint');
         if(closeChallengeBtn) closeChallengeBtn.textContent = xt('chlBack');
+        // 结算弹层里的两个按钮是常驻 DOM，不随面板重绘，必须在这里一起刷新语言
+        if(challengeRetryBtn) challengeRetryBtn.textContent = xt('chlRetry');
+        if(challengeHomeBtn) challengeHomeBtn.textContent = xt('chlBack');
         const cards = [
             { id:'timed', icon:'⏱️', name:'chlTimedName', desc:'chlTimedDesc' },
             { id:'boss', icon:'👑', name:'chlBossName', desc:'chlBossDesc' },
@@ -6892,7 +6912,7 @@ window.addEventListener('unhandledrejection', function(e){
         } else {
             shopState.equipped[cat] = id;
         }
-        saveShopState();
+        saveShopState(true);
         renderShop();
         updateCoinUI(false);
     }
@@ -6927,7 +6947,7 @@ window.addEventListener('unhandledrejection', function(e){
         } else {
             shopState.equipped[cat] = id;
         }
-        saveShopState();
+        saveShopState(true);
         pendingShopBuy = null;
         if(shopDialog) shopDialog.classList.remove('show');
         renderShop();
@@ -12663,11 +12683,14 @@ window.addEventListener('unhandledrejection', function(e){
         if(soundToggleBtn) soundToggleBtn.textContent = Settings.get('soundEnabled') ? '🔊' : '🔇';
         updateModeBadge();
         if(weaponNameDisplay && player) weaponNameDisplay.textContent = I18N.t('w_'+player.weaponId);
-        if(achievementPanel && achievementPanel.classList.contains('show')) updateAchievementUI();
+        // 挑战卡、成就列表都是 JS 动态渲染的，不挂 data-i18n；
+        // 隐藏状态下也要重绘，否则切换语言后要手动重开面板才会更新
+        renderChallengePanel();
+        updateAchievementUI();
         if(settingsPanel && settingsPanel.classList.contains('show')) renderSettingsPanel();
         if(gameListPanel && gameListPanel.classList.contains('show')) renderGameList();
         if(gameOver) updateDeathStats();
-        if(storyPanel && storyPanel.classList.contains('show')) renderStoryPanel();
+        if(storyPanel) renderStoryPanel();
         if(storyMode) updateStoryObjective();
         if(challengeMode) updateChallengeObjective();
         refreshChallengeLabels();
