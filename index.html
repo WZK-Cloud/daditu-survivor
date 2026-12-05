@@ -124,11 +124,11 @@ canvas { display:block; background:#0a1418; touch-action:none; }
     box-shadow:0 5px 0 #0a3a3a, 0 8px 16px black, 0 0 20px #80e0d080;
 }
 #slowBtn.pressed { box-shadow:0 2px 0 #0a3a3a, 0 4px 10px black, 0 0 40px #80e0d0; }
-#upgradePanel, #achievementPanel, #weaponPanel, #settingsPanel { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(5,15,18,0.92); backdrop-filter:blur(8px); z-index:100; display:none; flex-direction:column; align-items:center; justify-content:center; padding:20px; pointer-events:auto; }
+#upgradePanel, #achievementPanel, #weaponPanel, #settingsPanel, #rankPanel { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(5,15,18,0.92); backdrop-filter:blur(8px); z-index:100; display:none; flex-direction:column; align-items:center; justify-content:center; padding:20px; pointer-events:auto; }
 #weaponPanel { z-index:150; }
 #settingsPanel { z-index:160; }
 #achievementPanel { z-index:560; }
-#upgradePanel.show, #achievementPanel.show, #weaponPanel.show, #settingsPanel.show { display:flex; }
+#upgradePanel.show, #achievementPanel.show, #weaponPanel.show, #settingsPanel.show, #rankPanel.show { display:flex; }
 .upgrade-title, .achievement-title, .weapon-title, .settings-title { font-size:clamp(1.3rem,5.5vw,2.2rem); color:#f5e56b; text-shadow:0 0 20px #f5e56b90, 0 4px 8px black; margin-bottom:6px; font-weight:bold; letter-spacing:2px; }
 .upgrade-subtitle, .achievement-subtitle, .weapon-subtitle, .settings-subtitle { font-size:clamp(0.85rem,3.2vw,1.1rem); color:#b0e0d6; margin-bottom:16px; text-shadow:0 2px 6px black; }
 .upgrade-cards { display:flex; flex-direction:column; gap:10px; width:100%; max-width:440px; }
@@ -175,6 +175,38 @@ canvas { display:block; background:#0a1418; touch-action:none; }
 .achievement-desc { font-size:clamp(0.65rem,2.6vw,0.8rem); color:#b0e0d6; line-height:1.25; }
 .achievement-status { font-size:0.75rem; font-weight:bold; color:#7ed6a0; white-space:nowrap; }
 .achievement-item.locked .achievement-status { color:#888; }
+    /* ===== 图鉴面板 ===== */
+    .codex-tabs { display:flex; gap:8px; margin:2px 0 12px; flex-wrap:wrap; justify-content:center; }
+    .codex-tab { background:rgba(20,40,45,0.85); border:2px solid #3b6b6b; border-radius:30px; padding:6px 16px; font-family:inherit; font-weight:bold;
+        font-size:clamp(0.72rem,2.9vw,0.9rem); color:#9fd6cc; cursor:pointer; letter-spacing:1px; transition:all 0.15s; }
+    .codex-tab:hover { border-color:#7ed6df; color:#e0f2e9; }
+    .codex-tab.active { background:linear-gradient(135deg,rgba(60,110,110,0.95),rgba(35,70,75,0.95)); border-color:#f5e56b; color:#f5e56b; box-shadow:0 0 14px #f5e56b40; }
+    .codex-pane { display:none; width:100%; max-width:580px; flex-direction:column; align-items:center; }
+    .codex-pane.active { display:flex; }
+    .codex-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; width:100%; max-height:64vh; overflow-y:auto; padding-right:6px;
+        grid-auto-rows:max-content; align-content:start;
+        -webkit-mask-image:linear-gradient(#000 94%, transparent); mask-image:linear-gradient(#000 94%, transparent); }
+    .codex-grid::-webkit-scrollbar { width:6px; }
+    .codex-grid::-webkit-scrollbar-thumb { background:#4a8a8a; border-radius:3px; }
+    .codex-card { background:linear-gradient(135deg,rgba(34,60,66,0.95),rgba(20,38,44,0.95)); border:2px solid #3b6b6b; border-radius:14px; padding:9px 10px;
+        display:flex; align-items:center; gap:9px; box-shadow:0 4px 12px rgba(0,0,0,0.45); min-width:0; min-height:56px; }
+    .codex-card.seen { border-color:#629a9a; }
+    .codex-card.locked { opacity:0.55; filter:grayscale(1); }
+    .codex-orb { width:36px; height:36px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+        font-size:1rem; border:2px solid rgba(255,255,255,0.22); box-shadow:0 0 12px rgba(0,0,0,0.5) inset; }
+    .codex-info { display:flex; flex-direction:column; gap:2px; min-width:0; flex:1; }
+    .codex-name { font-size:clamp(0.78rem,3.1vw,0.92rem); color:#f5e56b; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .codex-card.locked .codex-name { color:#9aa8a8; }
+    .codex-meta { font-size:0.6rem; color:#8fc4bb; letter-spacing:0.3px; line-height:1.45; overflow:hidden; overflow-wrap:anywhere; }
+    .codex-stat { display:inline-block; white-space:nowrap; margin-right:6px; }
+    .codex-tags { display:flex; flex-wrap:wrap; gap:3px; margin-top:1px; }
+    .codex-tag { font-size:0.55rem; padding:0 5px; border-radius:8px; background:rgba(126,214,223,0.18); color:#9fe6ee; border:1px solid rgba(126,214,223,0.35); }
+    .codex-count { font-size:0.6rem; color:#f5c842; font-weight:bold; white-space:nowrap; margin-left:3px; }
+    .codex-empty { color:#8fc4bb; font-size:0.8rem; padding:20px; text-align:center; }
+    .codex-section-title { grid-column:1 / -1; font-size:0.68rem; letter-spacing:2px; color:#7ed6df; border-bottom:1px solid rgba(126,214,223,0.25); padding:6px 2px 4px; margin-top:4px; }
+    .ach-bar { position:relative; height:4px; border-radius:2px; background:rgba(255,255,255,0.12); margin-top:3px; overflow:hidden; }
+    .ach-bar i { position:absolute; left:0; top:0; height:100%; background:linear-gradient(90deg,#b6e86b,#f5e56b); border-radius:2px; }
+    .ach-progress-text { font-size:0.6rem; color:#f5c842; letter-spacing:0.5px; margin-top:1px; }
 #closeAchievementBtn, #closeSettingsBtn { margin-top:16px; background:rgba(46,74,79,0.9); border:1px solid #629a9a; border-radius:40px; padding:8px 32px; font-family:inherit; font-weight:bold; font-size:clamp(0.85rem,3.2vw,1rem); color:#e0f2e9; cursor:pointer; box-shadow:0 4px 0 #0e1a1c, 0 6px 10px black; }
 .achievement-toast { position:fixed; top:20%; left:50%; transform:translateX(-50%) translateY(-20px); background:linear-gradient(135deg,rgba(60,80,40,0.95),rgba(40,60,30,0.95)); border:2px solid #f5e56b; border-radius:16px; padding:12px 24px; display:flex; align-items:center; gap:12px; box-shadow:0 0 40px #f5e56b60, 0 8px 24px black; z-index:200; opacity:0; pointer-events:none; transition:opacity 0.3s, transform 0.3s; white-space:nowrap; }
 .achievement-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
@@ -225,6 +257,17 @@ canvas { display:block; background:#0a1418; touch-action:none; }
     transition:color .25s, border-color .25s;
 }
 .biome-badge.show { display:flex; }
+/* 手柄徽章：连上手柄时显示型号，方便确认当前是不是手柄在控制 */
+.pad-badge {
+    position:absolute; top:max(58px, calc(env(safe-area-inset-top) + 50px)); right:max(12px, env(safe-area-inset-right));
+    background:linear-gradient(135deg,rgba(18,36,42,0.94),rgba(12,24,30,0.94));
+    border:2px solid rgba(126,214,223,0.45); border-radius:20px;
+    padding:3px 12px; color:#b6e8f0; font-weight:bold;
+    font-size:clamp(0.62rem,2.6vw,0.76rem); letter-spacing:1px;
+    z-index:10; pointer-events:none; display:none; align-items:center; gap:6px;
+    box-shadow:0 0 18px rgba(0,0,0,0.55);
+}
+.pad-badge.show { display:flex; }
 .mj-combo { position:absolute; top:20%; left:50%; transform:translateX(-50%); font-size:clamp(2rem,8vw,4rem); font-weight:bold; color:#ffffff; text-shadow:0 0 20px #ffffff, 0 0 40px #ffcc00, 0 4px 8px black; letter-spacing:4px; z-index:25; pointer-events:none; opacity:0; transition:opacity 0.2s; font-family:'Courier New', monospace; }
 .mj-combo.show { opacity:1; }
 #errorBox { position:fixed; top:0; left:0; right:0; background:rgba(200,0,0,0.9); color:#fff; padding:10px; font-size:12px; z-index:9999; display:none; white-space:pre-wrap; max-height:50vh; overflow:auto; }
@@ -253,90 +296,153 @@ canvas { display:block; background:#0a1418; touch-action:none; }
 
 /* ===== 主页面 ===== */
 #mainMenu {
-    position:absolute; top:0; left:0; width:100%; height:100%;
+    position:absolute; inset:0;
     z-index:500;
     display:flex;
     pointer-events:none;
-    background:radial-gradient(ellipse at center, transparent 0%, rgba(5,15,18,0.25) 100%);
+    background:
+        radial-gradient(120% 90% at 72% 18%, rgba(0,0,0,0) 38%, rgba(3,10,12,0.5) 100%),
+        linear-gradient(90deg, rgba(4,12,15,0.5) 0%, rgba(4,12,15,0) 60%);
 }
 #mainMenu.hide { display:none; }
+
+/* 左侧控制台面板 */
 .menu-left {
-    width:min(360px, 55%);
+    position:relative;
+    width:min(430px, 60%);
     height:100%;
     display:flex;
     flex-direction:column;
     justify-content:center;
-    padding:clamp(20px, 5vw, 48px);
+    gap:clamp(8px, 1.2vh, 12px);
+    padding:clamp(20px, 3.2vw, 40px) clamp(18px, 2.8vw, 34px);
     pointer-events:auto;
-    background:linear-gradient(90deg, rgba(8,20,24,0.92) 0%, rgba(8,20,24,0.75) 70%, transparent 100%);
-    gap:clamp(8px, 1.6vh, 14px);
-    position:relative;
     overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    background:
+        radial-gradient(90% 55% at 0% 0%, rgba(126,214,223,0.14), transparent 62%),
+        linear-gradient(180deg, rgba(8,22,26,0.97) 0%, rgba(6,16,20,0.94) 55%, rgba(5,13,16,0.98) 100%);
+    border-right:1px solid rgba(126,214,223,0.26);
+    box-shadow:16px 0 54px rgba(0,0,0,0.55);
+    backdrop-filter:blur(8px);
+}
+.menu-left::before {
+    content:'';
+    position:absolute; inset:0; pointer-events:none;
+    background-image:
+        linear-gradient(rgba(126,214,223,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(126,214,223,0.05) 1px, transparent 1px);
+    background-size:34px 34px;
+    -webkit-mask-image:linear-gradient(180deg, #000 0%, transparent 78%);
+    mask-image:linear-gradient(180deg, #000 0%, transparent 78%);
 }
 .menu-left::after {
     content:'';
-    position:absolute; right:0; top:0; width:1px; height:100%;
-    background:linear-gradient(180deg, transparent, rgba(126,214,223,0.6) 20%, rgba(126,214,223,0.6) 80%, transparent);
+    position:absolute; right:-1px; top:0; width:2px; height:100%;
+    background:linear-gradient(180deg, transparent, rgba(126,214,223,0.55) 25%, rgba(245,229,107,0.32) 62%, transparent);
 }
+.menu-left > * { position:relative; z-index:1; }
+
+.menu-head { display:flex; flex-direction:column; flex:0 0 auto; }
+
 .game-title {
-    font-size:clamp(1.3rem, 3vw, 2rem);
+    font-size:clamp(1.55rem, 3.3vw, 2.3rem);
     font-weight:bold;
-    color:#f5e56b;
-    letter-spacing:clamp(1px, 0.25vw, 3px);
-    text-shadow:0 0 30px #f5e56b90, 0 0 60px #f5e56b40, 0 4px 8px black;
-    line-height:1.15;
-    margin-bottom:2px;
-    flex:0 0 auto;
+    letter-spacing:clamp(1px, 0.3vw, 3px);
+    line-height:1.12;
+    background:linear-gradient(100deg, #fff8cc 0%, #ffe066 28%, #ffc93c 50%, #ffe066 72%, #fff8cc 100%);
+    background-size:220% 100%;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 0 16px rgba(245,229,107,0.3)) drop-shadow(0 4px 8px rgba(0,0,0,0.85));
+    animation:titleGlow 5s ease-in-out infinite;
 }
 .game-title .sub {
     display:block;
-    font-size:0.4em;
-    color:#b0e0d6;
-    letter-spacing:clamp(1px,0.3vw,3px);
-    text-shadow:0 0 12px #7ed6df80, 0 2px 4px black;
-    margin-top:6px;
+    font-size:0.38em;
+    color:#8fd6cf;
+    -webkit-text-fill-color:#8fd6cf;
+    background:none;
+    letter-spacing:clamp(2px, 0.5vw, 4px);
+    margin-top:7px;
     font-weight:normal;
+    filter:none;
+}
+@keyframes titleGlow {
+    0%, 100% { background-position:0% 50%; filter:drop-shadow(0 0 12px rgba(245,229,107,0.24)) drop-shadow(0 4px 8px rgba(0,0,0,0.85)); }
+    50% { background-position:100% 50%; filter:drop-shadow(0 0 26px rgba(245,229,107,0.5)) drop-shadow(0 4px 10px rgba(0,0,0,0.9)); }
 }
 .game-subtitle {
-    font-size:clamp(0.65rem, 2.2vw, 0.8rem);
-    color:#7ed6df;
-    letter-spacing:2px;
-    text-shadow:0 0 10px #7ed6df60, 0 2px 4px black;
-    margin-bottom:clamp(6px, 1.5vh, 14px);
-    line-height:1.5;
-    opacity:0.85;
+    font-size:clamp(0.66rem, 1.9vw, 0.8rem);
+    color:#9ad8d2;
+    letter-spacing:1px;
+    line-height:1.55;
+    opacity:0.82;
+    margin-top:6px;
     flex:0 0 auto;
 }
-.menu-divider {
-    height:1px;
-    width:60%;
-    background:linear-gradient(90deg, transparent, rgba(126,214,223,0.5), transparent);
-    margin:clamp(4px,1vh,8px) 0;
+
+/* 金币 + 存档提示 */
+.menu-coins-line { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; }
+.menu-save-hint { font-size:clamp(0.52rem, 1.5vw, 0.62rem); color:#5f8f8f; letter-spacing:1px; white-space:nowrap; }
+
+/* 存档摘要 */
+.menu-progress {
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:8px;
+    width:100%;
+    margin:2px 0;
 }
+.mp-cell {
+    display:flex; align-items:center; gap:8px;
+    padding:8px 10px;
+    border:1px solid rgba(126,214,223,0.22);
+    border-radius:12px;
+    background:linear-gradient(135deg, rgba(22,48,54,0.85), rgba(10,24,28,0.85));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+    min-width:0;
+}
+.mp-icon { font-size:1rem; line-height:1; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.7)); }
+.mp-text { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.mp-label { font-size:clamp(0.5rem, 1.5vw, 0.6rem); color:#8fb8b8; letter-spacing:0.5px; white-space:nowrap; }
+.mp-value { font-family:'Courier New', monospace; font-weight:bold; font-size:clamp(0.7rem, 2vw, 0.86rem); color:#e8f8f0; letter-spacing:0.5px; white-space:nowrap; }
+.mp-cell.bump .mp-value { animation:mpBump 0.45s ease-out; }
+@keyframes mpBump {
+    0% { transform:scale(1); color:#e8f8f0; }
+    40% { transform:scale(1.16); color:#f5e56b; }
+    100% { transform:scale(1); }
+}
+
+.menu-divider { height:1px; width:100%; background:linear-gradient(90deg, rgba(126,214,223,0.45), rgba(126,214,223,0.12) 60%, transparent); margin:2px 0; }
+
+/* 按钮 */
 .menu-btn {
     display:flex;
     align-items:center;
     gap:12px;
-    padding:clamp(8px, 1.6vh, 13px) clamp(16px, 2vw, 22px);
+    padding:clamp(9px, 1.5vh, 13px) clamp(14px, 1.8vw, 18px);
     background:linear-gradient(135deg, rgba(30,60,70,0.95), rgba(18,36,42,0.95));
     border:2px solid #3b6b6b;
-    border-radius:14px;
+    border-radius:13px;
     color:#e0f2e9;
     font-family:'Courier New', monospace;
     font-weight:bold;
-    font-size:clamp(0.8rem, 2.6vw, 1rem);
-    letter-spacing:2px;
+    font-size:clamp(0.8rem, 2.4vw, 0.98rem);
+    letter-spacing:1.5px;
     cursor:pointer;
-    transition:transform 0.08s linear, box-shadow 0.08s linear, border-color 0.15s, background 0.15s;
-    box-shadow:0 5px 0 #0a1a1e, 0 8px 16px rgba(0,0,0,0.6);
     text-align:left;
     pointer-events:auto;
-    text-shadow:0 1px 3px black;
     width:100%;
-    max-width:300px;
     position:relative;
     overflow:hidden;
     flex:0 0 auto;
+    text-shadow:0 1px 3px black;
+    transition:transform 0.12s ease, box-shadow 0.15s, border-color 0.15s, background 0.15s;
+    box-shadow:0 4px 0 #0a1a1e, 0 8px 18px rgba(0,0,0,0.55);
+    animation:menuIn 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
 .menu-btn::before {
     content:'';
@@ -348,61 +454,94 @@ canvas { display:block; background:#0a1418; touch-action:none; }
 .menu-btn:hover {
     border-color:#7ed6df;
     background:linear-gradient(135deg, rgba(40,80,90,0.98), rgba(24,48,56,0.98));
-    box-shadow:0 5px 0 #0a1a1e, 0 8px 24px rgba(126,214,223,0.25);
+    box-shadow:0 4px 0 #0a1a1e, 0 10px 26px rgba(126,214,223,0.22);
+    transform:translateY(-1px);
 }
 .menu-btn:hover::before { opacity:1; }
-.menu-btn:active {
-    transform:translateY(4px);
-    box-shadow:0 1px 0 #0a1a1e, 0 3px 10px rgba(0,0,0,0.7);
-}
+.menu-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #0a1a1e, 0 3px 10px rgba(0,0,0,0.7); }
+.menu-btn-icon { font-size:1.3em; filter:drop-shadow(0 2px 3px black); flex:0 0 auto; }
+.menu-btn-text { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.menu-btn-text .small { font-size:0.62em; color:#7ed6df; font-weight:normal; letter-spacing:1px; opacity:0.8; }
+.menu-btn.primary, .menu-grid .menu-btn { justify-content:center; }
+.menu-btn.primary .menu-btn-text, .menu-grid .menu-btn .menu-btn-text { align-items:center; text-align:center; }
+
+/* 开始游戏：主按钮 + 扫光 */
 .menu-btn.primary {
-    background:linear-gradient(135deg, rgba(245,200,80,0.95), rgba(200,140,30,0.95));
+    width:100%;
+    margin-top:2px;
+    padding:clamp(12px, 1.8vh, 16px) 20px;
+    background:linear-gradient(135deg, rgba(245,200,80,0.97), rgba(200,140,30,0.97));
     border-color:#f5e56b;
     color:#1a1410;
     text-shadow:0 1px 2px rgba(255,255,255,0.3);
-    box-shadow:0 5px 0 #6a4a10, 0 8px 20px rgba(245,229,107,0.3);
-    font-size:clamp(0.9rem, 2.8vw, 1.1rem);
+    box-shadow:0 5px 0 #6a4a10, 0 10px 24px rgba(245,229,107,0.28);
+    font-size:clamp(0.95rem, 2.6vw, 1.12rem);
+    letter-spacing:2px;
 }
-.menu-btn.primary::before {
-    background:linear-gradient(180deg, #ffffff, #f5e56b);
-    opacity:0.9;
+.menu-btn.primary::before { background:linear-gradient(180deg, #ffffff, #f5e56b); opacity:0.9; }
+.menu-btn.primary::after {
+    content:'';
+    position:absolute; top:0; left:-45%; width:35%; height:100%;
+    transform:skewX(-18deg);
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+    animation:primarySheen 4.6s ease-in-out infinite;
+    pointer-events:none;
+}
+@keyframes primarySheen {
+    0%, 68% { left:-45%; }
+    84%, 100% { left:120%; }
 }
 .menu-btn.primary:hover {
     background:linear-gradient(135deg, rgba(255,220,100,1), rgba(220,160,40,1));
-    box-shadow:0 5px 0 #6a4a10, 0 8px 30px rgba(245,229,107,0.5);
+    box-shadow:0 5px 0 #6a4a10, 0 12px 32px rgba(245,229,107,0.45);
 }
-.menu-btn.primary:active {
-    box-shadow:0 1px 0 #6a4a10, 0 3px 10px rgba(0,0,0,0.5);
+.menu-btn.primary:active { transform:translateY(4px); box-shadow:0 1px 0 #6a4a10, 0 3px 10px rgba(0,0,0,0.5); }
+.menu-btn.primary .menu-btn-text .small { color:#6a4a10; opacity:0.75; }
+
+/* 次级入口：两列格子 */
+.menu-grid {
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:8px;
+    width:100%;
 }
-.menu-btn-icon { font-size:1.3em; filter:drop-shadow(0 2px 3px black); }
-.menu-btn-text { display:flex; flex-direction:column; gap:1px; }
-.menu-btn-text .small {
-    font-size:0.65em;
-    color:#7ed6df;
-    font-weight:normal;
+.menu-grid .menu-btn {
+    min-height:56px;
+    padding:9px 11px;
+    gap:9px;
+    border-radius:12px;
+}
+.menu-grid .menu-btn .menu-btn-icon { font-size:1.15rem; }
+.menu-grid .menu-btn .menu-btn-text > span:first-child {
+    font-size:clamp(0.72rem, 1.9vw, 0.86rem);
     letter-spacing:1px;
-    opacity:0.85;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
 }
-.menu-btn.primary .menu-btn-text .small { color:#6a4a10; opacity:0.8; }
-.menu-bottom {
-    margin-top:auto;
-    padding-top:clamp(6px,1.5vh,12px);
-    font-size:clamp(0.55rem, 1.8vw, 0.68rem);
-    color:#3b6b6b;
-    letter-spacing:1px;
-    text-shadow:0 1px 2px black;
-    line-height:1.6;
-    opacity:0.7;
+.menu-grid .menu-btn .small { display:none; }
+.menu-grid .menu-btn:nth-child(1) { animation-delay:0.06s; }
+.menu-grid .menu-btn:nth-child(2) { animation-delay:0.10s; }
+.menu-grid .menu-btn:nth-child(3) { animation-delay:0.14s; }
+.menu-grid .menu-btn:nth-child(4) { animation-delay:0.18s; }
+.menu-grid .menu-btn:nth-child(5) { animation-delay:0.22s; }
+.menu-grid .menu-btn:nth-child(6) { animation-delay:0.26s; }
+.menu-grid .menu-btn:nth-child(7) { animation-delay:0.30s; }
+/* 8 个入口刚好排满两列四行，不再需要跨列 */
+@keyframes menuIn {
+    from { opacity:0; transform:translateY(10px); }
+    to { opacity:1; transform:translateY(0); }
 }
+
 .menu-hint {
     display:flex;
     gap:clamp(6px, 1.2vw, 14px);
     flex-wrap:wrap;
-    margin-top:clamp(4px, 1vh, 8px);
+    margin-top:4px;
     font-size:clamp(0.55rem, 1.8vw, 0.68rem);
     color:#7ed6df;
     letter-spacing:1px;
-    opacity:0.8;
+    opacity:0.75;
 }
 .menu-hint kbd {
     display:inline-block;
@@ -417,11 +556,22 @@ canvas { display:block; background:#0a1418; touch-action:none; }
     min-width:18px;
     text-align:center;
 }
+.menu-bottom {
+    padding-top:clamp(4px, 1vh, 10px);
+    font-size:clamp(0.52rem, 1.8vw, 0.64rem);
+    color:#4f7d7d;
+    letter-spacing:1px;
+    text-shadow:0 1px 2px black;
+    line-height:1.6;
+    opacity:0.85;
+}
+
+/* 演示状态 */
 .demo-badge {
     position:absolute;
     right:clamp(12px, 3vw, 28px);
     top:clamp(12px, 3vh, 28px);
-    background:linear-gradient(135deg, rgba(40,120,80,0.9), rgba(20,60,40,0.9));
+    background:linear-gradient(135deg, rgba(40,120,80,0.92), rgba(20,60,40,0.92));
     border:1px solid #7ed6a0;
     border-radius:30px;
     padding:6px 16px;
@@ -433,17 +583,18 @@ canvas { display:block; background:#0a1418; touch-action:none; }
     align-items:center;
     gap:8px;
     box-shadow:0 0 30px #7ed6a060, 0 4px 12px black;
+    backdrop-filter:blur(6px);
     z-index:510;
     pointer-events:none;
     text-shadow:0 1px 3px black;
-    animation: demoPulse 2s ease-in-out infinite;
+    animation:demoPulse 2s ease-in-out infinite;
 }
 .demo-badge::before {
     content:'';
     width:8px; height:8px; border-radius:50%;
     background:#7ed6a0;
     box-shadow:0 0 10px #7ed6a0, 0 0 20px #7ed6a0;
-    animation: demoDot 1s ease-in-out infinite;
+    animation:demoDot 1s ease-in-out infinite;
 }
 @keyframes demoPulse {
     0%,100% { box-shadow:0 0 30px #7ed6a060, 0 4px 12px black; }
@@ -457,17 +608,22 @@ canvas { display:block; background:#0a1418; touch-action:none; }
     position:absolute;
     right:clamp(12px, 3vw, 28px);
     bottom:clamp(12px, 3vh, 28px);
+    padding:10px 14px;
+    border:1px solid rgba(126,214,223,0.22);
+    border-radius:12px;
+    background:rgba(6,18,22,0.72);
+    backdrop-filter:blur(6px);
     font-size:clamp(0.6rem, 2vw, 0.72rem);
-    color:#7ed6df;
+    color:#9ad8d2;
     letter-spacing:1px;
     text-align:right;
     z-index:510;
     pointer-events:none;
-    line-height:1.6;
+    line-height:1.65;
     text-shadow:0 1px 3px black;
-    opacity:0.7;
+    box-shadow:0 8px 22px rgba(0,0,0,0.45);
 }
-.demo-info .highlight { color:#f5e56b; }
+.demo-info .highlight { color:#f5e56b; font-family:'Courier New', monospace; }
 
 /* ===== 设置面板 ===== */
 #settingsPanel {
@@ -774,19 +930,30 @@ input[type="range"].settings-slider::-moz-range-thumb {
     }
 }
 @media (max-width: 600px) {
-    .menu-left { width:70%; padding:20px 16px; }
-    .game-title { font-size:1.5rem; letter-spacing:1px; }
+    .menu-left { width:100%; height:auto; max-height:86%; justify-content:flex-start; gap:8px; padding:18px 16px calc(env(safe-area-inset-bottom) + 14px); border-right:none; border-top:1px solid rgba(126,214,223,0.28); border-radius:22px 22px 0 0; box-shadow:0 -18px 50px rgba(0,0,0,0.6); background:radial-gradient(120% 60% at 0% 0%, rgba(126,214,223,0.12), transparent 60%), linear-gradient(165deg, rgba(6,18,22,0.97), rgba(6,16,20,0.95) 55%, rgba(5,14,17,0.98)); }
+    #mainMenu { align-items:flex-end; }
+    .menu-left::after { display:none; }
+    .menu-progress { gap:6px; }
+    .mp-cell { padding:6px 8px; gap:6px; border-radius:10px; }
+    .mp-icon { font-size:0.9rem; }
+    .mp-value { font-size:0.78rem; }
+    .menu-grid { gap:7px; }
+    .menu-grid .menu-btn { min-height:48px; padding:8px 10px; gap:8px; }
+    .menu-bottom { display:none; }
+    .game-title { font-size:1.62rem; letter-spacing:1px; }
     .menu-hint { display:none; }
-    .demo-badge { top:10px; right:10px; }
+    .demo-badge { top:calc(env(safe-area-inset-top) + 10px); right:10px; font-size:0.6rem; padding:4px 10px; letter-spacing:1px; }
     .demo-info { display:none; }
     .settings-row { flex-wrap:wrap; }
     .settings-control { width:100%; justify-content:flex-end; }
 }
 @media (max-height: 760px) {
-    .menu-left { justify-content:flex-start; padding:16px clamp(16px,3vw,34px); gap:8px; }
-    .game-title { font-size:1.75rem; }
-    .game-subtitle, .menu-divider { display:none; }
-    .menu-btn { padding:7px 16px; }
+    .menu-left { justify-content:flex-start; padding:16px clamp(16px,3vw,30px); gap:7px; }
+    .game-title { font-size:1.6rem; }
+    .game-subtitle { display:none; }
+    .menu-grid .menu-btn { min-height:48px; }
+    .menu-bottom { display:none; }
+    .menu-btn.primary { padding:10px 16px; }
     .menu-btn-text .small { display:none; }
     .menu-btn-icon { font-size:1.1rem; }
 }
@@ -809,15 +976,22 @@ input[type="range"].settings-slider::-moz-range-thumb {
     #whirlwindBtn { bottom:174px; right:20px; }
     #blinkBtn { bottom:238px; right:20px; }
     #immortalBtn { width:52px; height:52px; font-size:1.25rem; bottom:238px; right:82px; }
-    /* 菜单 7 项按钮：短屏压缩，避免只露出半截 */
-    .menu-left { justify-content:flex-start; gap:5px; padding:10px clamp(16px,3vw,26px); }
-    .game-title { font-size:1.2rem; }
+    /* 短屏：菜单压成 4 列格子，避免只露出半截 */
+    .menu-left { justify-content:safe center; gap:6px; padding:10px clamp(14px,3vw,26px); width:min(560px,68%); }
+    .game-title { font-size:1.15rem; }
     .game-title .sub { display:none; }
     .game-subtitle { display:none; }
     .menu-divider { display:none; }
-    .menu-btn { padding:5px 12px; font-size:0.78rem; }
+    .menu-progress { gap:5px; }
+    .mp-cell { padding:4px 7px; }
+    .mp-label { display:none; }
+    .menu-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+    .menu-grid .menu-btn { min-height:38px; padding:5px 7px; gap:5px; }
+    .menu-grid .menu-btn .menu-btn-icon { font-size:0.95rem; }
+    .menu-grid .menu-btn .menu-btn-text > span:first-child { font-size:0.6rem; }
+    .menu-btn { padding:6px 10px; font-size:0.76rem; }
     .menu-btn .small { display:none; }
-    .menu-btn-icon { font-size:1.05rem; }
+    .menu-btn-icon { font-size:1rem; }
 }
 @media (hover:hover) and (pointer:fine) and (max-height: 520px) {
     #swordBtn::after, .skill-btn::after, #thrustBtn::after, #immortalBtn::after {
@@ -913,7 +1087,13 @@ input[type="range"].settings-slider::-moz-range-thumb {
 #storyBanner { position:absolute; left:50%; top:30%; transform:translate(-50%,-8px); display:flex; flex-direction:column; align-items:center; gap:5px; padding:14px 30px; border-radius:16px; border:1px solid rgba(126,214,223,0.45); background:linear-gradient(135deg,rgba(16,38,44,0.94),rgba(8,18,22,0.95)); box-shadow:0 0 40px rgba(126,214,223,0.2), 0 14px 34px black; z-index:28; pointer-events:none; opacity:0; visibility:hidden; transition:opacity 0.3s, transform 0.3s; text-align:center; }
 #storyBanner.show { opacity:1; visibility:visible; transform:translate(-50%,0); }
 .story-banner-title { color:#f5e56b; font-weight:bold; letter-spacing:3px; font-size:clamp(1rem,3.4vw,1.35rem); text-shadow:0 0 16px rgba(245,229,107,0.5); }
-.story-banner-sub { color:#b8e0da; font-size:clamp(0.64rem,2.2vw,0.78rem); letter-spacing:1px; }
+.story-banner-sub { color:#b8e0da; font-size:clamp(0.64rem,2.2vw,0.78rem); letter-spacing:1px; max-width:min(78vw,430px); line-height:1.5; }
+    .story-banner-quote { color:#f0d9a0; font-style:italic; font-size:clamp(0.66rem,2.3vw,0.82rem); letter-spacing:1px; max-width:min(80vw,440px); line-height:1.5; }
+    .story-epilogue { display:none; margin-top:12px; padding:12px 14px; border-radius:12px; text-align:left; max-width:520px;
+        border:1px solid rgba(245,229,107,0.45); background:linear-gradient(135deg,rgba(52,44,18,0.9),rgba(28,26,14,0.92)); box-shadow:0 0 18px rgba(245,229,107,0.15); }
+    .story-epilogue.show { display:block; }
+    .story-epilogue-title { color:#f5e56b; font-weight:bold; font-size:clamp(0.72rem,2.8vw,0.88rem); letter-spacing:1px; margin-bottom:5px; }
+    .story-epilogue-text { color:#e8ddb8; font-size:clamp(0.68rem,2.7vw,0.84rem); line-height:1.6; }
 #tutorialTrack { position:absolute; left:12px; top:160px; width:224px; display:none; flex-direction:column; gap:5px; padding:10px 12px 9px; border-radius:13px; border:1px solid rgba(126,214,223,0.4); background:linear-gradient(145deg,rgba(12,32,38,0.93),rgba(6,16,20,0.94)); box-shadow:0 8px 24px rgba(0,0,0,0.55), 0 0 18px rgba(126,214,223,0.08) inset; z-index:31; pointer-events:none; }
 #tutorialTrack.show { display:flex; }
 .tut-track-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:4px; border-bottom:1px solid rgba(126,214,223,0.18); color:#8ff0e0; font-weight:bold; font-size:0.66rem; letter-spacing:1px; }
@@ -1217,7 +1397,7 @@ body.modal-open { overflow:hidden; }
 .ai-power-badge, .mj-badge, .heavy-badge, .weapon-badge, .fuel-badge, .immortal-badge, .flame-badge, .difficulty-badge, .biome-badge { left:max(12px, env(safe-area-inset-left)); }
 .ai-indicator { bottom:max(20px, env(safe-area-inset-bottom)); }
 #tutorialTrack { left:max(12px, env(safe-area-inset-left)); }
-.menu-left { padding-left:max(clamp(20px, 5vw, 48px), env(safe-area-inset-left)); }
+.menu-left { padding-left:max(clamp(18px, 2.8vw, 34px), env(safe-area-inset-left)); }
 #upgradePanel, #weaponPanel, #achievementPanel, #gameListPanel { padding:max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
 #storyPanel, #challengePanel, #storyResultOverlay, #challengeResultOverlay { padding:max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 /* 低对比度文字提亮 */
@@ -1458,6 +1638,47 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
     50% { box-shadow:0 0 0 3px rgba(245,229,107,0.35), 0 0 26px rgba(245,229,107,0.8); }
 }
 @media (prefers-reduced-motion: reduce) { .gp-focus { animation:none; } }
+/* ===== 击杀榜面板 ===== */
+    #rankPanel { z-index:570; }
+    .rank-card {
+        width:100%; max-width:560px; max-height:88vh;
+        display:flex; flex-direction:column; gap:10px;
+        padding:clamp(14px,3vw,24px);
+        border-radius:20px; border:2px solid #3b6b6b;
+        background:linear-gradient(160deg, rgba(10,26,30,0.97), rgba(6,16,20,0.98));
+        box-shadow:0 18px 50px rgba(0,0,0,0.65), 0 0 40px rgba(126,214,223,0.12);
+    }
+    .rank-head { display:flex; flex-direction:column; gap:2px; }
+    .rank-title { font-size:clamp(1.15rem,4.4vw,1.7rem); color:#f5e56b; font-weight:bold; letter-spacing:2px; text-shadow:0 0 18px rgba(245,229,107,0.5), 0 3px 8px black; }
+    .rank-sub { font-size:clamp(0.64rem,2.6vw,0.8rem); color:#7ed6df; letter-spacing:1px; }
+    .rank-me { font-size:clamp(0.68rem,2.8vw,0.82rem); color:#b0e0d6; padding:7px 12px; border-radius:10px; border:1px dashed rgba(126,214,223,0.45); background:rgba(126,214,223,0.07); }
+    .rank-list { display:flex; flex-direction:column; gap:6px; overflow-y:auto; min-height:0; max-height:50vh; flex:0 1 auto; padding-right:4px; scrollbar-width:thin; scrollbar-color:#4a8a8a rgba(10,20,22,0.6); }
+    .rank-row { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; border:1px solid rgba(59,107,107,0.65); background:rgba(20,40,45,0.7); }
+    .rank-row.top1 { border-color:#f5e56b; background:linear-gradient(90deg, rgba(80,70,20,0.75), rgba(20,40,45,0.7)); }
+    .rank-row.top2 { border-color:#cfd8dc; background:linear-gradient(90deg, rgba(60,70,74,0.7), rgba(20,40,45,0.7)); }
+    .rank-row.top3 { border-color:#d08a4a; background:linear-gradient(90deg, rgba(72,50,26,0.7), rgba(20,40,45,0.7)); }
+    .rank-no { width:26px; text-align:center; font-weight:bold; color:#7ed6df; font-size:0.85rem; flex:0 0 auto; }
+    .rank-row.top1 .rank-no { color:#f5e56b; }
+    .rank-row.top2 .rank-no { color:#e8eef0; }
+    .rank-row.top3 .rank-no { color:#f0a86a; }
+    .rank-info { display:flex; flex-direction:column; min-width:0; flex:1; }
+    .rank-name { font-size:clamp(0.8rem,3.2vw,0.95rem); color:#e0f2e9; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .rank-stat { font-size:clamp(0.62rem,2.4vw,0.74rem); color:#7fc8bd; }
+    .rank-state { padding:26px 10px; text-align:center; color:#9fc4bd; font-size:0.82rem; line-height:1.6; }
+    .rank-foot { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .rank-name-wrap { display:flex; align-items:center; gap:6px; flex:1 1 200px; min-width:0; }
+    .rank-name-wrap span { font-size:0.74rem; color:#7ed6df; white-space:nowrap; }
+    #rankNameInput { flex:1; min-width:0; padding:7px 10px; border-radius:8px; border:1px solid #3b6b6b; background:rgba(8,20,24,0.9); color:#e0f2e9; font-family:inherit; font-size:0.8rem; }
+    #rankNameInput:focus { outline:none; border-color:#7ed6df; box-shadow:0 0 0 2px rgba(126,214,223,0.18); }
+    .rank-foot button { padding:7px 13px; border-radius:8px; border:1px solid #3b6b6b; background:linear-gradient(180deg, rgba(40,75,80,0.95), rgba(22,45,50,0.95)); color:#d6efe9; font-family:inherit; font-size:0.78rem; cursor:pointer; letter-spacing:1px; }
+    .rank-foot button:hover { border-color:#7ed6df; color:#fff; }
+    #closeRankBtn { border-color:#6f8f43; background:linear-gradient(180deg, rgba(70,90,40,0.95), rgba(40,55,24,0.95)); }
+    @media (max-width: 600px) {
+        .rank-card { max-height:92vh; padding:14px 12px; gap:8px; }
+        .rank-foot { gap:6px; }
+        .rank-foot button { flex:1 1 auto; }
+        .rank-name-wrap { flex:1 1 100%; }
+    }
 </style>
 </head>
 <body>
@@ -1469,16 +1690,43 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
 
     <div id="mainMenu">
         <div class="menu-left">
-            <div class="game-title">
-                <span data-i18n="titleMain">大地图幸存者</span>
-                <span class="sub" data-i18n="titleSub">全技能版 · SURVIVOR</span>
+            <div class="menu-head">
+                <div class="game-title">
+                    <span data-i18n="titleMain">大地图幸存者</span>
+                    <span class="sub" data-i18n="titleSub">全技能版 · SURVIVOR</span>
+                </div>
+                <div class="game-subtitle" data-i18n-html="subtitle">
+                    在无尽的大地上生存下去。<br>
+                    击败敌人，升级技能，成为传奇。
+                </div>
+                <div class="menu-coins-line">
+                    <div class="menu-coin-bar"><span class="coin-icon">🪙</span><span id="menuCoins">0</span><span class="coin-unit" data-i18n="coinLabel">金币</span></div>
+                    <span class="menu-save-hint" data-i18n="menuSaveHint">进度自动保存</span>
+                </div>
             </div>
-            <div class="game-subtitle" data-i18n-html="subtitle">
-                在无尽的大地上生存下去。<br>
-                击败敌人，升级技能，成为传奇。
+            <div class="menu-progress" id="menuProgress">
+                <div class="mp-cell" id="mpStoryCell" data-i18n-title="mpStory">
+                    <span class="mp-icon">📜</span>
+                    <span class="mp-text">
+                        <span class="mp-label" data-i18n="mpStory">剧情</span>
+                        <span class="mp-value" id="mpStoryValue">0/50</span>
+                    </span>
+                </div>
+                <div class="mp-cell" id="mpStarCell" data-i18n-title="mpStars">
+                    <span class="mp-icon">⭐</span>
+                    <span class="mp-text">
+                        <span class="mp-label" data-i18n="mpStars">星数</span>
+                        <span class="mp-value" id="mpStarValue">0/150</span>
+                    </span>
+                </div>
+                <div class="mp-cell" id="mpCodexCell" data-i18n-title="mpCodex">
+                    <span class="mp-icon">📖</span>
+                    <span class="mp-text">
+                        <span class="mp-label" data-i18n="mpCodex">图鉴</span>
+                        <span class="mp-value" id="mpCodexValue">0/18</span>
+                    </span>
+                </div>
             </div>
-            <div class="menu-coin-bar"><span class="coin-icon">🪙</span><span id="menuCoins">0</span><span class="coin-unit" data-i18n="coinLabel">金币</span></div>
-            <div class="menu-divider"></div>
             <button class="menu-btn primary" id="startGameBtn">
                 <span class="menu-btn-icon">⚔️</span>
                 <span class="menu-btn-text">
@@ -1486,55 +1734,64 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
                     <span class="small" data-i18n="menuStartSub">START GAME</span>
                 </span>
             </button>
-            <button class="menu-btn story" id="storyModeBtn">
-                <span class="menu-btn-icon">📜</span>
-                <span class="menu-btn-text">
-                    <span data-i18n="menuStory">剧情模式</span>
-                    <span class="small" data-i18n="menuStorySub">STORY MODE</span>
-                </span>
-            </button>
-            <button class="menu-btn challenge" id="challengeModeBtn">
-                <span class="menu-btn-icon">🎯</span>
-                <span class="menu-btn-text">
-                    <span id="menuChallengeText">挑战模式</span>
-                    <span class="small" id="menuChallengeSubText">CHALLENGE MODE</span>
-                </span>
-            </button>
-            <button class="menu-btn shop" id="menuShopBtn">
-                <span class="menu-btn-icon">🛍️</span>
-                <span class="menu-btn-text">
-                    <span data-i18n="menuShop">皮肤商城</span>
-                    <span class="small" data-i18n="menuShopSub">SKIN SHOP</span>
-                </span>
-            </button>
-            <button class="menu-btn" id="menuAchievementBtn">
-                <span class="menu-btn-icon">🏆</span>
-                <span class="menu-btn-text">
-                    <span data-i18n="menuAchievements">成就</span>
-                    <span class="small" data-i18n="menuAchievementsSub">ACHIEVEMENTS</span>
-                </span>
-            </button>
-            <button class="menu-btn" id="menuSettingsBtn">
-                <span class="menu-btn-icon">⚙️</span>
-                <span class="menu-btn-text">
-                    <span data-i18n="menuSettings">设置</span>
-                    <span class="small" data-i18n="menuSettingsSub">SETTINGS</span>
-                </span>
-            </button>
-            <button class="menu-btn" id="menuFullBtn">
-                <span class="menu-btn-icon">⛶</span>
-                <span class="menu-btn-text">
-                    <span data-i18n="menuFull">全屏</span>
-                    <span class="small" data-i18n="menuFullSub">FULLSCREEN</span>
-                </span>
-            </button>
-            <button class="menu-btn" id="menuHelpBtn">
-                <span class="menu-btn-icon">📖</span>
-                <span class="menu-btn-text">
-                    <span data-i18n="menuControls">操作说明</span>
-                    <span class="small" data-i18n="menuControlsSub">CONTROLS</span>
-                </span>
-            </button>
+            <div class="menu-grid">
+                <button class="menu-btn story" id="storyModeBtn">
+                    <span class="menu-btn-icon">📜</span>
+                    <span class="menu-btn-text">
+                        <span data-i18n="menuStory">剧情模式</span>
+                        <span class="small" data-i18n="menuStorySub">STORY MODE</span>
+                    </span>
+                </button>
+                <button class="menu-btn challenge" id="challengeModeBtn">
+                    <span class="menu-btn-icon">🎯</span>
+                    <span class="menu-btn-text">
+                        <span id="menuChallengeText">挑战模式</span>
+                        <span class="small" id="menuChallengeSubText">CHALLENGE MODE</span>
+                    </span>
+                </button>
+                <button class="menu-btn shop" id="menuShopBtn">
+                    <span class="menu-btn-icon">🛍️</span>
+                    <span class="menu-btn-text">
+                        <span data-i18n="menuShop">皮肤商城</span>
+                        <span class="small" data-i18n="menuShopSub">SKIN SHOP</span>
+                    </span>
+                </button>
+                <button class="menu-btn" id="menuAchievementBtn">
+                    <span class="menu-btn-icon">📖</span>
+                    <span class="menu-btn-text">
+                        <span data-i18n="menuCodex">图鉴</span>
+                        <span class="small" data-i18n="menuCodexSub">CODEX &amp; ACHIEVEMENTS</span>
+                    </span>
+                </button>
+<button class="menu-btn" id="menuRankBtn">
+                    <span class="menu-btn-icon">🏆</span>
+                    <span class="menu-btn-text">
+                        <span>击杀榜</span>
+                        <span class="small">RANKING</span>
+                    </span>
+                </button>
+                <button class="menu-btn" id="menuSettingsBtn">
+                    <span class="menu-btn-icon">⚙️</span>
+                    <span class="menu-btn-text">
+                        <span data-i18n="menuSettings">设置</span>
+                        <span class="small" data-i18n="menuSettingsSub">SETTINGS</span>
+                    </span>
+                </button>
+                <button class="menu-btn" id="menuFullBtn">
+                    <span class="menu-btn-icon">⛶</span>
+                    <span class="menu-btn-text">
+                        <span data-i18n="menuFull">全屏</span>
+                        <span class="small" data-i18n="menuFullSub">FULLSCREEN</span>
+                    </span>
+                </button>
+                <button class="menu-btn" id="menuHelpBtn">
+                    <span class="menu-btn-icon">⌨️</span>
+                    <span class="menu-btn-text">
+                        <span data-i18n="menuControls">操作说明</span>
+                        <span class="small" data-i18n="menuControlsSub">CONTROLS</span>
+                    </span>
+                </button>
+            </div>
             <div class="menu-hint">
                 <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span data-i18n="hintMove">移动</span></span>
                 <span><kbd data-i18n="keySpace">空格</kbd> <span data-i18n="hintAttack">攻击</span></span>
@@ -1574,10 +1831,11 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
         <div class="flame-badge" id="flameBadge">🔥 <span data-i18n="flameBadgeName">火焰附魔</span> ×<span id="flameLevelDisplay">1</span></div>
         <div class="difficulty-badge" id="difficultyBadge">💀 困难模式</div>
         <div class="biome-badge" id="biomeBadge">🗺️ 原野</div>
+        <div class="pad-badge" id="padBadge">🎮 <span id="padBadgeName">Gamepad</span></div>
         <div class="heavy-badge" id="heavyBadge">⚔️ <span data-i18n="heavyBadgeName">破甲:</span> <span id="heavyBonusDisplay">0</span></div>
         <div class="weapon-badge" id="weaponBadge">⚔️ <span id="weaponNameDisplay">大剑</span></div>
         <div id="storyObjective"><span class="obj-chapter" id="storyObjChapter"></span><span class="obj-time" id="storyObjTime"></span><span class="obj-kill" id="storyObjKills"></span></div>
-        <div id="storyBanner"><div class="story-banner-title" id="storyBannerTitle"></div><div class="story-banner-sub" id="storyBannerSub"></div></div>
+        <div id="storyBanner"><div class="story-banner-title" id="storyBannerTitle"></div><div class="story-banner-sub" id="storyBannerSub"></div><div class="story-banner-quote" id="storyBannerQuote"></div></div>
         <div id="bossBar">
             <div class="boss-bar-head"><span class="boss-bar-name" id="bossBarName">深渊主宰</span><span class="boss-bar-hp" id="bossBarHpText"></span></div>
             <div class="boss-bar-track"><div class="boss-bar-fill" id="bossBarFill"></div></div>
@@ -1664,9 +1922,16 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
     </div>
 
     <div id="achievementPanel">
-        <div class="achievement-title" data-i18n="achTitle">🏆 成就</div>
+        <div class="achievement-title" data-i18n="codexTitle">📖 图鉴</div>
         <div class="achievement-subtitle" id="achievementProgress">已解锁 0 / 12</div>
-        <div class="achievement-list" id="achievementList"></div>
+        <div class="codex-tabs" id="codexTabs">
+            <button class="codex-tab active" data-codex-tab="monster" data-i18n="codexTabMonster">👾 怪物</button>
+            <button class="codex-tab" data-codex-tab="weapon" data-i18n="codexTabWeapon">⚔️ 武器</button>
+            <button class="codex-tab" data-codex-tab="ach" data-i18n="codexTabAch">🏆 成就</button>
+        </div>
+        <div class="codex-pane active" id="codexPaneMonster"><div class="codex-grid" id="codexMonsterList"></div></div>
+        <div class="codex-pane" id="codexPaneWeapon"><div class="codex-grid" id="codexWeaponList"></div></div>
+        <div class="codex-pane" id="codexPaneAch"><div class="achievement-list" id="achievementList"></div></div>
         <button id="closeAchievementBtn" data-i18n="close">关闭</button>
     </div>
 
@@ -1685,6 +1950,25 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
             <div class="settings-container" id="settingsContainer"></div>
             <div class="settings-footer">
                 <button id="closeSettingsBtn" data-i18n="close">关闭</button>
+            </div>
+        </div>
+    </div>
+
+<div id="rankPanel">
+        <div class="rank-card">
+            <div class="rank-head">
+                <div class="rank-title" id="rankTitleText">🏆 击杀榜</div>
+                <div class="rank-sub" id="rankSubText">生存模式 · 单局最高击杀 · 前 50 名</div>
+            </div>
+            <div class="rank-me" id="rankMe">我还没有上榜成绩</div>
+            <div class="rank-list" id="rankList"><div class="rank-state">加载中…</div></div>
+            <div class="rank-foot">
+                <label class="rank-name-wrap"><span id="rankNameLabel">昵称</span>
+                    <input id="rankNameInput" maxlength="12" autocomplete="off" spellcheck="false" placeholder="幸存者">
+                </label>
+                <button id="rankSaveName">保存昵称</button>
+                <button id="rankRefresh">刷新</button>
+                <button id="closeRankBtn">关闭</button>
             </div>
         </div>
     </div>
@@ -1741,6 +2025,10 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
             <div class="story-result-stats" id="storyResultStats"></div>
             <div class="story-result-record" id="storyResultRecord" data-i18n="storyNewRecord">新纪录！</div>
             <div class="story-result-sub" id="storyResultSub"></div>
+            <div class="story-epilogue" id="storyEpilogue">
+                <div class="story-epilogue-title" id="storyEpilogueTitle"></div>
+                <div class="story-epilogue-text" id="storyEpilogueText"></div>
+            </div>
             <div class="story-rewards" id="storyRewards">
                 <div class="story-rewards-title" data-i18n="storyRewardTag">章节奖励</div>
                 <div class="story-reward-row" id="storyRewardWeaponRow"></div>
@@ -1849,10 +2137,15 @@ const Settings = (function(){
         difficulty: 'normal',
         language: 'zh',
         showJoystick: true,
+        fixedStick: false,
+        touchHaptics: true,
         showSkillButtons: true,
         bloodEffect: true,
         cameraSmooth: 0.2,
         aimAssist: false,
+        stickDeadzone: 0.22,
+        gamepadRumble: true,
+        touchAim: true,
         bgmTrack: 'music.m4a',
         gamepadEnabled: true,
         upgradeRoute: 'free'
@@ -1879,6 +2172,7 @@ const Settings = (function(){
         next.masterVolume = Math.max(0, Math.min(1, next.masterVolume));
         next.bgmVolume = Math.max(0, Math.min(1, next.bgmVolume));
         next.cameraSmooth = Math.max(0, Math.min(1, next.cameraSmooth));
+        next.stickDeadzone = Math.max(0.05, Math.min(0.5, next.stickDeadzone));
         next.quality = ['low','medium','high'].includes(next.quality) ? next.quality : 'high';
         next.difficulty = ['easy','normal','hard'].includes(next.difficulty) ? next.difficulty : 'normal';
         next.bgmTrack = ['music.m4a','music2.mp3','procedural'].includes(next.bgmTrack) ? next.bgmTrack : 'music.m4a';
@@ -2259,6 +2553,10 @@ var ProceduralMusic = (function(){
 
 var BGM = (function(){
     const DEFAULT_TRACK = 'music.m4a';
+    // 音频文件按版本号取 URL：_headers 里给 *.mp3 设了 immutable 缓存，
+    // 曲目重新编码后必须换 URL，否则老玩家会一直听到缓存里的旧文件。
+    const TRACK_VERSION = { 'music2.mp3':'2' };
+    function trackUrl(name){ return name + (TRACK_VERSION[name] ? '?v=' + TRACK_VERSION[name] : ''); }
     const FADE_STEP = 40;              // 音量渐变刷新间隔（毫秒）
     const audio = new Audio();
     let currentTrack = DEFAULT_TRACK;
@@ -2271,7 +2569,7 @@ var BGM = (function(){
     audio.loop = true;
     audio.preload = 'metadata';
     audio.volume = 0;
-    audio.src = currentTrack;
+    audio.src = trackUrl(currentTrack);
 
     function isProc(){ return currentTrack === 'procedural'; }
     function userVolume(){
@@ -2377,7 +2675,7 @@ var BGM = (function(){
         }
         ProceduralMusic.stop();
         const applySrc = ()=>{
-            audio.src = src;
+            audio.src = trackUrl(src);
             audio.volume = 0;
             try{ audio.load(); }catch(e){}
             sync(false);
@@ -2389,7 +2687,7 @@ var BGM = (function(){
         // 音源加载失败时退回默认曲目，避免整局静音
         if(currentTrack !== DEFAULT_TRACK){
             currentTrack = DEFAULT_TRACK;
-            audio.src = DEFAULT_TRACK;
+            audio.src = trackUrl(DEFAULT_TRACK);
             try{ audio.load(); }catch(e){}
             sync(false);
         }
@@ -2458,6 +2756,7 @@ const I18N = (function(){
             titleMain:'大地图幸存者', titleSub:'全技能版 · SURVIVOR',
             subtitle:'在无尽的大地上生存下去。<br>击败敌人，升级技能，成为传奇。',
             menuStart:'开始游戏', menuStartSub:'START GAME',
+            mpStory:'剧情', mpStars:'星数', mpCodex:'图鉴', menuSaveHint:'进度自动保存',
             menuAchievements:'成就', menuAchievementsSub:'ACHIEVEMENTS',
             menuSettings:'设置', menuSettingsSub:'SETTINGS',
             menuControls:'操作说明', menuControlsSub:'CONTROLS',
@@ -2537,7 +2836,7 @@ const I18N = (function(){
             glStory:'章节选择', glStoryDesc:'退出当前关卡，回到剧情模式关卡列表',
             sk_whirlwind:'旋风斩', sk_blink:'闪现', sk_shield:'护盾', sk_slow:'时间减缓',
             stateOn:'已开启', stateOff:'已关闭', stateReady:'就绪', stateActive:'生效中', stateCd:'冷却 {s}s',
-            helpText:'操作说明：\n\n移动：WASD 或 方向键\n攻击：空格 / J / 鼠标左键\n突刺：C\n旋风斩：Q\n闪现：E\n护盾：F\n时间减缓：V\n仙人形态：R\n\n鼠标移动可控制朝向。\n移动端使用左侧摇杆移动，右侧按钮攻击和技能。\nPC 端技能图标下方标注了对应快捷键。',
+            helpText:'操作说明：\n\n【键鼠】\n移动：WASD 或 方向键\n攻击：空格 / J / 鼠标左键（按住连发）\n突刺：C　旋风斩：Q　闪现：E\n护盾：F　时间减缓：V　仙人形态：R\n鼠标移动可控制朝向。\n\n【手柄】\n左摇杆 / 十字键：移动\n右摇杆：瞄准（不推摇杆时可按 L3 开启瞄准辅助，自动面向最近敌人）\nA 或 RT：攻击（按住连发）\nB：突刺　X：旋风斩　Y：闪现\nLB：护盾　RB：时间减缓　LT：仙人形态\nL3：瞄准辅助开关　R3：自动攻击开关\nStart：暂停菜单　Back：图鉴\n菜单中：摇杆或十字键选择，A 确认，B 返回，LB / RB 切页签\n故事地图：右摇杆平移，LB / RB 缩放\n手柄震动可在设置里关闭。\n\n【手机】\n左侧拖动：移动（可在设置里关闭摇杆圆圈，或改成固定摇杆）\n右侧按钮：攻击与技能；按住技能键可连续释放；在右侧按住拖动可以瞄准\n设置里可调摇杆死区、固定摇杆、瞄准辅助、触屏拖动瞄准、触屏震动。',
             floatLevelUp:'LEVEL UP!', floatImmortalStart:'仙人降临!', floatImmortalEnd:'仙人形态结束', floatImmune:'仙体免伤',
             floatShieldBlock:'护盾 -{n}', floatHomeRun:'全垒打!', floatStun:'眩晕!', floatShield:'护盾', floatReflect:'反弹 {n}',
             w_greatsword:'大剑', wd_greatsword:'均衡的全能武器。', ws_greatsword:'范围 90 · 弧度 171° · 冷却 34 · 伤害 2',
@@ -2568,6 +2867,29 @@ const I18N = (function(){
             u_heavy_bane:'破甲', ud_heavy_bane:'对重型单位 +1 伤害',
             u_flame_enchant:'火焰附魔', ud_flame_enchant:'攻击附加 30% 火焰伤害 + 灼烧 3 秒（稀有）',
             a_first_blood:'初次击杀', ad_first_blood:'击败第一个敌人',
+            a_codex_5:'初见名录', ad_codex_5:'图鉴收录 5 种怪物',
+            a_codex_12:'荒野博物志', ad_codex_12:'图鉴收录 12 种怪物',
+            a_codex_all:'万魔谱', ad_codex_all:'图鉴收录全部怪物',
+            a_codex_kills_300:'猎杀档案', ad_codex_kills_300:'图鉴累计记录 300 次击杀',
+            a_codex_weapons_6:'兵器通览', ad_codex_weapons_6:'用 6 种不同武器取得击杀',
+            a_story_ch1:'初次远征', ad_story_ch1:'打通第 1 章',
+            a_story_ch5:'五章行者', ad_story_ch5:'打通第 5 章',
+            a_story_all:'终焉见证者', ad_story_all:'打通全部 10 章',
+            a_story_stars_30:'星海拾遗', ad_story_stars_30:'剧情模式累计 30 星',
+            codexTitle:'📖 图鉴', menuCodex:'图鉴', menuCodexSub:'CODEX',
+            codexTabMonster:'👾 怪物', codexTabWeapon:'⚔️ 武器', codexTabAch:'🏆 成就',
+            codexUnknown:'？？？', codexLockedHint:'击杀后收录',
+            codexEnemyStat:'生命{hp} 速度{sp} 伤害{dmg}',
+            codexHp:'生命', codexSpd:'速度', codexDmg:'伤害',
+            codexWeaponLocked:'击杀一次解锁',
+            codexWeaponSub:'已使用 {a} / {b} 种武器',
+            codexMonsterSub:'已收录 {a} / {b} 种 · 累计 {k} 击杀 · BOSS {bo} / 10',
+            codexBossSection:'章节 BOSS',
+            codexBossLine:'第 {c} 章 BOSS',
+            storyEpilogueTag:'第 {n} 章 · {name} · 终章',
+            ct_boom:'自爆', ct_ranged:'远程', ct_phase:'虚化', ct_slow:'减速光环', ct_heal:'治疗',
+            ct_split:'分裂', ct_summon:'召唤', ct_burn:'灼烧光环', ct_drain:'吸能', ct_guard:'正面护盾',
+            ct_shield:'护盾', ct_charge:'蓄力冲锋', ct_hop:'跳跃突进',
             a_kill_10:'小试牛刀', ad_kill_10:'击败 10 个敌人',
             a_kill_25:'百战之刃', ad_kill_25:'击败 25 个敌人',
             a_kill_50:'屠杀者', ad_kill_50:'击败 50 个敌人',
@@ -2646,6 +2968,7 @@ const I18N = (function(){
             titleMain:'Big Map Survivor', titleSub:'Full Skill Edition · SURVIVOR',
             subtitle:'Survive the endless lands.<br>Defeat enemies, upgrade skills, become a legend.',
             menuStart:'Start Game', menuStartSub:'START GAME',
+            mpStory:'Story', mpStars:'Stars', mpCodex:'Codex', menuSaveHint:'Autosaved',
             menuAchievements:'Achievements', menuAchievementsSub:'ACHIEVEMENTS',
             menuSettings:'Settings', menuSettingsSub:'SETTINGS',
             menuControls:'Controls', menuControlsSub:'CONTROLS',
@@ -2725,7 +3048,7 @@ const I18N = (function(){
             glStory:'Chapter Select', glStoryDesc:'Quit this stage and return to the story chapter list',
             sk_whirlwind:'Whirlwind', sk_blink:'Blink', sk_shield:'Shield', sk_slow:'Time Slow',
             stateOn:'ON', stateOff:'OFF', stateReady:'Ready', stateActive:'Active', stateCd:'CD {s}s',
-            helpText:'Controls:\n\nMove: WASD or Arrow Keys\nAttack: Space / J / Left Click\nThrust: C\nWhirlwind: Q\nBlink: E\nShield: F\nTime Slow: V\nImmortal Form: R\n\nMove the mouse to aim.\nOn mobile: left joystick to move, right buttons to attack and use skills.\nOn PC, hotkeys are shown below the skill icons.',
+            helpText:'Controls:\n\n[KEYBOARD & MOUSE]\nMove: WASD or Arrow Keys\nAttack: Space / J / Left Click (hold to repeat)\nThrust: C   Whirlwind: Q   Blink: E\nShield: F   Time Slow: V   Immortal Form: R\nMove the mouse to aim.\n\n[GAMEPAD]\nLeft stick / D-pad: move\nRight stick: aim (press L3 to toggle aim assist when the stick is idle)\nA or RT: attack (hold to repeat)\nB: thrust   X: whirlwind   Y: blink\nLB: shield   RB: time slow   LT: immortal form\nL3: aim assist toggle   R3: auto attack toggle\nStart: pause menu   Back: codex\nIn menus: stick or D-pad to select, A confirm, B back, LB / RB switch tabs\nStory map: right stick to pan, LB / RB to zoom\nRumble can be turned off in Settings.\n\n[MOBILE]\nDrag on the left: move (virtual stick can be hidden or fixed in Settings)\nRight buttons: attack and skills; hold a skill button to repeat; press and drag on the right side to aim\nSettings: stick deadzone, fixed stick, aim assist, touch drag aim, touch haptics.',
             floatLevelUp:'LEVEL UP!', floatImmortalStart:'Immortal Ascends!', floatImmortalEnd:'Immortal Form Ended', floatImmune:'Immune',
             floatShieldBlock:'Shield -{n}', floatHomeRun:'Home Run!', floatStun:'Stunned!', floatShield:'Shield', floatReflect:'Reflect {n}',
             w_greatsword:'Greatsword', wd_greatsword:'A balanced all-round weapon.', ws_greatsword:'Range 90 · Arc 171° · CD 34 · DMG 2',
@@ -2756,6 +3079,29 @@ const I18N = (function(){
             u_heavy_bane:'Armor Break', ud_heavy_bane:'+1 damage to heavy units',
             u_flame_enchant:'Flame Enchant', ud_flame_enchant:'Attacks add 30% fire damage + 3s burn (rare)',
             a_first_blood:'First Blood', ad_first_blood:'Defeat your first enemy',
+            a_codex_5:'First Entries', ad_codex_5:'Record 5 monster types in the codex',
+            a_codex_12:'Wilderness Naturalist', ad_codex_12:'Record 12 monster types in the codex',
+            a_codex_all:'Bestiary Complete', ad_codex_all:'Record every monster type in the codex',
+            a_codex_kills_300:'Hunt Dossier', ad_codex_kills_300:'Record 300 total kills in the codex',
+            a_codex_weapons_6:'Arsenal Survey', ad_codex_weapons_6:'Score kills with 6 different weapons',
+            a_story_ch1:'First Expedition', ad_story_ch1:'Clear Chapter 1',
+            a_story_ch5:'Chapter Wanderer', ad_story_ch5:'Clear Chapter 5',
+            a_story_all:'Witness of the End', ad_story_all:'Clear all 10 chapters',
+            a_story_stars_30:'Star Gatherer', ad_story_stars_30:'Collect 30 stars in story mode',
+            codexTitle:'📖 Codex', menuCodex:'Codex', menuCodexSub:'CODEX & ACHIEVEMENTS',
+            codexTabMonster:'👾 Monsters', codexTabWeapon:'⚔️ Weapons', codexTabAch:'🏆 Achievements',
+            codexUnknown:'???', codexLockedHint:'Kill one to record it',
+            codexEnemyStat:'HP{hp} SPD{sp} DMG{dmg}',
+            codexHp:'HP', codexSpd:'SPD', codexDmg:'DMG',
+            codexWeaponLocked:'Kill once to unlock',
+            codexWeaponSub:'Weapons used: {a} / {b}',
+            codexMonsterSub:'Recorded {a} / {b} · {k} kills · BOSS {bo} / 10',
+            codexBossSection:'CHAPTER BOSSES',
+            codexBossLine:'Chapter {c} BOSS',
+            storyEpilogueTag:'Chapter {n} · {name} · Epilogue',
+            ct_boom:'Exploder', ct_ranged:'Ranged', ct_phase:'Phasing', ct_slow:'Slow aura', ct_heal:'Healer',
+            ct_split:'Splitter', ct_summon:'Summoner', ct_burn:'Burn aura', ct_drain:'Drainer', ct_guard:'Front shield',
+            ct_shield:'Shield', ct_charge:'Charger', ct_hop:'Leaper',
             a_kill_10:'Warm-Up', ad_kill_10:'Defeat 10 enemies',
             a_kill_25:'Battle Blade', ad_kill_25:'Defeat 25 enemies',
             a_kill_50:'Slayer', ad_kill_50:'Defeat 50 enemies',
@@ -2834,6 +3180,7 @@ const I18N = (function(){
             titleMain:'大地図サバイバー', titleSub:'全スキル版 · SURVIVOR',
             subtitle:'果てしない大地で生き残れ。<br>敵を倒し、スキルを強化し、伝説になろう。',
             menuStart:'ゲーム開始', menuStartSub:'START GAME',
+            mpStory:'ストーリー', mpStars:'スター', mpCodex:'図鑑', menuSaveHint:'自動保存',
             menuAchievements:'実績', menuAchievementsSub:'ACHIEVEMENTS',
             menuSettings:'設定', menuSettingsSub:'SETTINGS',
             menuControls:'操作説明', menuControlsSub:'CONTROLS',
@@ -2854,7 +3201,9 @@ const I18N = (function(){
             tipFullUnsupported:'このブラウザは全画面に対応していません',
             upgradeTitle:'⚡ レベルアップ！', upgradeSubtitle:'強化を1つ選択',
             weaponTitle:'⚔️ 武器を選択', weaponSubtitle:'武器ごとに戦い方が異なる', weaponCurrent:' (装備中)',
-            achTitle:'🏆 実績', achProgress:'解除 {u} / {t}', achUnlocked:'✅ 解除済み', achLocked:'🔒 未解除', toastTitle:'実績解除！',
+            achTitle:'🏆 実績', codexTitle:'📖 図鑑', menuCodex:'図鑑', menuCodexSub:'CODEX',
+            codexTabMonster:'👾 モンスター', codexTabWeapon:'⚔️ 武器', codexTabAch:'🏆 実績',
+            storyEpilogueTag:'第 {n} 章 · {name} · 終章', achProgress:'解除 {u} / {t}', achUnlocked:'✅ 解除済み', achLocked:'🔒 未解除', toastTitle:'実績解除！',
             settingsTitle:'⚙️ 設定', settingsSubtitle:'ゲーム体験を調整', savedDefault:'✅ 設定を保存しました',
             grpAudio:'🔊 サウンド', grpVideo:'🖥️ 画面', grpControl:'🎮 操作', grpGame:'🎯 ゲーム',
             optSound:'効果音', optVolume:'全体音量', optFps:'FPS表示', optFpsLimit:'FPS上限', optQuality:'画質',
@@ -3022,6 +3371,7 @@ const I18N = (function(){
             titleMain:'대지도 생존자', titleSub:'전체 스킬판 · SURVIVOR',
             subtitle:'끝없는 대지에서 살아남으세요.<br>적을 처치하고 스킬을 강화해 전설이 되세요.',
             menuStart:'게임 시작', menuStartSub:'START GAME',
+            mpStory:'스토리', mpStars:'별', mpCodex:'도감', menuSaveHint:'자동 저장',
             menuAchievements:'업적', menuAchievementsSub:'ACHIEVEMENTS',
             menuSettings:'설정', menuSettingsSub:'SETTINGS',
             menuControls:'조작법', menuControlsSub:'CONTROLS',
@@ -3042,7 +3392,9 @@ const I18N = (function(){
             tipFullUnsupported:'이 브라우저는 전체 화면을 지원하지 않습니다',
             upgradeTitle:'⚡ 레벨 업!', upgradeSubtitle:'강화 하나 선택',
             weaponTitle:'⚔️ 무기 선택', weaponSubtitle:'무기마다 전투 스타일이 다릅니다', weaponCurrent:' (장착 중)',
-            achTitle:'🏆 업적', achProgress:'달성 {u} / {t}', achUnlocked:'✅ 달성', achLocked:'🔒 미달성', toastTitle:'업적 달성!',
+            achTitle:'🏆 업적', codexTitle:'📖 도감', menuCodex:'도감', menuCodexSub:'CODEX',
+            codexTabMonster:'👾 몬스터', codexTabWeapon:'⚔️ 무기', codexTabAch:'🏆 업적',
+            storyEpilogueTag:'제 {n}장 · {name} · 종장', achProgress:'달성 {u} / {t}', achUnlocked:'✅ 달성', achLocked:'🔒 미달성', toastTitle:'업적 달성!',
             settingsTitle:'⚙️ 설정', settingsSubtitle:'게임 환경 조정', savedDefault:'✅ 설정 저장됨',
             grpAudio:'🔊 오디오', grpVideo:'🖥️ 화면', grpControl:'🎮 조작', grpGame:'🎯 게임',
             optSound:'효과음', optVolume:'전체 음량', optFps:'FPS 표시', optFpsLimit:'FPS 제한', optQuality:'화질',
@@ -3210,6 +3562,7 @@ const I18N = (function(){
             titleMain:'Superviviente del Gran Mapa', titleSub:'Edición completa · SURVIVOR',
             subtitle:'Sobrevive en tierras infinitas.<br>Derrota enemigos, mejora habilidades y conviértete en leyenda.',
             menuStart:'Iniciar partida', menuStartSub:'START GAME',
+            mpStory:'Historia', mpStars:'Estrellas', mpCodex:'Códice', menuSaveHint:'Guardado auto',
             menuAchievements:'Logros', menuAchievementsSub:'ACHIEVEMENTS',
             menuSettings:'Ajustes', menuSettingsSub:'SETTINGS',
             menuControls:'Controles', menuControlsSub:'CONTROLS',
@@ -3230,7 +3583,9 @@ const I18N = (function(){
             tipFullUnsupported:'Este navegador no admite pantalla completa',
             upgradeTitle:'⚡ ¡Subiste de nivel!', upgradeSubtitle:'Elige una mejora',
             weaponTitle:'⚔️ Elige tu arma', weaponSubtitle:'Cada arma tiene su propio estilo', weaponCurrent:' (actual)',
-            achTitle:'🏆 Logros', achProgress:'Desbloqueados {u} / {t}', achUnlocked:'✅ Desbloqueado', achLocked:'🔒 Bloqueado', toastTitle:'¡Logro desbloqueado!',
+            achTitle:'🏆 Logros', codexTitle:'📖 Códice', menuCodex:'Códice', menuCodexSub:'CODEX',
+            codexTabMonster:'👾 Monstruos', codexTabWeapon:'⚔️ Armas', codexTabAch:'🏆 Logros',
+            storyEpilogueTag:'Capítulo {n} · {name} · Epílogo', achProgress:'Desbloqueados {u} / {t}', achUnlocked:'✅ Desbloqueado', achLocked:'🔒 Bloqueado', toastTitle:'¡Logro desbloqueado!',
             settingsTitle:'⚙️ Ajustes', settingsSubtitle:'Ajusta tu experiencia', savedDefault:'✅ Ajustes guardados',
             grpAudio:'🔊 Audio', grpVideo:'🖥️ Vídeo', grpControl:'🎮 Controles', grpGame:'🎯 Juego',
             optSound:'Sonido', optVolume:'Volumen', optFps:'Mostrar FPS', optFpsLimit:'Límite de FPS', optQuality:'Calidad',
@@ -3398,6 +3753,7 @@ const I18N = (function(){
             titleMain:'Survivant de la Grande Carte', titleSub:'Édition complète · SURVIVOR',
             subtitle:'Survis sur des terres infinies.<br>Vaincs les ennemis, améliore tes compétences et deviens une légende.',
             menuStart:'Commencer', menuStartSub:'START GAME',
+            mpStory:'Histoire', mpStars:'Étoiles', mpCodex:'Codex', menuSaveHint:'Sauvegarde auto',
             menuAchievements:'Succès', menuAchievementsSub:'ACHIEVEMENTS',
             menuSettings:'Réglages', menuSettingsSub:'SETTINGS',
             menuControls:'Commandes', menuControlsSub:'CONTROLS',
@@ -3418,7 +3774,9 @@ const I18N = (function(){
             tipFullUnsupported:'Ce navigateur ne prend pas en charge le plein écran',
             upgradeTitle:'⚡ Niveau supérieur !', upgradeSubtitle:'Choisis une amélioration',
             weaponTitle:'⚔️ Choisis ton arme', weaponSubtitle:'Chaque arme a son propre style', weaponCurrent:' (actuelle)',
-            achTitle:'🏆 Succès', achProgress:'Débloqués {u} / {t}', achUnlocked:'✅ Débloqué', achLocked:'🔒 Verrouillé', toastTitle:'Succès débloqué !',
+            achTitle:'🏆 Succès', codexTitle:'📖 Codex', menuCodex:'Codex', menuCodexSub:'CODEX',
+            codexTabMonster:'👾 Monstres', codexTabWeapon:'⚔️ Armes', codexTabAch:'🏆 Succès',
+            storyEpilogueTag:'Chapitre {n} · {name} · Épilogue', achProgress:'Débloqués {u} / {t}', achUnlocked:'✅ Débloqué', achLocked:'🔒 Verrouillé', toastTitle:'Succès débloqué !',
             settingsTitle:'⚙️ Réglages', settingsSubtitle:'Ajuste ton expérience', savedDefault:'✅ Réglages enregistrés',
             grpAudio:'🔊 Audio', grpVideo:'🖥️ Vidéo', grpControl:'🎮 Commandes', grpGame:'🎯 Jeu',
             optSound:'Son', optVolume:'Volume général', optFps:'Afficher les FPS', optFpsLimit:'Limite FPS', optQuality:'Qualité',
@@ -3586,6 +3944,7 @@ const I18N = (function(){
             titleMain:'Großkarten-Überlebender', titleSub:'Komplettversion · SURVIVOR',
             subtitle:'Überlebe auf endlosen Landen.<br>Besiege Gegner, verbessere Fähigkeiten und werde zur Legende.',
             menuStart:'Spiel starten', menuStartSub:'START GAME',
+            mpStory:'Story', mpStars:'Sterne', mpCodex:'Kodex', menuSaveHint:'Auto-Speichern',
             menuAchievements:'Erfolge', menuAchievementsSub:'ACHIEVEMENTS',
             menuSettings:'Einstellungen', menuSettingsSub:'SETTINGS',
             menuControls:'Steuerung', menuControlsSub:'CONTROLS',
@@ -3606,7 +3965,9 @@ const I18N = (function(){
             tipFullUnsupported:'Dieser Browser unterstützt kein Vollbild',
             upgradeTitle:'⚡ Level up!', upgradeSubtitle:'Eine Verbesserung wählen',
             weaponTitle:'⚔️ Wähle deine Waffe', weaponSubtitle:'Jede Waffe spielt sich anders', weaponCurrent:' (ausgerüstet)',
-            achTitle:'🏆 Erfolge', achProgress:'Freigeschaltet {u} / {t}', achUnlocked:'✅ Freigeschaltet', achLocked:'🔒 Gesperrt', toastTitle:'Erfolg freigeschaltet!',
+            achTitle:'🏆 Erfolge', codexTitle:'📖 Kodex', menuCodex:'Kodex', menuCodexSub:'CODEX',
+            codexTabMonster:'👾 Monster', codexTabWeapon:'⚔️ Waffen', codexTabAch:'🏆 Erfolge',
+            storyEpilogueTag:'Kapitel {n} · {name} · Epilog', achProgress:'Freigeschaltet {u} / {t}', achUnlocked:'✅ Freigeschaltet', achLocked:'🔒 Gesperrt', toastTitle:'Erfolg freigeschaltet!',
             settingsTitle:'⚙️ Einstellungen', settingsSubtitle:'Erlebnis anpassen', savedDefault:'✅ Einstellungen gespeichert',
             grpAudio:'🔊 Audio', grpVideo:'🖥️ Grafik', grpControl:'🎮 Steuerung', grpGame:'🎯 Spiel',
             optSound:'Sound', optVolume:'Gesamtlautstärke', optFps:'FPS anzeigen', optFpsLimit:'FPS-Limit', optQuality:'Qualität',
@@ -3774,6 +4135,7 @@ const I18N = (function(){
             titleMain:'Выживший на Большой Карте', titleSub:'Полная версия · SURVIVOR',
             subtitle:'Выживай на бескрайних землях.<br>Побеждай врагов, улучшай навыки и стань легендой.',
             menuStart:'Начать игру', menuStartSub:'START GAME',
+            mpStory:'Сюжет', mpStars:'Звёзды', mpCodex:'Кодекс', menuSaveHint:'Автосохранение',
             menuAchievements:'Достижения', menuAchievementsSub:'ACHIEVEMENTS',
             menuSettings:'Настройки', menuSettingsSub:'SETTINGS',
             menuControls:'Управление', menuControlsSub:'CONTROLS',
@@ -3794,7 +4156,9 @@ const I18N = (function(){
             tipFullUnsupported:'Этот браузер не поддерживает полный экран',
             upgradeTitle:'⚡ Новый уровень!', upgradeSubtitle:'Выбери улучшение',
             weaponTitle:'⚔️ Выбери оружие', weaponSubtitle:'У каждого оружия свой стиль боя', weaponCurrent:' (в руках)',
-            achTitle:'🏆 Достижения', achProgress:'Открыто {u} / {t}', achUnlocked:'✅ Открыто', achLocked:'🔒 Закрыто', toastTitle:'Достижение получено!',
+            achTitle:'🏆 Достижения', codexTitle:'📖 Кодекс', menuCodex:'Кодекс', menuCodexSub:'CODEX',
+            codexTabMonster:'👾 Монстры', codexTabWeapon:'⚔️ Оружие', codexTabAch:'🏆 Достижения',
+            storyEpilogueTag:'Глава {n} · {name} · Эпилог', achProgress:'Открыто {u} / {t}', achUnlocked:'✅ Открыто', achLocked:'🔒 Закрыто', toastTitle:'Достижение получено!',
             settingsTitle:'⚙️ Настройки', settingsSubtitle:'Настрой игровой опыт', savedDefault:'✅ Настройки сохранены',
             grpAudio:'🔊 Звук', grpVideo:'🖥️ Графика', grpControl:'🎮 Управление', grpGame:'🎯 Игра',
             optSound:'Звук', optVolume:'Громкость', optFps:'Показывать FPS', optFpsLimit:'Лимит FPS', optQuality:'Качество',
@@ -4017,8 +4381,10 @@ const EXTRA_I18N = {
         chlModSwarm:'狂潮', chlModTank:'巨兽', chlModFrail:'脆弱', chlModSlow:'迟缓', chlModGlass:'玻璃', chlModGreed:'贪婪', chlModRange:'长臂',
         glBgm:'背景音乐', glBgmDesc:'三首可选：两首原声 + 一首合成星脉；热异常默认第二首', optBgm:'背景音乐', optBgmVol:'音乐音量',
         optBgmTrack:'音乐曲目', bgmTrack1:'原声一', bgmTrack2:'原声二', bgmTrack3:'星脉合成',
-        optGamepad:'手柄支持', glGamepad:'手柄', glGamepadDesc:'连接手柄：左摇杆移动 / 右摇杆瞄准 / A 攻击 / Start 游戏列表',
+        optGamepad:'手柄支持', glGamepad:'手柄', glGamepadDesc:'连接手柄：左摇杆移动 / 右摇杆瞄准 / A 攻击 / B 突刺 / X 旋风 / Y 闪现 / LB 护盾 / RB 减速 / LT 仙人 / L3 瞄准辅助 / R3 自动攻击 / Start 暂停菜单 / Back 图鉴',
         gpOn:'已连接', gpOff:'未连接', tipGamepadOn:'手柄已连接', tipGamepadOff:'手柄已断开',
+        optStickDeadzone:'摇杆死区', optAimAssist:'瞄准辅助', optRumble:'手柄震动', optJoystick:'显示虚拟摇杆', optFixedStick:'固定摇杆', optTouchHaptics:'触屏震动', optTouchAim:'触屏拖动瞄准',
+        toggleOn:'开', toggleOff:'关',
         routeLabel:'路线', routeFree:'自由', routeBurst:'爆发', routeSurvive:'生存', routeSpeed:'疾风', routeRec:'推荐'
     },
     en: {
@@ -4043,8 +4409,10 @@ const EXTRA_I18N = {
         chlModSwarm:'Swarm', chlModTank:'Tank', chlModFrail:'Frail', chlModSlow:'Slow', chlModGlass:'Glass', chlModGreed:'Greed', chlModRange:'Long Arm',
         glBgm:'Background Music', glBgmDesc:'Three tracks: two originals + one synth Starpulse; Heatwave defaults to track 2', optBgm:'Background Music', optBgmVol:'Music Volume',
         optBgmTrack:'Music Track', bgmTrack1:'Original 1', bgmTrack2:'Original 2', bgmTrack3:'Starpulse Synth',
-        optGamepad:'Gamepad Support', glGamepad:'Gamepad', glGamepadDesc:'Connect a gamepad: left stick move / right stick aim / A attack / Start menu',
+        optGamepad:'Gamepad Support', glGamepad:'Gamepad', glGamepadDesc:'Gamepad: left stick move / right stick aim / A attack / B thrust / X whirlwind / Y blink / LB shield / RB slow / LT immortal / L3 aim assist / R3 auto attack / Start pause menu / Back codex',
         gpOn:'Connected', gpOff:'Not connected', tipGamepadOn:'Gamepad connected', tipGamepadOff:'Gamepad disconnected',
+        optStickDeadzone:'Stick Deadzone', optAimAssist:'Aim Assist', optRumble:'Gamepad Rumble', optJoystick:'Show Virtual Stick', optFixedStick:'Fixed Stick', optTouchHaptics:'Touch Haptics', optTouchAim:'Touch Drag Aim',
+        toggleOn:'ON', toggleOff:'OFF',
         routeLabel:'Route', routeFree:'Free', routeBurst:'Burst', routeSurvive:'Survival', routeSpeed:'Swift', routeRec:'Pick'
     },
     ja: {
@@ -4322,6 +4690,7 @@ window.addEventListener('unhandledrejection', function(e){
     const storyBanner = document.getElementById('storyBanner');
     const storyBannerTitle = document.getElementById('storyBannerTitle');
     const storyBannerSub = document.getElementById('storyBannerSub');
+    const storyBannerQuote = document.getElementById('storyBannerQuote');
     const bossBar = document.getElementById('bossBar');
     const bossBarName = document.getElementById('bossBarName');
     const bossBarHpText = document.getElementById('bossBarHpText');
@@ -4335,6 +4704,9 @@ window.addEventListener('unhandledrejection', function(e){
     const storyResultOverlay = document.getElementById('storyResultOverlay');
     const storyResultTitle = document.getElementById('storyResultTitle');
     const storyResultSub = document.getElementById('storyResultSub');
+    const storyEpilogue = document.getElementById('storyEpilogue');
+    const storyEpilogueTitle = document.getElementById('storyEpilogueTitle');
+    const storyEpilogueText = document.getElementById('storyEpilogueText');
     const storyResultStars = document.getElementById('storyResultStars');
     const storyResultHint = document.getElementById('storyResultHint');
     const storyResultStats = document.getElementById('storyResultStats');
@@ -4377,6 +4749,14 @@ window.addEventListener('unhandledrejection', function(e){
     const shopDialogText = document.getElementById('shopDialogText');
     const shopDialogYes = document.getElementById('shopDialogYes');
     const shopDialogNo = document.getElementById('shopDialogNo');
+    const rankPanel = document.getElementById('rankPanel');
+    const rankList = document.getElementById('rankList');
+    const rankMe = document.getElementById('rankMe');
+    const menuRankBtn = document.getElementById('menuRankBtn');
+    const closeRankBtn = document.getElementById('closeRankBtn');
+    const rankRefreshBtn = document.getElementById('rankRefresh');
+    const rankSaveNameBtn = document.getElementById('rankSaveName');
+    const rankNameInput = document.getElementById('rankNameInput');
 
     ['restartBtn','aiToggleBtn','mjToggleBtn','immortalBtn','achievementBtn','closeAchievementBtn','soundToggleBtn','startGameBtn','menuAchievementBtn','menuHelpBtn','menuSettingsBtn','menuFullBtn','closeSettingsBtn','gameListBtn','closeGameListBtn','deathRestartBtn','deathHomeBtn','storyModeBtn','closeStoryBtn','storyRetryBtn','storyNextBtn','storyBackChaptersBtn','menuShopBtn','closeShopBtn','shopDialogYes','shopDialogNo'].forEach(id => {
         const el = document.getElementById(id);
@@ -4454,18 +4834,29 @@ window.addEventListener('unhandledrejection', function(e){
 
     // ========== 成就 ==========
     const ACHIEVEMENTS = [
-        { id:'first_blood', icon:'🩸', name:'初次击杀', desc:'击败第一个敌人', check:()=>kills>=1 },
-        { id:'kill_10', icon:'💀', name:'小试牛刀', desc:'击败 10 个敌人', check:()=>kills>=10 },
-        { id:'kill_25', icon:'⚔️', name:'百战之刃', desc:'击败 25 个敌人', check:()=>kills>=25 },
-        { id:'kill_50', icon:'🗡️', name:'屠杀者', desc:'击败 50 个敌人', check:()=>kills>=50 },
-        { id:'kill_100', icon:'☠️', name:'死神降临', desc:'击败 100 个敌人', check:()=>kills>=100 },
-        { id:'level_5', icon:'⭐', name:'崭露头角', desc:'达到等级 5', check:()=>player.level>=5 },
-        { id:'level_10', icon:'🌟', name:'身经百战', desc:'达到等级 10', check:()=>player.level>=10 },
-        { id:'level_15', icon:'✨', name:'传奇战士', desc:'达到等级 15', check:()=>player.level>=15 },
-        { id:'survive_60', icon:'⏱️', name:'生存一分钟', desc:'存活 60 秒', check:()=>gameTime>=60 },
-        { id:'survive_120', icon:'⏳', name:'坚韧不拔', desc:'存活 120 秒', check:()=>gameTime>=120 },
-        { id:'survive_180', icon:'🛡️', name:'铁壁', desc:'存活 180 秒', check:()=>gameTime>=180 },
-        { id:'no_hit_30', icon:'💎', name:'无伤勇士', desc:'30 秒无伤', check:()=>noHitTimer>=30 }
+        { id:'first_blood', icon:'🩸', name:'初次击杀', desc:'击败第一个敌人', target:1, progress:()=>kills, check:()=>kills>=1 },
+        { id:'kill_10', icon:'💀', name:'小试牛刀', desc:'击败 10 个敌人', target:10, progress:()=>kills, check:()=>kills>=10 },
+        { id:'kill_25', icon:'⚔️', name:'百战之刃', desc:'击败 25 个敌人', target:25, progress:()=>kills, check:()=>kills>=25 },
+        { id:'kill_50', icon:'🗡️', name:'屠杀者', desc:'击败 50 个敌人', target:50, progress:()=>kills, check:()=>kills>=50 },
+        { id:'kill_100', icon:'☠️', name:'死神降临', desc:'击败 100 个敌人', target:100, progress:()=>kills, check:()=>kills>=100 },
+        { id:'level_5', icon:'⭐', name:'崭露头角', desc:'达到等级 5', target:5, progress:()=>player.level, check:()=>player.level>=5 },
+        { id:'level_10', icon:'🌟', name:'身经百战', desc:'达到等级 10', target:10, progress:()=>player.level, check:()=>player.level>=10 },
+        { id:'level_15', icon:'✨', name:'传奇战士', desc:'达到等级 15', target:15, progress:()=>player.level, check:()=>player.level>=15 },
+        { id:'survive_60', icon:'⏱️', name:'生存一分钟', desc:'存活 60 秒', target:60, progress:()=>Math.floor(gameTime), check:()=>gameTime>=60 },
+        { id:'survive_120', icon:'⏳', name:'坚韧不拔', desc:'存活 120 秒', target:120, progress:()=>Math.floor(gameTime), check:()=>gameTime>=120 },
+        { id:'survive_180', icon:'🛡️', name:'铁壁', desc:'存活 180 秒', target:180, progress:()=>Math.floor(gameTime), check:()=>gameTime>=180 },
+        { id:'no_hit_30', icon:'💎', name:'无伤勇士', desc:'30 秒无伤', target:30, progress:()=>Math.floor(noHitTimer), check:()=>noHitTimer>=30 },
+        // —— 图鉴扩展 ——
+        { id:'codex_5', icon:'🔍', name:'初见名录', desc:'图鉴收录 5 种怪物', target:5, progress:()=>codexSeenCount(), check:()=>codexSeenCount()>=5 },
+        { id:'codex_12', icon:'📚', name:'荒野博物志', desc:'图鉴收录 12 种怪物', target:12, progress:()=>codexSeenCount(), check:()=>codexSeenCount()>=12 },
+        { id:'codex_all', icon:'🧬', name:'万魔谱', desc:'图鉴收录全部怪物', target:18, progress:()=>codexSeenCount(), check:()=>typeof ENEMY_TYPE_LIST !== 'undefined' && codexSeenCount()>=ENEMY_TYPE_LIST.length },
+        { id:'codex_kills_300', icon:'🩸', name:'猎杀档案', desc:'图鉴累计记录 300 次击杀', target:300, progress:()=>codexTotalKills(), check:()=>codexTotalKills()>=300 },
+        { id:'codex_weapons_6', icon:'🗡️', name:'兵器通览', desc:'用 6 种不同武器取得击杀', target:6, progress:()=>codexWeaponCount(), check:()=>codexWeaponCount()>=6 },
+        // —— 剧情扩展 ——
+        { id:'story_ch1', icon:'🚩', name:'初次远征', desc:'打通第 1 章', check:()=>typeof isStoryChapterComplete === 'function' && isStoryChapterComplete(0) },
+        { id:'story_ch5', icon:'🏰', name:'五章行者', desc:'打通第 5 章', check:()=>typeof isStoryChapterComplete === 'function' && isStoryChapterComplete(4) },
+        { id:'story_all', icon:'👑', name:'终焉见证者', desc:'打通全部 10 章', check:()=>typeof isStoryChapterComplete === 'function' && isStoryChapterComplete(9) },
+        { id:'story_stars_30', icon:'✨', name:'星海拾遗', desc:'剧情模式累计 30 星', target:30, progress:()=>totalStoryStars(), check:()=>totalStoryStars()>=30 }
     ];
     // 成就持久化（避免重开/回主菜单把已解锁成就清零）
     const ACHIEVEMENT_STORAGE_KEY = 'survivor_achievements_v1';
@@ -4485,6 +4876,170 @@ window.addEventListener('unhandledrejection', function(e){
     let unlockedAchievements = loadAchievements();
     let achievementToastTimer = null;
     let achievementPanelOpen = false;
+
+    // ========== 图鉴数据（怪物 / 武器 / BOSS 收录） ==========
+    const CODEX_STORAGE_KEY = 'survivor_codex_v1';
+    function loadCodex(){
+        const def = { kills:{}, weapons:{}, bosses:{}, total:0 };
+        try{
+            const raw = localStorage.getItem(CODEX_STORAGE_KEY);
+            if(!raw) return def;
+            const obj = JSON.parse(raw);
+            if(!obj || typeof obj !== 'object') return def;
+            return {
+                kills: (obj.kills && typeof obj.kills === 'object') ? obj.kills : {},
+                weapons: (obj.weapons && typeof obj.weapons === 'object') ? obj.weapons : {},
+                bosses: (obj.bosses && typeof obj.bosses === 'object') ? obj.bosses : {},
+                total: Number.isFinite(obj.total) ? obj.total : 0
+            };
+        }catch(err){ return def; }
+    }
+    let codexState = loadCodex();
+    let codexSaveTimer = null;
+    function saveCodex(immediate){
+        const write = ()=>{ try{ localStorage.setItem(CODEX_STORAGE_KEY, JSON.stringify(codexState)); }catch(err){} };
+        if(immediate){ clearTimeout(codexSaveTimer); codexSaveTimer = null; write(); return; }
+        if(codexSaveTimer) return;
+        codexSaveTimer = setTimeout(()=>{ codexSaveTimer = null; write(); }, 1200);
+    }
+    window.addEventListener('pagehide', ()=>{ if(codexSaveTimer) saveCodex(true); });
+    document.addEventListener('visibilitychange', ()=>{ if(document.hidden && codexSaveTimer) saveCodex(true); });
+    function codexSeenCount(){
+        let n = 0;
+        for(const k in ENEMY_TYPES){ if((codexState.kills[k] || 0) > 0) n++; }
+        return n;
+    }
+    function codexTotalKills(){
+        let n = 0;
+        for(const k in codexState.kills) n += codexState.kills[k] || 0;
+        return n;
+    }
+    function codexWeaponCount(){
+        let n = 0;
+        for(const k in WEAPONS){ if((codexState.weapons[k] || 0) > 0) n++; }
+        return n;
+    }
+    function codexBossCount(){
+        let n = 0;
+        for(const k in codexState.bosses){ if((codexState.bosses[k] || 0) > 0) n++; }
+        return n;
+    }
+    function recordCodexKill(e){
+        if(!e || isDemoMode) return;
+        let changed = false;
+        if(e.isBoss){
+            if(storyMode && storyChapter >= 0){
+                codexState.bosses[storyChapter] = (codexState.bosses[storyChapter] || 0) + 1;
+                changed = true;
+            }
+        } else if(e.typeKey && ENEMY_TYPES[e.typeKey]){
+            codexState.kills[e.typeKey] = (codexState.kills[e.typeKey] || 0) + 1;
+            changed = true;
+        }
+        const wid = player && player.weaponId;
+        if(wid && WEAPONS[wid]){
+            codexState.weapons[wid] = (codexState.weapons[wid] || 0) + 1;
+            changed = true;
+        }
+        if(changed){
+            codexState.total = (codexState.total || 0) + 1;
+            saveCodex(false);
+        }
+    }
+    let codexTab = 'monster';
+    const CODEX_TRAITS = [
+        ['explodesOnDeath','boom'], ['ranged','ranged'], ['phase','phase'], ['slowAura','slow'],
+        ['healer','heal'], ['splitsOnDeath','split'], ['summoner','summon'], ['burnAura','burn'],
+        ['drainer','drain'], ['frontShield','guard'], ['shield','shield'], ['charge','charge'], ['hopper','hop']
+    ];
+    function codexEnemyTags(t){
+        const out = [];
+        for(const pair of CODEX_TRAITS){ if(t[pair[0]]) out.push(pair[1]); }
+        return out;
+    }
+    function renderCodexMonsters(){
+        const box = document.getElementById('codexMonsterList');
+        if(!box) return;
+        let html = '';
+        for(const key of ENEMY_TYPE_LIST){
+            const t = ENEMY_TYPES[key];
+            const killed = codexState.kills[key] || 0;
+            const seen = killed > 0;
+            const rgb = t.color || { r:120, g:120, b:120 };
+            const rgb2 = t.coreColor || rgb;
+            const tags = seen ? codexEnemyTags(t).map(x=>'<span class="codex-tag">' + I18N.t('ct_' + x) + '</span>').join('') : '';
+            html += '<div class="codex-card ' + (seen ? 'seen' : 'locked') + '">'
+                + '<div class="codex-orb" style="background:radial-gradient(circle at 35% 30%, rgb(' + rgb2.r + ',' + rgb2.g + ',' + rgb2.b + '), rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ') 72%)">' + (seen ? '' : '?') + '</div>'
+                + '<div class="codex-info">'
+                +   '<div class="codex-name">' + (seen ? I18N.t('e_' + key) : I18N.t('codexUnknown')) + (seen ? ' <span class="codex-count">×' + killed + '</span>' : '') + '</div>'
+                +   '<div class="codex-meta">' + (seen
+                        ? ('<span class="codex-stat">' + I18N.t('codexHp') + t.healthBase + '</span>'
+                            + '<span class="codex-stat">' + I18N.t('codexSpd') + Number(t.speed).toFixed(2) + '</span>'
+                            + '<span class="codex-stat">' + I18N.t('codexDmg') + t.damage + '</span>')
+                        : I18N.t('codexLockedHint')) + '</div>'
+                +   (tags ? '<div class="codex-tags">' + tags + '</div>' : '')
+                + '</div>'
+                + '</div>';
+        }
+        html += '<div class="codex-section-title">' + I18N.t('codexBossSection') + '</div>';
+        STORY_CHAPTERS.forEach((ch, c)=>{
+            const beaten = codexState.bosses[c] || 0;
+            const seen = beaten > 0;
+            html += '<div class="codex-card ' + (seen ? 'seen' : 'locked') + '">'
+                + '<div class="codex-orb" style="background:radial-gradient(circle at 35% 30%, #ffd070, #8a3a2a 72%)">' + (seen ? '👑' : '?') + '</div>'
+                + '<div class="codex-info">'
+                +   '<div class="codex-name">' + (seen ? storyBossName(c) : I18N.t('codexUnknown')) + (seen ? ' <span class="codex-count">×' + beaten + '</span>' : '') + '</div>'
+                +   '<div class="codex-meta">' + I18N.t('codexBossLine', { c: c + 1 }) + (seen ? '' : ' · ' + I18N.t('codexLockedHint')) + '</div>'
+                + '</div>'
+                + '</div>';
+        });
+        box.innerHTML = html;
+    }
+    function renderCodexWeapons(){
+        const box = document.getElementById('codexWeaponList');
+        if(!box) return;
+        let html = '';
+        for(const id of WEAPON_LIST){
+            const w = WEAPONS[id];
+            const used = codexState.weapons[id] || 0;
+            const seen = used > 0;
+            html += '<div class="codex-card ' + (seen ? 'seen' : 'locked') + '">'
+                + '<div class="codex-orb" style="background:radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), ' + (w.color || '#7ed6df') + ' 75%); color:#0b1a1e; font-weight:bold">' + w.icon + '</div>'
+                + '<div class="codex-info">'
+                +   '<div class="codex-name">' + (seen ? I18N.t('w_' + id) : I18N.t('codexUnknown')) + (seen ? ' <span class="codex-count">×' + used + '</span>' : '') + '</div>'
+                +   '<div class="codex-meta">' + (seen ? w.stats : I18N.t('codexWeaponLocked')) + '</div>'
+                + '</div>'
+                + '</div>';
+        }
+        box.innerHTML = html;
+    }
+    function refreshCodexPanel(){
+        const sub = document.getElementById('achievementProgress');
+        const unlocked = unlockedAchievements.size;
+        if(codexTab === 'monster'){
+            renderCodexMonsters();
+            if(sub) sub.textContent = I18N.t('codexMonsterSub', { a: codexSeenCount(), b: ENEMY_TYPE_LIST.length, k: codexTotalKills(), bo: codexBossCount() });
+        } else if(codexTab === 'weapon'){
+            renderCodexWeapons();
+            if(sub) sub.textContent = I18N.t('codexWeaponSub', { a: codexWeaponCount(), b: WEAPON_LIST.length });
+        } else {
+            updateAchievementUI();
+            if(sub) sub.textContent = I18N.t('achProgress', { u: unlocked, t: ACHIEVEMENTS.length });
+        }
+    }
+    function setCodexTab(tab){
+        codexTab = tab;
+        document.querySelectorAll('#codexTabs .codex-tab').forEach(btn=>{
+            btn.classList.toggle('active', btn.getAttribute('data-codex-tab') === tab);
+        });
+        const panes = { monster:'codexPaneMonster', weapon:'codexPaneWeapon', boss:'codexMonsterList', ach:'codexPaneAch' };
+        for(const k in panes){
+            const el = document.getElementById(panes[k]);
+            if(!el) continue;
+            if(el.classList.contains('codex-pane')) el.classList.toggle('active', k === tab);
+        }
+        refreshCodexPanel();
+    }
 
     // ========== 剧情模式配置 ==========
     // 10 章 × 5 关，共 50 关。每章最后一关在击杀达标后进入本章专属 BOSS 战。
@@ -4573,6 +5128,30 @@ window.addEventListener('unhandledrejection', function(e){
                 '穹顶之上，雷声像无数把刀在互相磨。',
                 '回廊没有尽头，只有你自己的脚步声越来越轻。',
                 '神的残骸铺成地面，你踩的每一寸都曾是祂的一部分。'
+            ],
+            epilogues:[
+                '你把巨像的眼核踢进沙里，裂缝安静了一瞬。可远处还有更多裂缝，正等着被听见。',
+                '巫后的根须散成灰，枯树却抽出一枚新芽。这片林子还没死透，只是换了一种活法。',
+                '暴君倒下时地脉打了个嗝，熔岩退去，露出一条被烧红的旧路。路的那头有风。',
+                '霜铠碎成雪，冰下城市的钟终于敲响第二下。城门开了一条缝，里面有人在看你。',
+                '主宰的触手缩回黑水，深渊退潮。你听见有人在下面数数，数到第五声就停了。',
+                '女皇的血滴进沼泽，月亮褪成苍白。这是这片沼泽第一次没有回声。',
+                '泰坦跪下时整座王座都在响。锈迹剥落，露出底下还没冷透的钢。',
+                '风暴之眼合上，雷声散成雨。穹顶裂开的地方，透进一点真正的天光。',
+                '吞噬者被自己吞掉，回廊终于有了尽头。尽头是一扇门，门后没有脚步声。',
+                '神的残骸开始风化，你站在最后一寸祂之上。地面下，传来一声新的心跳。'
+            ],
+            quotes:[
+                '小小的脚步，也敢踩我的荒地？',
+                '树根记得每一个走进来的人。',
+                '烧吧，连你的影子一起。',
+                '这座城睡着的时候，你还没出生。',
+                '往下看——你已经在我的嘴里了。',
+                '血月升起时，没人能装作无辜。',
+                '钢铁不会疼，但你会。',
+                '风停了。轮到我了。',
+                '你走过的路，我已经吃掉了。',
+                '最后一步，也是我留给你的。'
             ]
         },
         en: {
@@ -4590,6 +5169,30 @@ window.addEventListener('unhandledrejection', function(e){
                 'Above the vault, thunder grinds like a thousand blades.',
                 'The gallery never ends — only your footsteps grow quieter.',
                 'The ground is a god\u2019s remains. Every step was once part of Him.'
+            ],
+            epilogues:[
+                'You kick the colossus\u2019s eye-core into the sand, and the rift goes quiet for a breath. Farther out, more rifts are still waiting to be heard.',
+                'The witch\u2019s roots crumble to ash, yet a dead tree pushes out one new bud. This wood never died — it only changed how it lives.',
+                'When the tyrant falls, the ley lines hiccup; the lava drains and reveals an old road, burned red. There is wind at its far end.',
+                'Frostguard shatters into snow, and the buried city\u2019s bell tolls a second time. The gate opens a crack — something inside is watching you.',
+                'The overlord\u2019s limbs sink back into the black water; the abyss ebbs. Below, someone is counting. They stop at five.',
+                'The empress\u2019s blood drips into the marsh and the moon fades pale. For the first time, the marsh has no echo.',
+                'The titan kneels and the whole throne groans. Rust flakes away, revealing steel that has not yet cooled.',
+                'The eye of the storm closes and thunder dissolves into rain. Real daylight leaks through the crack in the vault.',
+                'The devourer swallows itself and the gallery finally ends. At the end there is a door — and no footsteps behind it.',
+                'The god\u2019s remains begin to weather, and you stand on the last inch of Him. Beneath the ground, a new heartbeat starts.'
+            ],
+            quotes:[
+                'Little footsteps, daring to tread my wasteland?',
+                'The roots remember everyone who walked in.',
+                'Burn — your shadow too.',
+                'This city was asleep long before you were born.',
+                'Look down. You are already in my mouth.',
+                'When the blood moon rises, no one gets to play innocent.',
+                'Steel does not feel pain. You will.',
+                'The wind has stopped. My turn.',
+                'I have already eaten the road you walked.',
+                'The last step is the one I left for you.'
             ]
         },
         ja: {
@@ -4910,6 +5513,16 @@ window.addEventListener('unhandledrejection', function(e){
         const arr = (pack && pack.lore) || (STORY_EXTRA_TEXT.en && STORY_EXTRA_TEXT.en.lore) || [];
         return arr[c] || '';
     }
+    // 章节终章文本 / BOSS 台词：中英提供完整版本，其它语言依次回落到英文、中文
+    function storyExtraItem(key, c){
+        const packs = [STORY_EXTRA_TEXT[I18N.getLang()], STORY_EXTRA_TEXT.en, STORY_EXTRA_TEXT.zh];
+        for(const p of packs){
+            if(p && p[key] && p[key][c]) return p[key][c];
+        }
+        return '';
+    }
+    function storyChapterEpilogue(c){ return storyExtraItem('epilogues', c); }
+    function storyBossQuote(c){ return storyExtraItem('quotes', c); }
     // 追加武器在剧情模式中的解锁门槛：通关第 N 章后进入武器池（不占用章节奖励槽）
     const STORY_EXTRA_WEAPONS = [
         { id:'whip',    chapter:2 },
@@ -5138,6 +5751,7 @@ window.addEventListener('unhandledrejection', function(e){
     }
     function onEnemyKilled(e){
         kills++;
+        if(typeof recordCodexKill === 'function') recordCodexKill(e);
         if(!isDemoMode && gameStarted && !gameOver) addCoins(1);
         if(challengeMode && !challengeFinished && !gameOver && challengeId === 'bounty' && e && e.isBounty){
             challengeBountyKills++;
@@ -5424,8 +6038,11 @@ window.addEventListener('unhandledrejection', function(e){
     let touchMoveStartX=0, touchMoveStartY=0, touchMoveCurrentX=0, touchMoveCurrentY=0;
     const touchMaxDist = 80;
     let moveVector = {x:0, y:0};
-    let padState = {moveX:0, moveY:0, aimAngle:null};
+    let padState = {moveX:0, moveY:0, aimAngle:null, aimActive:false};
     let touchAttackActive=false, touchAttackId=null, attackHoldTimer=null;
+    // 触屏右侧拖动瞄准：按下后拖出一定距离才进入瞄准，轻点攻击不会把人物转向右下角
+    let touchAimAiming=false, touchAimId=null;
+    let touchAimStartX=0, touchAimStartY=0;
     let aiMode = false;
     let loopRunning = false, gameLoopId = null;
     let gameStarted = false;
@@ -5676,6 +6293,7 @@ window.addEventListener('unhandledrejection', function(e){
         touchAttackActive=false; touchAttackId=null;
         if(attackHoldTimer){ clearInterval(attackHoldTimer); attackHoldTimer=null; }
         touchMoveActive=false; touchMoveId=null; moveVector={x:0,y:0};
+        touchAimAiming=false; touchAimId=null;
         player.auraSlowFactor = 1.0;
         swordRange=90; swordArc=Math.PI*0.95; swordCooldownMax=34; swordDamage=2; swordCooldown=0;
         swingAnim = {active:false,phase:'idle',frame:0,direction:1,hitApplied:false,windupAngle:0,slashStartAngle:0,slashEndAngle:0,baseFacing:0};
@@ -5718,8 +6336,11 @@ window.addEventListener('unhandledrejection', function(e){
         if(flameBadge) flameBadge.classList.remove('show');
         if(thrustBtn) thrustBtn.classList.remove('show');
 
-        achievementPanelOpen = false;
-        if(achievementPanel) achievementPanel.classList.remove('show');
+        // 主菜单演示每 1~2 分钟会因 AI 阵亡而重开；这时不要顺手把玩家正在看的图鉴关掉
+        if(!isDemoMode){
+            achievementPanelOpen = false;
+            if(achievementPanel) achievementPanel.classList.remove('show');
+        }
         updateAchievementUI();
 
         if(aiToggleBtn) aiToggleBtn.classList.remove('active');
@@ -5762,6 +6383,7 @@ window.addEventListener('unhandledrejection', function(e){
         aiMode = true;
         gameUI.style.display = 'none';
         mainMenu.classList.remove('hide');
+        refreshMenuSummary(true);
         if(!loopRunning){ loopRunning = true; gameLoopId = requestAnimationFrame(gameLoop); }
     }
 
@@ -5776,6 +6398,8 @@ window.addEventListener('unhandledrejection', function(e){
         if(storyMode){ finishStoryLevel(false); return; }
         if(deathOverlay) deathOverlay.classList.remove('show');
         updateDeathStats();
+        if(window.RankBoard) window.RankBoard.finish(kills, Math.floor(gameTime));
+        achievementPanelOpen = false;
         if(achievementPanel) achievementPanel.classList.remove('show');
         if(gameListPanel) gameListPanel.classList.remove('show');
         if(settingsPanel) settingsPanel.classList.remove('show');
@@ -6189,6 +6813,7 @@ window.addEventListener('unhandledrejection', function(e){
 
     function openStoryPanel(e){
         if(e){ e.preventDefault(); e.stopPropagation(); }
+        achievementPanelOpen = false;
         if(achievementPanel) achievementPanel.classList.remove('show');
         if(settingsPanel) settingsPanel.classList.remove('show');
         renderStoryPanel();
@@ -6308,6 +6933,7 @@ window.addEventListener('unhandledrejection', function(e){
         if(challengeResultOverlay) challengeResultOverlay.classList.remove('show');
         if(shopPanel) shopPanel.classList.remove('show');
         if(settingsPanel) settingsPanel.classList.remove('show');
+        achievementPanelOpen = false;
         if(achievementPanel) achievementPanel.classList.remove('show');
         renderChallengePanel();
         if(challengePanel) challengePanel.classList.add('show');
@@ -6898,6 +7524,7 @@ window.addEventListener('unhandledrejection', function(e){
         const lv = STORY_CHAPTERS[storyChapter].levels[storyLevel];
         const result = recordStoryResult(storyChapter, storyLevel, win);
         renderStoryPanel();
+        if(typeof checkAchievements === 'function') checkAchievements();
 
         const chapterDone = win && isStoryChapterComplete(storyChapter);
         const starBonus = win ? result.stars * 10 : 0;
@@ -6987,6 +7614,16 @@ window.addEventListener('unhandledrejection', function(e){
             }
         }
         const next = storyNextTarget();
+        if(storyEpilogue){
+            const ep = chapterDone ? storyChapterEpilogue(storyChapter) : '';
+            if(ep){
+                if(storyEpilogueTitle) storyEpilogueTitle.textContent = I18N.t('storyEpilogueTag', { n: storyChapter + 1, name: storyChapterName(storyChapter) });
+                if(storyEpilogueText) storyEpilogueText.textContent = ep;
+                storyEpilogue.classList.add('show');
+            } else {
+                storyEpilogue.classList.remove('show');
+            }
+        }
         if(storyNextBtn) storyNextBtn.style.display = (win && next) ? '' : 'none';
         if(storyRetryBtn) storyRetryBtn.style.display = win ? 'none' : '';
         if(storyResultOverlay) storyResultOverlay.classList.add('show');
@@ -7017,13 +7654,17 @@ window.addEventListener('unhandledrejection', function(e){
     }
     // ========== 关卡提示 / BOSS / 新手教学 ==========
     let storyBannerTimer = null;
-    function showStoryBanner(title, sub){
+    function showStoryBanner(title, sub, quote){
         if(!storyBanner) return;
         if(storyBannerTitle) storyBannerTitle.textContent = title || '';
         if(storyBannerSub) storyBannerSub.textContent = sub || '';
+        if(storyBannerQuote){
+            storyBannerQuote.textContent = quote ? ('\u201c' + quote + '\u201d') : '';
+            storyBannerQuote.style.display = quote ? '' : 'none';
+        }
         storyBanner.classList.add('show');
         clearTimeout(storyBannerTimer);
-        storyBannerTimer = setTimeout(()=>storyBanner.classList.remove('show'), 2800);
+        storyBannerTimer = setTimeout(()=>storyBanner.classList.remove('show'), quote ? 4200 : 2800);
     }
 
     function startStoryBoss(){
@@ -7053,7 +7694,7 @@ window.addEventListener('unhandledrejection', function(e){
         if(bossBarName) bossBarName.textContent = bossName;
         if(bossBar) bossBar.classList.add('show');
         updateBossBar();
-        showStoryBanner(bossName, I18N.t('storyBossWarning') + ' · ' + I18N.t('storyBossSub'));
+        showStoryBanner(bossName, I18N.t('storyBossWarning') + ' · ' + I18N.t('storyBossSub'), storyBossQuote(storyChapter));
         triggerShake(16, 28);
         spawnShockRing(bx, by, 260, t.coreColor.r, t.coreColor.g, t.coreColor.b, 30, 5);
         if(!isDemoMode) AudioEngine.play('achievement');
@@ -7186,6 +7827,33 @@ window.addEventListener('unhandledrejection', function(e){
     function shopItemDisplayName(item){
         if(item && item.weapon) return I18N.t('w_' + item.weapon) + ' · ' + shopItemText(item).name;
         return shopItemText(item).name;
+    }
+
+    // 主页存档摘要：剧情进度 / 星星 / 图鉴，回到主页时刷新
+    function refreshMenuSummary(animate){
+        const storyEl = document.getElementById('mpStoryValue');
+        if(!storyEl) return;
+        const totalLevels = STORY_CHAPTERS.reduce((n, c)=>n + c.levels.length, 0);
+        const cleared = Math.min(totalLevels, storyProgress.size);
+        const stars = Math.min(totalLevels * 3, totalStoryStars());
+        const codexSeen = codexSeenCount();
+        const codexTotal = Object.keys(ENEMY_TYPES).length;
+        const apply = (el, cellId, text)=>{
+            if(!el) return;
+            if(el.textContent === text) return;
+            el.textContent = text;
+            if(animate){
+                const cell = document.getElementById(cellId);
+                if(cell){
+                    cell.classList.remove('bump');
+                    void cell.offsetWidth;
+                    cell.classList.add('bump');
+                }
+            }
+        };
+        apply(storyEl, 'mpStoryCell', cleared + '/' + totalLevels);
+        apply(document.getElementById('mpStarValue'), 'mpStarCell', stars + '/' + (totalLevels * 3));
+        apply(document.getElementById('mpCodexValue'), 'mpCodexCell', codexSeen + '/' + codexTotal);
     }
 
     function updateCoinUI(gain){
@@ -7554,7 +8222,10 @@ window.addEventListener('unhandledrejection', function(e){
         if(e.key !== 'Escape') return;
         if(shopDialog && shopDialog.classList.contains('show')){ cancelShopBuy(); return; }
         if(shopPanel && shopPanel.classList.contains('show')){ closeShop(); return; }
-        if(settingsPanel && settingsPanel.classList.contains('show')){ if(closeSettingsBtn) closeSettingsBtn.click(); }
+        if(settingsPanel && settingsPanel.classList.contains('show')){ if(closeSettingsBtn) closeSettingsBtn.click(); return; }
+        if(rankPanel && rankPanel.classList.contains('show')){ if(closeRankBtn) closeRankBtn.click(); return; }
+        // 图鉴是最上层弹窗，最后处理，避免和商城/设置抢 Esc
+        if(achievementPanel && achievementPanel.classList.contains('show')){ if(closeAchievementBtn) closeAchievementBtn.click(); }
     });
 
     // ========== 游戏列表 ==========
@@ -7868,15 +8539,23 @@ window.addEventListener('unhandledrejection', function(e){
     function updateAchievementUI(){
         if(!achievementProgress || !achievementList) return;
         const unlocked = unlockedAchievements.size;
-        achievementProgress.textContent = I18N.t('achProgress', { u: unlocked, t: ACHIEVEMENTS.length });
+        if(codexTab === 'ach') achievementProgress.textContent = I18N.t('achProgress', { u: unlocked, t: ACHIEVEMENTS.length });
         achievementList.innerHTML = '';
         for(const ach of ACHIEVEMENTS){
             const isU = unlockedAchievements.has(ach.id);
+            let extra = '';
+            if(ach.target && typeof ach.progress === 'function'){
+                let p = 0;
+                try { p = Number(ach.progress()) || 0; } catch(err) { p = 0; }
+                p = Math.max(0, Math.min(ach.target, Math.floor(p)));
+                extra = '<div class="ach-bar"><i style="width:' + ((p / ach.target) * 100).toFixed(1) + '%"></i></div>'
+                    + '<div class="ach-progress-text">' + p + ' / ' + ach.target + '</div>';
+            }
             const div = document.createElement('div');
             div.className = 'achievement-item '+(isU?'unlocked':'locked');
             div.innerHTML = `<div class="achievement-icon">${ach.icon}</div>
                 <div class="achievement-info"><div class="achievement-name">${I18N.t('a_'+ach.id)}</div>
-                <div class="achievement-desc">${I18N.t('ad_'+ach.id)}</div></div>
+                <div class="achievement-desc">${I18N.t('ad_'+ach.id)}</div>${extra}</div>
                 <div class="achievement-status">${I18N.t(isU?'achUnlocked':'achLocked')}</div>`;
             achievementList.appendChild(div);
         }
@@ -7889,6 +8568,7 @@ window.addEventListener('unhandledrejection', function(e){
                 saveAchievements();
                 updateAchievementUI();
                 AudioEngine.play('achievement');
+                hapticAchievement();
                 if(achievementToastIcon) achievementToastIcon.textContent = ach.icon;
                 if(achievementToastName) achievementToastName.textContent = I18N.t('a_'+ach.id);
                 if(achievementToast) achievementToast.classList.add('show');
@@ -7998,6 +8678,11 @@ window.addEventListener('unhandledrejection', function(e){
     function trySwordAttack(){
         if(gameOver || isPaused || achievementPanelOpen) return false;
         if(swordCooldown>0 || swingAnim.active) return false;
+        // 瞄准辅助：没有鼠标 / 右摇杆 / 触屏拖动时，出手前自动转向最近敌人
+        if(!aiMode && !isDemoMode && Settings.get('aimAssist')
+            && !(padState && padState.aimActive) && !touchAimAiming && !isMouseMoving()){
+            aimAtNearestEnemy();
+        }
         if(aiMode) aiState.attackAttempts = (aiState.attackAttempts||0) + 1;
         if(tutorialActive && !tutorialAttacked){ tutorialAttacked = true; refreshTutorialTrack(); }
         const w = WEAPONS[player.weaponId];
@@ -8635,7 +9320,7 @@ window.addEventListener('unhandledrejection', function(e){
                 noHitTimer = 0;
                 player.invulnTimer = PLAYER_INVULN_FRAMES;
                 updateHUD();
-                if(edmg > 0){ if(!isDemoMode) AudioEngine.play('player_hurt'); spawnFloatText(player.x, player.y-30, '-'+edmg, 255, 50, 50, 24); triggerShake(15,15); }
+                if(edmg > 0){ if(!isDemoMode) AudioEngine.play('player_hurt'); hapticHurt(); spawnFloatText(player.x, player.y-30, '-'+edmg, 255, 50, 50, 24); triggerShake(15,15); }
                 if(player.health<=0){ player.health = 0; gameOver = true; updateHUD(); spawnParticles(player.x, player.y, 25, 255, 120, 120, 5, 6, 50, 0); spawnShockRing(player.x, player.y, 200, 255, 60, 60, 30, 5); showDeathScreen(); }
             }
             for(let j=enemies.length-1;j>=0;j--){
@@ -8714,6 +9399,7 @@ window.addEventListener('unhandledrejection', function(e){
         player.expToNext = Math.floor(player.expToNext*1.5)+2;
         if(tutorialActive && player.level >= 2 && !tutorialLevel2){ tutorialLevel2 = true; refreshTutorialTrack(); }
         if(!isDemoMode) AudioEngine.play('level_up');
+        if(!isDemoMode) hapticLevelUp();
         spawnShockRing(player.x, player.y, 140, 245, 229, 107, 30, 5);
         spawnShockRing(player.x, player.y, 100, 126, 214, 223, 25, 3);
         spawnParticles(player.x, player.y, 20, 245, 229, 107, 4, 5, 40, 0);
@@ -8879,11 +9565,22 @@ window.addEventListener('unhandledrejection', function(e){
         let dx = touchMoveCurrentX-touchMoveStartX;
         let dy = touchMoveCurrentY-touchMoveStartY;
         const dist = Math.hypot(dx,dy);
-        if(dist<8){ moveVector = {x:0,y:0}; return; }
-        const mag = Math.min(dist/touchMaxDist, 1.0);
+        // 死区与手柄共用设置：默认 22% 时约 16px，轻微抖动不会让人物乱走
+        const dead = 6 + (Number(Settings.get('stickDeadzone')) || 0.22) * 48;
+        if(dist<dead){ moveVector = {x:0,y:0}; return; }
+        const mag = Math.min((dist-dead)/(touchMaxDist-dead), 1.0);
         const ang = Math.atan2(dy,dx);
         const cm = Math.pow(mag, 0.8);
         moveVector = {x:Math.cos(ang)*cm, y:Math.sin(ang)*cm};
+    }
+    function joystickVisible(){ return Settings.get('showJoystick') !== false; }
+    // 固定摇杆：摇杆基点钉在左下角，手指在移动区任意位置都能推，不用先找准摇杆
+    function fixedStickEnabled(){ return Settings.get('fixedStick') === true; }
+    function fixedStickBase(){
+        const rect = gameContainer.getBoundingClientRect();
+        const mx = Math.min(110, Math.max(70, rect.width * 0.22));
+        const my = Math.min(140, Math.max(90, rect.height * 0.26));
+        return { x: rect.left + mx, y: rect.top + rect.height - my };
     }
     function handleMoveStart(e){
         e.preventDefault();
@@ -8892,15 +9589,20 @@ window.addEventListener('unhandledrejection', function(e){
         if(!t||touchMoveActive) return;
         touchMoveActive = true;
         touchMoveId = e.changedTouches?t.identifier:'mouse';
-        touchMoveStartX = t.clientX; touchMoveStartY = t.clientY;
+        let baseX = t.clientX, baseY = t.clientY;
+        if(fixedStickEnabled()){
+            const base = fixedStickBase();
+            baseX = base.x; baseY = base.y;
+        }
+        touchMoveStartX = baseX; touchMoveStartY = baseY;
         touchMoveCurrentX = t.clientX; touchMoveCurrentY = t.clientY;
         const rect = gameContainer.getBoundingClientRect();
-        if(joystickVisual){
-            joystickVisual.style.left = (t.clientX-rect.left)+'px';
-            joystickVisual.style.top = (t.clientY-rect.top)+'px';
+        if(joystickVisual && joystickVisible()){
+            joystickVisual.style.left = (baseX-rect.left)+'px';
+            joystickVisual.style.top = (baseY-rect.top)+'px';
             joystickVisual.classList.add('active');
         }
-        if(joystickVisualKnob) joystickVisualKnob.style.transform = 'translate(-50%,-50%)';
+        if(joystickVisualKnob && joystickVisible()) joystickVisualKnob.style.transform = 'translate(-50%,-50%)';
         updateMoveVector();
     }
     function handleMoveMove(e){
@@ -8917,7 +9619,7 @@ window.addEventListener('unhandledrejection', function(e){
         let dy = touchMoveCurrentY-touchMoveStartY;
         const dist = Math.hypot(dx,dy);
         if(dist>50){ dx = (dx/dist)*50; dy = (dy/dist)*50; }
-        if(joystickVisualKnob) joystickVisualKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+        if(joystickVisualKnob && joystickVisible()) joystickVisualKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
     }
     function handleMoveEnd(e){
         if(!touchMoveActive) return;
@@ -8942,15 +9644,48 @@ window.addEventListener('unhandledrejection', function(e){
     window.addEventListener('mousemove', (e)=>{ if(touchMoveActive && touchMoveId==='mouse') handleMoveMove(e); });
     window.addEventListener('mouseup', (e)=>{ if(touchMoveActive && touchMoveId==='mouse') handleMoveEnd(e); });
 
+    // 触屏/鼠标拖动攻击区时，按手指位置换算成世界坐标并转向
+    function aimAtScreenPoint(clientX, clientY){
+        if(!player) return;
+        const rect = canvas.getBoundingClientRect();
+        const size = getLogicalSize();
+        const sx = size.w / Math.max(1, rect.width);
+        const sy = size.h / Math.max(1, rect.height);
+        const wx = (clientX - rect.left) * sx + camera.x;
+        const wy = (clientY - rect.top) * sy + camera.y;
+        const dx = wx - player.x, dy = wy - player.y;
+        if(Math.hypot(dx, dy) < 14) return;
+        player.facing = Math.atan2(dy, dx);
+    }
     function handleAttackStart(e){
         e.preventDefault();
         if(gameOver||isPaused||aiMode||achievementPanelOpen||!gameStarted) return;
         if(touchAttackActive) return;
+        const t = e.changedTouches?e.changedTouches[0]:e;
         touchAttackActive = true;
-        touchAttackId = e.changedTouches?e.changedTouches[0].identifier:'mouse';
+        touchAttackId = e.changedTouches?t.identifier:'mouse';
+        touchAimId = touchAttackId;
+        touchAimStartX = t.clientX; touchAimStartY = t.clientY;
+        touchAimAiming = false;
         trySwordAttack();
         if(attackHoldTimer) clearInterval(attackHoldTimer);
         attackHoldTimer = setInterval(()=>{ if(touchAttackActive && !gameOver && !isPaused) trySwordAttack(); }, 120);
+    }
+    function handleAttackMove(e){
+        if(!touchAttackActive || !Settings.get('touchAim')) return;
+        let t = null;
+        if(e.changedTouches){
+            for(let i=0;i<e.changedTouches.length;i++){ if(e.changedTouches[i].identifier===touchAimId){ t = e.changedTouches[i]; break; } }
+            if(!t) return;
+        } else {
+            if(touchAimId !== 'mouse') return;
+            t = e;
+        }
+        const moved = Math.hypot(t.clientX - touchAimStartX, t.clientY - touchAimStartY);
+        if(!touchAimAiming && moved < 18) return;
+        touchAimAiming = true;
+        e.preventDefault();
+        aimAtScreenPoint(t.clientX, t.clientY);
     }
     function handleAttackEnd(e){
         if(!touchAttackActive) return;
@@ -8961,21 +9696,51 @@ window.addEventListener('unhandledrejection', function(e){
         }
         e.preventDefault();
         touchAttackActive = false; touchAttackId = null;
+        touchAimAiming = false; touchAimId = null;
         if(player.weaponId === 'flamethrower') player.isFlaming = false;
         if(attackHoldTimer){ clearInterval(attackHoldTimer); attackHoldTimer = null; }
     }
     if(attackZone){
         attackZone.addEventListener('touchstart', handleAttackStart, {passive:false});
+        attackZone.addEventListener('touchmove', handleAttackMove, {passive:false});
         attackZone.addEventListener('touchend', handleAttackEnd, {passive:false});
         attackZone.addEventListener('touchcancel', handleAttackEnd, {passive:false});
         attackZone.addEventListener('mousedown', (e)=>{ if(e.button!==0) return; handleAttackStart(e); });
     }
+    window.addEventListener('mousemove', (e)=>{ if(touchAttackActive && touchAimId === 'mouse') handleAttackMove(e); });
     window.addEventListener('mouseup', (e)=>{ if(touchAttackActive && touchAttackId==='mouse') handleAttackEnd(e); });
 
     function bindSkillBtn(btn, fn){
         if(!btn) return;
-        btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
-        btn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); fn(); }, {passive:false});
+        let holdTimer = null;
+        let lastPointerAt = 0;
+        const stopHold = ()=>{
+            if(holdTimer){ clearInterval(holdTimer); holdTimer = null; }
+        };
+        const fire = ()=>{
+            const ok = fn();
+            if(ok === true) deviceHaptic(15);
+        };
+        // 按住技能键连续释放：冷却时间由技能本身把关，按多久都不会越过冷却
+        const startHold = (e)=>{
+            e.preventDefault();
+            e.stopPropagation();
+            lastPointerAt = performance.now();
+            fire();
+            stopHold();
+            holdTimer = setInterval(fire, 150);
+        };
+        btn.addEventListener('pointerdown', startHold);
+        btn.addEventListener('pointerup', stopHold);
+        btn.addEventListener('pointercancel', stopHold);
+        btn.addEventListener('pointerleave', stopHold);
+        // 键盘/读屏触发的 click 保留；刚用手指点过的 500ms 内忽略，避免一次按下放两次技能
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if(performance.now() - lastPointerAt < 500) return;
+            fire();
+        });
     }
     bindSkillBtn(thrustBtn, tryThrust);
     bindSkillBtn(whirlwindBtn, tryWhirlwind);
@@ -8989,12 +9754,19 @@ window.addEventListener('unhandledrejection', function(e){
     //   左摇杆 / 十字键：移动      右摇杆：瞄准朝向
     //   A 或 RT：攻击              B：突刺        X：旋风斩      Y：闪现
     //   LB：护盾                   RB：时间减缓    LT：仙人形态
-    //   Start：游戏列表（暂停）     Back：同样开关游戏列表
+    //   L3：自动瞄准开关           R3：自动攻击开关
+    //   Start：游戏列表（暂停）     Back：图鉴 / 关闭面板
+    let padBadgeEl = null, padBadgeNameEl = null;
     const GamepadInput = (function(){
-        const DEADZONE = 0.26;
         const prev = {};
-        const state = { connected:false, id:'', moveX:0, moveY:0, aimAngle:null };
+        const state = { connected:false, id:'', name:'', moveX:0, moveY:0, aimAngle:null, aimActive:false };
         function isEnabled(){ return Settings.get('gamepadEnabled') !== false; }
+        // 死区进设置面板可调：默认 22%，避免摇杆轻微漂移让角色乱跑
+        function deadzone(){
+            const v = Number(Settings.get('stickDeadzone'));
+            if(!Number.isFinite(v)) return 0.22;
+            return Math.max(0.05, Math.min(0.5, v));
+        }
         function activePad(){
             if(!isEnabled() || typeof navigator.getGamepads !== 'function') return null;
             let list = null;
@@ -9010,9 +9782,15 @@ window.addEventListener('unhandledrejection', function(e){
             if(b === undefined || b === null) return false;
             return typeof b === 'number' ? b > 0.5 : !!b.pressed;
         }
+        // 死区外重新归一化，并做一点平方曲线：小幅推杆更细腻，大幅推杆不减速
         function axis(p, idx){
-            const v = (p.axes && p.axes[idx] !== undefined) ? p.axes[idx] : 0;
-            return Math.abs(v) < DEADZONE ? 0 : v;
+            const raw = (p.axes && p.axes[idx] !== undefined) ? p.axes[idx] : 0;
+            const dz = deadzone();
+            const abs = Math.abs(raw);
+            if(abs <= dz) return 0;
+            const norm = Math.min(1, (abs - dz) / (1 - dz));
+            const curved = norm * (0.65 + norm * 0.35);
+            return raw < 0 ? -curved : curved;
         }
         // 只在“按下瞬间”触发一次，避免技能被连续触发
         function edge(p, key, idx, fn){
@@ -9026,7 +9804,16 @@ window.addEventListener('unhandledrejection', function(e){
         // 菜单导航与战斗输入共用边缘状态：A/B 在菜单里被消费后，回到战斗不会误触发技能
         function getEdge(key){ return !!prev[key]; }
         function setEdge(key, v){ prev[key] = !!v; }
-        function zeroCombat(){ state.moveX = 0; state.moveY = 0; state.aimAngle = null; }
+        function zeroCombat(){ state.moveX = 0; state.moveY = 0; state.aimAngle = null; state.aimActive = false; }
+        function padName(id){
+            const s = String(id || '');
+            if(/xbox/i.test(s)) return 'Xbox';
+            if(/dualsense|dualshock|playstation|sony/i.test(s)) return 'PlayStation';
+            if(/switch|joy-con|pro controller/i.test(s)) return 'Switch';
+            if(/8bitdo|betop|flydigi|gamesir/i.test(s)) return s.split('(')[0].trim().slice(0, 18);
+            const name = s.split('(')[0].trim();
+            return name ? name.slice(0, 18) : 'Gamepad';
+        }
         // 当前是否有界面覆盖在战斗之上（此时摇杆/十字键用于选择选项而非移动）
         function inMenuMode(){
             if(!gameStarted || isDemoMode || gameOver || isPaused || achievementPanelOpen || gameListOpen || shopOpen) return true;
@@ -9039,14 +9826,25 @@ window.addEventListener('unhandledrejection', function(e){
             }
             return false;
         }
+        // 手柄徽章：显示当前连接的型号，知道现在是谁在控制
+        function refreshBadge(){
+            if(!padBadgeEl) padBadgeEl = document.getElementById('padBadge');
+            if(!padBadgeNameEl) padBadgeNameEl = document.getElementById('padBadgeName');
+            if(!padBadgeEl) return;
+            const show = state.connected && !isDemoMode && gameStarted;
+            if(show && padBadgeNameEl) padBadgeNameEl.textContent = state.name;
+            padBadgeEl.classList.toggle('show', !!show);
+        }
         function poll(){
-            state.moveX = 0; state.moveY = 0; state.aimAngle = null;
+            state.moveX = 0; state.moveY = 0; state.aimAngle = null; state.aimActive = false;
             const p = activePad();
             if(!p){
                 if(state.connected){
                     state.connected = false;
                     state.id = '';
+                    state.name = '';
                     clearEdges();
+                    refreshBadge();
                     showSavedTip(xt('tipGamepadOff'));
                 }
                 return state;
@@ -9054,7 +9852,9 @@ window.addEventListener('unhandledrejection', function(e){
             if(!state.connected || state.id !== p.id){
                 state.connected = true;
                 state.id = p.id || 'gamepad';
-                showSavedTip(xt('tipGamepadOn'));
+                state.name = padName(p.id);
+                refreshBadge();
+                showSavedTip(xt('tipGamepadOn') + ' · ' + state.name);
             }
             // 左摇杆移动
             state.moveX = axis(p, 0);
@@ -9066,29 +9866,41 @@ window.addEventListener('unhandledrejection', function(e){
             if(btn(p, 15)) state.moveX += 1;
             // 右摇杆瞄准
             const rx = axis(p, 2), ry = axis(p, 3);
-            if(rx || ry) state.aimAngle = Math.atan2(ry, rx);
+            if(rx || ry){
+                state.aimAngle = Math.atan2(ry, rx);
+                state.aimActive = true;
+            }
             const menu = inMenuMode();
             if(gameStarted && !isDemoMode && !gameOver && !isPaused && !menu){
                 // 攻击：按住 A / RT 持续出招，冷却由武器本身控制
+                // 右摇杆没推且开了瞄准辅助时，攻击前自动面向最近敌人
+                if((btn(p, 0) || btn(p, 7)) && Settings.get('aimAssist') && !state.aimActive){
+                    aimAtNearestEnemy();
+                }
                 if(btn(p, 0) || btn(p, 7)) trySwordAttack();
-                edge(p, 'b', 1, ()=>tryThrust());
-                edge(p, 'x', 2, ()=>tryWhirlwind());
-                edge(p, 'y', 3, ()=>tryBlink());
-                edge(p, 'lb', 4, ()=>tryShield());
-                edge(p, 'rb', 5, ()=>trySlow());
-                edge(p, 'lt', 6, ()=>activateImmortal());
+                edge(p, 'b', 1, ()=>{ if(tryThrust()) GamepadInput.rumble(35, 0.4, 0.5); });
+                edge(p, 'x', 2, ()=>{ if(tryWhirlwind()) GamepadInput.rumble(45, 0.45, 0.55); });
+                edge(p, 'y', 3, ()=>{ if(tryBlink()) GamepadInput.rumble(30, 0.3, 0.4); });
+                edge(p, 'lb', 4, ()=>{ if(tryShield()) GamepadInput.rumble(40, 0.35, 0.5); });
+                edge(p, 'rb', 5, ()=>{ if(trySlow()) GamepadInput.rumble(40, 0.35, 0.5); });
+                edge(p, 'lt', 6, ()=>{ if(activateImmortal() !== false) GamepadInput.rumble(60, 0.5, 0.65); });
+                edge(p, 'l3', 10, ()=>toggleAimAssist());
+                edge(p, 'r3', 11, ()=>toggleAutoAttack());
             }
             if(!menu){
+                // Start：暂停菜单（游戏列表）
                 edge(p, 'start', 9, ()=>{ if(isDemoMode) return; AudioEngine.play('button_click'); if(gameListOpen) closeGameListPanel(); else openGameList(); });
-                edge(p, 'back', 8, ()=>{ if(isDemoMode) return; AudioEngine.play('button_click'); if(gameListOpen) closeGameListPanel(); else openGameList(); });
+                // Back：战斗中直接开/关图鉴，比再开一层菜单更顺手
+                edge(p, 'back', 8, ()=>{ if(isDemoMode) return; AudioEngine.play('button_click'); toggleCodexPanel(); });
             }
             return state;
         }
         function status(){
-            return { connected: state.connected, id: state.id, enabled: isEnabled() };
+            return { connected: state.connected, id: state.id, name: state.name, enabled: isEnabled() };
         }
-        // 手柄震动反馈（支持 dual-rumble / 单马达 pulse，检测不到就静默跳过）
+        // 手柄震动反馈（支持 dual-rumble / 单马达 pulse，检测不到或玩家关闭震动就静默跳过）
         function rumble(ms, strong, weak){
+            if(Settings.get('gamepadRumble') === false) return;
             const p = activePad();
             if(!p) return;
             try{
@@ -9101,8 +9913,48 @@ window.addEventListener('unhandledrejection', function(e){
                 }
             }catch(e){}
         }
-        return { poll, status, isEnabled, activePad, btn, axis, getEdge, setEdge, clearEdges, zeroCombat, inMenuMode, rumble };
+        return { poll, status, isEnabled, activePad, btn, axis, getEdge, setEdge, clearEdges, zeroCombat, inMenuMode, rumble, refreshBadge };
     })();
+
+    // ========== 瞄准辅助 ==========
+    // 手柄右摇杆 / 鼠标 / 触屏拖动都没有给出方向时，自动面向最近的敌人
+    function aimAtNearestEnemy(){
+        if(!player || !enemies || !enemies.length) return false;
+        const reach = Math.max(260, swordRange + 170);
+        let best = null, bestDist = Infinity;
+        for(let i=0;i<enemies.length;i++){
+            const e = enemies[i];
+            if(!e || e.spawnTimer > 0) continue;
+            const d = Math.hypot(e.x - player.x, e.y - player.y) - (e.radius || 0);
+            if(d < bestDist && d <= reach){ bestDist = d; best = e; }
+        }
+        if(!best) return false;
+        player.facing = Math.atan2(best.y - player.y, best.x - player.x);
+        return true;
+    }
+    function toggleAimAssist(){
+        const v = !Settings.get('aimAssist');
+        Settings.set('aimAssist', v);
+        GamepadInput.rumble(30, 0.2, 0.25);
+        showSavedTip(xt('optAimAssist') + ' · ' + (v ? xt('toggleOn') : xt('toggleOff')));
+        if(settingsPanel && settingsPanel.classList.contains('show')) renderSettingsPanel();
+    }
+    function toggleAutoAttack(){
+        const v = !Settings.get('autoAttack');
+        Settings.set('autoAttack', v);
+        GamepadInput.rumble(30, 0.2, 0.25);
+        showSavedTip(xt('optAutoAttack') + ' · ' + (v ? xt('toggleOn') : xt('toggleOff')));
+        if(settingsPanel && settingsPanel.classList.contains('show')) renderSettingsPanel();
+    }
+    // 战斗震动反馈：手柄走震动马达，手机走 navigator.vibrate，桌面上自动跳过
+    function deviceHaptic(pattern){
+        if(Settings.get('touchHaptics') === false) return;
+        if(typeof navigator.vibrate !== 'function') return;
+        try { navigator.vibrate(pattern); } catch(e){}
+    }
+    function hapticHurt(){ if(isDemoMode) return; GamepadInput.rumble(70, 0.55, 0.4); deviceHaptic(35); }
+    function hapticLevelUp(){ GamepadInput.rumble(120, 0.35, 0.7); deviceHaptic([0, 30, 40, 30]); }
+    function hapticAchievement(){ GamepadInput.rumble(180, 0.45, 0.8); deviceHaptic([0, 40, 60, 40]); }
 
     // ========== 手柄界面导航 ==========
     // 左摇杆 / 十字键：在选项间移动（支持网格布局，自动滚动到可见区域）
@@ -9116,18 +9968,19 @@ window.addEventListener('unhandledrejection', function(e){
         let lastLB = false, lastRB = false;
 
         const PANELS = [
+            { id:'rankPanel', sel:'.rank-row, #rankRefresh, #rankSaveName, #closeRankBtn', back:'closeRankBtn', prefer:'#rankRefresh' },
             { id:'shopDialog', sel:'.shop-dialog-actions button', back:'shopDialogNo', prefer:'#shopDialogNo' },
             { id:'helpPanel', sel:'#closeHelpBtn', back:'closeHelpBtn' },
             { id:'settingsPanel', sel:'#settingsContainer .settings-row, #closeSettingsBtn', back:'closeSettingsBtn' },
             { id:'shopPanel', sel:'.shop-tab, .shop-weapon-cat, .shop-card, #closeShopBtn', back:'closeShopBtn' },
-            { id:'achievementPanel', sel:'#closeAchievementBtn', back:'closeAchievementBtn' },
+            { id:'achievementPanel', sel:'#codexTabs .codex-tab, .codex-pane.active .codex-card, #achievementList .achievement-item, #closeAchievementBtn', back:'closeAchievementBtn', prefer:'.codex-tab.active' },
             { id:'storyResultOverlay', sel:'.story-actions button', back:'storyBackChaptersBtn', prefer:'.story-actions button.primary' },
             { id:'challengeResultOverlay', sel:'.story-actions button', back:'challengeHomeBtn', prefer:'.story-actions button.primary' },
             { id:'gameListPanel', sel:'.gamelist-item, #closeGameListBtn', back:'closeGameListBtn' },
             { id:'tutorialOverlay', sel:'.tut-actions button', back:'tutorialSkipBtn', prefer:'#tutorialStartBtn' },
             { id:'weaponPanel', sel:'.weapon-card', prefer:'.weapon-card.selected' },
             { id:'upgradePanel', sel:'.upgrade-card' },
-            { id:'storyPanel', sel:'.story-level, #closeStoryBtn', back:'closeStoryBtn', prefer:'.story-level.current' },
+            { id:'storyPanel', sel:'.map-node, #closeStoryBtn', back:'closeStoryBtn', prefer:'.map-node.current' },
             { id:'challengePanel', sel:'.challenge-card-btn, #closeChallengeBtn', back:'closeChallengeBtn' },
             { id:'deathOverlay', sel:'.death-actions button', back:'deathHomeBtn', prefer:'#deathRestartBtn' }
         ];
@@ -9261,6 +10114,11 @@ window.addEventListener('unhandledrejection', function(e){
         function activate(){
             if(!focusEl) return;
             const el = focusEl;
+            // 图鉴里的卡片只是展示，A 键只负责滚动定位，不触发点击音效
+            if(el.classList.contains('codex-card') || el.classList.contains('achievement-item')){
+                try{ el.scrollIntoView({ block:'nearest', inline:'nearest' }); }catch(e){}
+                return;
+            }
             if(el.classList.contains('settings-row')){ settingsActivate(el, 0); GamepadInput.rumble(35, 0.2, 0.35); return; }
             AudioEngine.play('button_click');
             GamepadInput.rumble(45, 0.35, 0.5);
@@ -9284,7 +10142,11 @@ window.addEventListener('unhandledrejection', function(e){
             if(panel.cfg.id === 'deathOverlay'){ returnToHome(); return; }
         }
         function pageOrTab(panel, dir){
-            // 商城：LB/RB 切换页签；其余面板：滚动列表
+            // 商城：LB/RB 切换页签；图鉴：LB/RB 在怪物/武器/成就三页间切换；故事地图：缩放
+            if(panel.cfg.id === 'storyPanel'){
+                if(typeof storyMapSetZoom === 'function') storyMapSetZoom(storyMapZoomIdx + dir);
+                return;
+            }
             if(panel.cfg.id === 'shopPanel'){
                 const tabs = Array.prototype.slice.call(panel.el.querySelectorAll('.shop-tab'));
                 if(tabs.length){
@@ -9293,6 +10155,17 @@ window.addEventListener('unhandledrejection', function(e){
                     tabs[(idx + dir + tabs.length) % tabs.length].click();
                     // 页签可能被重建，切换后重新定位到当前激活页签，避免高亮停在旧页签上
                     const act = panel.el.querySelector('.shop-tab.active');
+                    setFocus(act || null, act ? panel : null);
+                    return;
+                }
+            }
+            if(panel.cfg.id === 'achievementPanel'){
+                const tabs = Array.prototype.slice.call(panel.el.querySelectorAll('#codexTabs .codex-tab'));
+                if(tabs.length){
+                    let idx = tabs.findIndex(t=>t.classList.contains('active'));
+                    if(idx < 0) idx = 0;
+                    tabs[(idx + dir + tabs.length) % tabs.length].click();
+                    const act = panel.el.querySelector('#codexTabs .codex-tab.active');
                     setFocus(act || null, act ? panel : null);
                     return;
                 }
@@ -9322,15 +10195,13 @@ window.addEventListener('unhandledrejection', function(e){
                 }
             }
             GamepadInput.setEdge('start', startNow);
-            // Back：战斗中打开游戏列表；界面里等同 B 返回
+            // Back：界面里等同 B 返回；战斗中开图鉴由 GamepadInput 处理（共用边缘状态，不会重复触发）
             const backNow = GamepadInput.btn(p, 8);
             if(backNow && !GamepadInput.getEdge('back')){
                 if(!isDemoMode){
                     if(gameListOpen) { AudioEngine.play('button_click'); closeGameListPanel(); }
                     else if(panel.cfg.id !== 'mainMenu' && panel.cfg.id !== 'upgradePanel' && panel.cfg.id !== 'weaponPanel' && panel.cfg.id !== 'deathOverlay' && panel.cfg.id !== 'tutorialOverlay' && panel.cfg.id !== 'shopDialog'){
                         goBack(panel);
-                    } else if(!gameListOpen && gameStarted && !gameOver){
-                        AudioEngine.play('button_click'); openGameList();
                     }
                 }
             }
@@ -9362,6 +10233,19 @@ window.addEventListener('unhandledrejection', function(e){
                 lastDir = dir;
             } else {
                 lastDir = '';
+            }
+
+            // 右摇杆：故事地图平移 / 其余面板滚动列表（左摇杆与十字键仍负责选项焦点）
+            const rx2 = GamepadInput.axis(p, 2), ry2 = GamepadInput.axis(p, 3);
+            if(Math.abs(rx2) > 0.3 || Math.abs(ry2) > 0.3){
+                if(panel.cfg.id === 'storyPanel'){
+                    storyMapPos.x += rx2 * 18;
+                    storyMapPos.y += ry2 * 18;
+                    storyMapClamp();
+                    storyMapApply();
+                } else {
+                    scrollPanel(panel, ry2 * 22);
+                }
             }
 
             // A：确认（与战斗攻击共用边缘状态，避免关闭面板瞬间误攻击）
@@ -9622,7 +10506,7 @@ window.addEventListener('unhandledrejection', function(e){
                             player.invulnTimer = 20;
                             tookDamageThisFrame = true;
                             updateHUD();
-                            if(bdmg > 0){ if(!isDemoMode) AudioEngine.play('player_hurt'); spawnFloatText(player.x, player.y-25, '-'+bdmg.toFixed(1), 255, 160, 60, 18); }
+                            if(bdmg > 0){ if(!isDemoMode) AudioEngine.play('player_hurt'); hapticHurt(); spawnFloatText(player.x, player.y-25, '-'+bdmg.toFixed(1), 255, 160, 60, 18); }
                             if(player.health<=0){
                                 player.health = 0; gameOver = true; updateHUD();
                                 triggerShake(20,30);
@@ -9847,6 +10731,7 @@ window.addEventListener('unhandledrejection', function(e){
                             updateHUD();
                             if(dmg > 0){
                                 if(!isDemoMode) AudioEngine.play('player_hurt');
+                                hapticHurt();
                                 triggerShake(8,12);
                                 spawnParticles(player.x, player.y, 6, 255, 60, 60, 3, 4, 25, 0);
                                 spawnFloatText(player.x, player.y-30, '-'+dmg, 255, 80, 80, 22);
@@ -9896,7 +10781,7 @@ window.addEventListener('unhandledrejection', function(e){
                     player.invulnTimer = PLAYER_INVULN_FRAMES;
                     if(aiMode) aiState.panicTimer = 30;
                     updateHUD();
-                    if(pdmg > 0){ if(!isDemoMode) AudioEngine.play('player_hurt'); triggerShake(6,10); spawnParticles(player.x, player.y, 8, 255, 80, 80, 3, 4, 25, 0); spawnFloatText(player.x, player.y-30, '-'+pdmg, 255, 80, 80, 22); }
+                    if(pdmg > 0){ if(!isDemoMode) AudioEngine.play('player_hurt'); hapticHurt(); triggerShake(6,10); spawnParticles(player.x, player.y, 8, 255, 80, 80, 3, 4, 25, 0); spawnFloatText(player.x, player.y-30, '-'+pdmg, 255, 80, 80, 22); }
                     if(player.health<=0){
                         player.health = 0; gameOver = true; updateHUD();
                         triggerShake(20,30);
@@ -12415,7 +13300,8 @@ window.addEventListener('unhandledrejection', function(e){
         try {
             if(gameStarted){
                 padState = GamepadInput.poll();
-                if(!gameOver && !isPaused && !achievementPanelOpen){
+                // 主菜单演示允许在图鉴打开时继续跑，画面不会僵住，看门狗也不会误判卡死
+                if(!gameOver && !isPaused && (!achievementPanelOpen || isDemoMode)){
                     if(isDemoMode){
                         aiMode = true;
                         updateImmortal();
@@ -12467,71 +13353,78 @@ window.addEventListener('unhandledrejection', function(e){
 
     function gameLoop(timestamp){
         if(!loopRunning) return;
-        if(!timestamp) timestamp = performance.now();
-        const elapsed = timestamp - lastLoopTimestamp;
-        lastLoopTimestamp = timestamp;
+        // 整段主循环兜底：任何一处意外抛错都不能把 requestAnimationFrame 链断掉。
+        // 之前演示阵亡重开时提前 return，没接下一帧，画面就永久静止了。
+        try {
+            if(!timestamp) timestamp = performance.now();
+            const elapsed = timestamp - lastLoopTimestamp;
+            lastLoopTimestamp = timestamp;
 
-        // 菜单 AI 演示中角色阵亡：短暂停顿后自动重开，避免背景画面永久卡死
-        if(isDemoMode && gameOver){
-            if(!demoRespawnAt) demoRespawnAt = timestamp + 1400;
-            else if(timestamp >= demoRespawnAt){
-                demoRespawnAt = 0;
-                startDemoMode();
-                return;
+            // 菜单 AI 演示中角色阵亡：短暂停顿后自动重开（下一帧由 finally 统一接上）
+            if(isDemoMode && gameOver){
+                if(!demoRespawnAt) demoRespawnAt = timestamp + 1400;
+                else if(timestamp >= demoRespawnAt){
+                    demoRespawnAt = 0;
+                    startDemoMode();
+                    return;
+                }
             }
-        }
 
-        fpsFrameCount++;
-        fpsTimer += elapsed;
-        if(fpsTimer >= 500){
-            currentFPS = Math.round((fpsFrameCount / fpsTimer) * 1000);
-            if(fpsDisplay && Settings.get('showFPS')){
-                fpsDisplay.textContent = 'FPS: ' + currentFPS;
+            fpsFrameCount++;
+            fpsTimer += elapsed;
+            if(fpsTimer >= 500){
+                currentFPS = Math.round((fpsFrameCount / fpsTimer) * 1000);
+                if(fpsDisplay && Settings.get('showFPS')){
+                    fpsDisplay.textContent = 'FPS: ' + currentFPS;
+                }
+                // 只在真正战斗时自适应；菜单演示/暂停不降特效
+                if(gameStarted && !isDemoMode && !gameOver && !isPaused && currentFPS > 0){
+                    if(currentFPS < 44) adaptiveFx = Math.max(0.6, adaptiveFx - 0.12);
+                    else if(currentFPS > 54) adaptiveFx = Math.min(1, adaptiveFx + 0.04);
+                }
+                fpsFrameCount = 0;
+                fpsTimer = 0;
             }
-            // 只在真正战斗时自适应；菜单演示/暂停不降特效
-            if(gameStarted && !isDemoMode && !gameOver && !isPaused && currentFPS > 0){
-                if(currentFPS < 44) adaptiveFx = Math.max(0.6, adaptiveFx - 0.12);
-                else if(currentFPS > 54) adaptiveFx = Math.min(1, adaptiveFx + 0.04);
+
+            // 手柄界面导航：主菜单 / 弹窗 / 结算界面中用摇杆或十字键选择选项
+            try { GamepadNav.poll(); } catch(err){ reportGameLoopError(err); }
+
+            // 逻辑固定 60Hz，丢帧时最多补 5 步，避免切回标签页后瞬间追帧
+            simAccum = Math.min(simAccum + Math.max(0, elapsed), SIM_STEP_MS * 5);
+            let simSteps = 0;
+            while(simAccum + 0.01 >= SIM_STEP_MS && simSteps < 5){
+                stepSimulation();
+                simAccum -= SIM_STEP_MS;
+                simSteps++;
             }
-            fpsFrameCount = 0;
-            fpsTimer = 0;
-        }
 
-        // 手柄界面导航：主菜单 / 弹窗 / 结算界面中用摇杆或十字键选择选项
-        try { GamepadNav.poll(); } catch(err){ reportGameLoopError(err); }
-
-        // 逻辑固定 60Hz，丢帧时最多补 3 步，避免切回标签页后瞬间追帧
-        simAccum = Math.min(simAccum + Math.max(0, elapsed), SIM_STEP_MS * 5);
-        let simSteps = 0;
-        while(simAccum + 0.01 >= SIM_STEP_MS && simSteps < 5){
-            stepSimulation();
-            simAccum -= SIM_STEP_MS;
-            simSteps++;
-        }
-
-        // 帧率上限只限制渲染，不影响战斗速度
-        const limit = Settings.get('frameLimit');
-        let shouldRender = true;
-        if(limit > 0){
-            const frameInterval = 1000 / limit;
-            renderAccum += Math.max(0, elapsed);
-            if(renderAccum + 1.0 < frameInterval){
-                shouldRender = false;
+            // 帧率上限只限制渲染，不影响战斗速度
+            const limit = Settings.get('frameLimit');
+            let shouldRender = true;
+            if(limit > 0){
+                const frameInterval = 1000 / limit;
+                renderAccum += Math.max(0, elapsed);
+                if(renderAccum + 1.0 < frameInterval){
+                    shouldRender = false;
+                } else {
+                    renderAccum = Math.max(0, Math.min(renderAccum - frameInterval, frameInterval * 2));
+                }
             } else {
-                renderAccum = Math.max(0, Math.min(renderAccum - frameInterval, frameInterval * 2));
+                renderAccum = 0;
             }
-        } else {
-            renderAccum = 0;
-        }
 
-        if(shouldRender){
-            try {
-                render();
-            } catch(err){
-                reportGameLoopError(err);
+            if(shouldRender){
+                try {
+                    render();
+                } catch(err){
+                    reportGameLoopError(err);
+                }
             }
+        } catch(err){
+            reportGameLoopError(err);
+        } finally {
+            if(loopRunning) gameLoopId = requestAnimationFrame(gameLoop);
         }
-        if(loopRunning) gameLoopId = requestAnimationFrame(gameLoop);
     }
 
     // ========== AI 切换 ==========
@@ -12600,19 +13493,27 @@ window.addEventListener('unhandledrejection', function(e){
         immortalBtn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); activateImmortal(); }, { passive: false });
     }
 
+    // 图鉴开关统一走这里：按钮、手柄 Back 都复用，暂停恢复逻辑只维护一份
+    function toggleCodexPanel(forceOpen){
+        if(isDemoMode) return false;
+        const next = (typeof forceOpen === 'boolean') ? forceOpen : !achievementPanelOpen;
+        achievementPanelOpen = next;
+        if(next){
+            if(!isPaused && !gameOver) isPaused = true;
+            refreshCodexPanel();
+            if(achievementPanel) achievementPanel.classList.add('show');
+        } else {
+            if(achievementPanel) achievementPanel.classList.remove('show');
+            if(isPaused && !upgradePanel.classList.contains('show') && !weaponPanel.classList.contains('show') && !gameOver && !gameListOpen) isPaused = false;
+        }
+        return next;
+    }
+
     if(achievementBtn){
         achievementBtn.addEventListener('click', (e)=>{
             e.preventDefault(); e.stopPropagation();
             if(isDemoMode) return;
-            achievementPanelOpen = !achievementPanelOpen;
-            if(achievementPanelOpen){
-                if(!isPaused && !gameOver) isPaused = true;
-                updateAchievementUI();
-                if(achievementPanel) achievementPanel.classList.add('show');
-            } else {
-                if(achievementPanel) achievementPanel.classList.remove('show');
-                if(isPaused && !upgradePanel.classList.contains('show') && !weaponPanel.classList.contains('show') && !gameOver && !gameListOpen) isPaused = false;
-            }
+            toggleCodexPanel();
         });
     }
     if(closeAchievementBtn){
@@ -12627,11 +13528,21 @@ window.addEventListener('unhandledrejection', function(e){
         menuAchievementBtn.addEventListener('click', (e)=>{
             e.preventDefault();
             achievementPanelOpen = true;
-            updateAchievementUI();
+            refreshCodexPanel();
             if(achievementPanel) achievementPanel.classList.add('show');
             if(!isPaused && !gameOver && !isDemoMode) isPaused = true;
         });
     }
+    document.querySelectorAll('#codexTabs .codex-tab').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+            e.preventDefault();
+            e.stopPropagation();
+            const tab = btn.getAttribute('data-codex-tab');
+            if(tab) setCodexTab(tab);
+        });
+    });
+    // 记录 BOSS 收录时也可能解锁成就，开局与结算后刷新一次图鉴缓存
+    window._refreshCodexPanel = refreshCodexPanel;
 
     // ========== 设置面板 ==========
     function renderSettingsPanel(){
@@ -12970,6 +13881,143 @@ window.addEventListener('unhandledrejection', function(e){
             row.appendChild(ctrl);
             controlGroup.appendChild(row);
         }
+        {
+            // 摇杆死区：手柄与触屏虚拟摇杆共用
+            const row = document.createElement('div');
+            row.className = 'settings-row';
+            row.innerHTML = `<div class="settings-label">${xt('optStickDeadzone')}</div>`;
+            const ctrl = document.createElement('div');
+            ctrl.className = 'settings-control';
+            const slider = document.createElement('input');
+            slider.type = 'range';
+            slider.className = 'settings-slider';
+            slider.min = '8'; slider.max = '45'; slider.step = '1';
+            slider.value = Math.round(Settings.get('stickDeadzone') * 100);
+            const val = document.createElement('span');
+            val.className = 'slider-value';
+            val.textContent = slider.value + '%';
+            slider.addEventListener('input', ()=>{
+                Settings.set('stickDeadzone', parseInt(slider.value) / 100);
+                val.textContent = slider.value + '%';
+            });
+            slider.addEventListener('change', ()=>showSavedTip());
+            ctrl.appendChild(slider); ctrl.appendChild(val);
+            row.appendChild(ctrl);
+            controlGroup.appendChild(row);
+        }
+        {
+            // 瞄准辅助：没有明确瞄准输入时自动面向最近敌人
+            const row = document.createElement('div');
+            row.className = 'settings-row';
+            row.innerHTML = `<div class="settings-label">${xt('optAimAssist')}</div>`;
+            const sw = document.createElement('div');
+            sw.className = 'switch' + (Settings.get('aimAssist') ? ' on' : '');
+            sw.addEventListener('click', ()=>{
+                toggleAimAssist();
+                sw.classList.toggle('on', Settings.get('aimAssist'));
+            });
+            const ctrl = document.createElement('div');
+            ctrl.className = 'settings-control';
+            ctrl.appendChild(sw);
+            row.appendChild(ctrl);
+            controlGroup.appendChild(row);
+        }
+        {
+            const row = document.createElement('div');
+            row.className = 'settings-row';
+            row.innerHTML = `<div class="settings-label">${xt('optRumble')}</div>`;
+            const sw = document.createElement('div');
+            sw.className = 'switch' + (Settings.get('gamepadRumble') !== false ? ' on' : '');
+            sw.addEventListener('click', ()=>{
+                const v = !(Settings.get('gamepadRumble') !== false);
+                Settings.set('gamepadRumble', v);
+                sw.classList.toggle('on', v);
+                if(v) GamepadInput.rumble(140, 0.5, 0.6);
+                showSavedTip();
+            });
+            const ctrl = document.createElement('div');
+            ctrl.className = 'settings-control';
+            ctrl.appendChild(sw);
+            row.appendChild(ctrl);
+            controlGroup.appendChild(row);
+        }
+        {
+            const row = document.createElement('div');
+            row.className = 'settings-row';
+            row.innerHTML = `<div class="settings-label">${xt('optJoystick')}</div>`;
+            const sw = document.createElement('div');
+            sw.className = 'switch' + (Settings.get('showJoystick') !== false ? ' on' : '');
+            sw.addEventListener('click', ()=>{
+                const v = !(Settings.get('showJoystick') !== false);
+                Settings.set('showJoystick', v);
+                sw.classList.toggle('on', v);
+                if(!v && joystickVisual) joystickVisual.classList.remove('active');
+                showSavedTip();
+            });
+            const ctrl = document.createElement('div');
+            ctrl.className = 'settings-control';
+            ctrl.appendChild(sw);
+            row.appendChild(ctrl);
+            controlGroup.appendChild(row);
+        }
+        {
+            // 固定摇杆：摇杆钉在左下角，手指在移动区任意位置都能推
+            const row = document.createElement('div');
+            row.className = 'settings-row';
+            row.innerHTML = `<div class="settings-label">${xt('optFixedStick')}</div>`;
+            const sw = document.createElement('div');
+            sw.className = 'switch' + (Settings.get('fixedStick') === true ? ' on' : '');
+            sw.addEventListener('click', ()=>{
+                const v = Settings.get('fixedStick') !== true;
+                Settings.set('fixedStick', v);
+                sw.classList.toggle('on', v);
+                if(touchMoveActive){ touchMoveActive = false; touchMoveId = null; moveVector = {x:0,y:0}; if(joystickVisual) joystickVisual.classList.remove('active'); }
+                showSavedTip();
+            });
+            const ctrl = document.createElement('div');
+            ctrl.className = 'settings-control';
+            ctrl.appendChild(sw);
+            row.appendChild(ctrl);
+            controlGroup.appendChild(row);
+        }
+        {
+            // 触屏震动：手机上的受击/升级/成就反馈
+            const row = document.createElement('div');
+            row.className = 'settings-row';
+            row.innerHTML = `<div class="settings-label">${xt('optTouchHaptics')}</div>`;
+            const sw = document.createElement('div');
+            sw.className = 'switch' + (Settings.get('touchHaptics') !== false ? ' on' : '');
+            sw.addEventListener('click', ()=>{
+                const v = !(Settings.get('touchHaptics') !== false);
+                Settings.set('touchHaptics', v);
+                sw.classList.toggle('on', v);
+                if(v) deviceHaptic(20);
+                showSavedTip();
+            });
+            const ctrl = document.createElement('div');
+            ctrl.className = 'settings-control';
+            ctrl.appendChild(sw);
+            row.appendChild(ctrl);
+            controlGroup.appendChild(row);
+        }
+        {
+            const row = document.createElement('div');
+            row.className = 'settings-row';
+            row.innerHTML = `<div class="settings-label">${xt('optTouchAim')}</div>`;
+            const sw = document.createElement('div');
+            sw.className = 'switch' + (Settings.get('touchAim') !== false ? ' on' : '');
+            sw.addEventListener('click', ()=>{
+                const v = !(Settings.get('touchAim') !== false);
+                Settings.set('touchAim', v);
+                sw.classList.toggle('on', v);
+                showSavedTip();
+            });
+            const ctrl = document.createElement('div');
+            ctrl.className = 'settings-control';
+            ctrl.appendChild(sw);
+            row.appendChild(ctrl);
+            controlGroup.appendChild(row);
+        }
         settingsContainer.appendChild(controlGroup);
 
         const gameGroup = document.createElement('div');
@@ -13140,10 +14188,12 @@ window.addEventListener('unhandledrejection', function(e){
         if(mainMenu) mainMenu.classList.add('hide');
         if(gameUI) gameUI.style.display = 'block';
         planBiome(pickRandomBiome());   // 普通模式每局随机一种地形（不与上局重复）
+        if(window.RankBoard) window.RankBoard.beginRun();
         initGame();
         gameStarted = true;
         updateModeBadge();
         updateHUD();
+        GamepadInput.refreshBadge();
         aiMode = false;
         if(aiToggleBtn) aiToggleBtn.classList.remove('active');
         if(aiIndicator) aiIndicator.classList.remove('show');
@@ -13182,6 +14232,7 @@ window.addEventListener('unhandledrejection', function(e){
             return;
         }
         planBiome(currentBiome);   // 重开同局：沿用同一地形
+        if(window.RankBoard) window.RankBoard.beginRun();
         initGame();
         resizeCanvas();
         gameStarted = true;
@@ -13219,6 +14270,244 @@ window.addEventListener('unhandledrejection', function(e){
     if(weaponPanel) weaponPanel.addEventListener('touchmove', blockPanelScroll, {passive:false});
     if(settingsPanel) settingsPanel.addEventListener('touchmove', blockPanelScroll, {passive:false});
 
+// ========== 生存模式击杀榜 ==========
+    // 后端是 Cloudflare Pages Functions（functions/api/*）+ D1。
+    // 本地双击打开（file://）或没部署后端时自动降级为“离线”，不影响游戏本身。
+    const RankBoard = (function(){
+        const TEXT = {
+            zh: { title:'🏆 击杀榜', sub:'生存模式 · 单局最高击杀 · 前 50 名', me:'我的最好成绩：{k} 击杀 · 第 {r} 名', none:'我还没有上榜成绩', empty:'还没有人上榜，去打一局吧', loading:'加载中…', offline:'排行榜需要联网，部署到线上后即可使用', fail:'加载失败，请稍后重试', name:'昵称', save:'保存昵称', refresh:'刷新', close:'关闭', rowKills:'{k} 击杀', rowTime:'{t} 秒', submitOk:'已上榜：{k} 击杀，第 {r} 名', submitOkNo:'已提交：{k} 击杀', newBest:'新纪录：{k} 击杀', needName:'先设置昵称才能上榜', saved:'昵称已保存', invalid:'成绩未通过校验，未上榜' },
+            en: { title:'🏆 Kill Board', sub:'Survival · best kills in one run · top 50', me:'My best: {k} kills · rank {r}', none:'No score yet', empty:'Nobody on the board yet — go play a run', loading:'Loading…', offline:'Leaderboard needs a network connection (available after deploy)', fail:'Failed to load, try again later', name:'Name', save:'Save name', refresh:'Refresh', close:'Close', rowKills:'{k} kills', rowTime:'{t}s', submitOk:'Ranked: {k} kills, #{r}', submitOkNo:'Submitted: {k} kills', newBest:'New record: {k} kills', needName:'Set a name before submitting', saved:'Name saved', invalid:'Score rejected by validation' },
+            ja: { title:'🏆 キルランキング', sub:'サバイバル · 1回の最高キル数 · トップ50', me:'自己ベスト：{k} キル・{r} 位', none:'まだ記録がありません', empty:'まだ誰もいません。1回プレイしてみましょう', loading:'読み込み中…', offline:'ランキングはネット接続が必要です（公開後に利用可）', fail:'読み込みに失敗しました', name:'名前', save:'名前を保存', refresh:'更新', close:'閉じる', rowKills:'{k} キル', rowTime:'{t} 秒', submitOk:'登録：{k} キル、{r} 位', submitOkNo:'送信：{k} キル', newBest:'新記録：{k} キル', needName:'先に名前を設定してください', saved:'名前を保存しました', invalid:'記録が検証を通りませんでした' },
+            ko: { title:'🏆 킬 순위', sub:'서바이벌 · 한 판 최고 킬 · 상위 50', me:'내 최고 기록: {k} 킬 · {r}위', none:'아직 기록이 없습니다', empty:'아직 아무도 없습니다. 한 판 해보세요', loading:'불러오는 중…', offline:'순위표는 네트워크가 필요합니다(배포 후 사용 가능)', fail:'불러오지 못했습니다', name:'닉네임', save:'닉네임 저장', refresh:'새로고침', close:'닫기', rowKills:'{k} 킬', rowTime:'{t}초', submitOk:'등록됨: {k} 킬, {r}위', submitOkNo:'전송됨: {k} 킬', newBest:'신기록: {k} 킬', needName:'닉네임을 먼저 설정하세요', saved:'닉네임 저장됨', invalid:'기록이 검증을 통과하지 못했습니다' },
+            es: { title:'🏆 Clasificación', sub:'Supervivencia · más bajas en una partida · top 50', me:'Mi mejor: {k} bajas · puesto {r}', none:'Sin marca todavía', empty:'Nadie en la tabla: juega una partida', loading:'Cargando…', offline:'La clasificación necesita conexión (disponible al publicar)', fail:'No se pudo cargar', name:'Nombre', save:'Guardar nombre', refresh:'Actualizar', close:'Cerrar', rowKills:'{k} bajas', rowTime:'{t}s', submitOk:'Registrado: {k} bajas, n.º {r}', submitOkNo:'Enviado: {k} bajas', newBest:'¡Nuevo récord: {k} bajas!', needName:'Pon un nombre antes de enviar', saved:'Nombre guardado', invalid:'Puntuación rechazada por validación' },
+            fr: { title:'🏆 Classement', sub:'Survie · meilleur score de kills · top 50', me:'Mon record : {k} kills · {r}e', none:'Aucun score', empty:'Personne encore : lancez une partie', loading:'Chargement…', offline:'Le classement nécessite une connexion (disponible après déploiement)', fail:'Échec du chargement', name:'Pseudo', save:'Enregistrer', refresh:'Actualiser', close:'Fermer', rowKills:'{k} kills', rowTime:'{t} s', submitOk:'Classé : {k} kills, {r}e', submitOkNo:'Envoyé : {k} kills', newBest:'Nouveau record : {k} kills', needName:'Choisissez un pseudo avant l’envoi', saved:'Pseudo enregistré', invalid:'Score rejeté par la validation' },
+            de: { title:'🏆 Rangliste', sub:'Überleben · beste Kills pro Lauf · Top 50', me:'Mein Bestwert: {k} Kills · Platz {r}', none:'Noch kein Ergebnis', empty:'Noch niemand dabei — spiel einen Lauf', loading:'Lädt…', offline:'Rangliste braucht eine Verbindung (nach dem Deploy verfügbar)', fail:'Laden fehlgeschlagen', name:'Name', save:'Namen speichern', refresh:'Neu laden', close:'Schließen', rowKills:'{k} Kills', rowTime:'{t}s', submitOk:'Eingetragen: {k} Kills, Platz {r}', submitOkNo:'Gesendet: {k} Kills', newBest:'Neuer Rekord: {k} Kills', needName:'Erst einen Namen setzen', saved:'Name gespeichert', invalid:'Ergebnis von der Prüfung abgelehnt' },
+            ru: { title:'🏆 Таблица', sub:'Выживание · лучший результат за забег · топ-50', me:'Мой рекорд: {k} убийств · место {r}', none:'Пока нет результата', empty:'Пока никого нет — сыграйте забег', loading:'Загрузка…', offline:'Таблице нужна сеть (доступна после публикации)', fail:'Не удалось загрузить', name:'Ник', save:'Сохранить ник', refresh:'Обновить', close:'Закрыть', rowKills:'{k} убийств', rowTime:'{t} с', submitOk:'Записано: {k} убийств, {r} место', submitOkNo:'Отправлено: {k} убийств', newBest:'Новый рекорд: {k} убийств', needName:'Сначала задайте ник', saved:'Ник сохранён', invalid:'Результат не прошёл проверку' }
+        };
+        const DEVICE_KEY = 'survivor_device_id';
+        const NAME_KEY = 'survivor_nick_v1';
+        let token = null, panelOpen = false, loading = false, offline = false;
+        let entries = [], me = null, lastError = '';
+
+        function t(key, params){
+            const table = TEXT[I18N.getLang()] || TEXT.zh;
+            let s = table[key] !== undefined ? table[key] : (TEXT.zh[key] !== undefined ? TEXT.zh[key] : key);
+            if(params){ for(const k in params){ s = s.split('{'+k+'}').join(params[k]); } }
+            return s;
+        }
+        function isLocal(){ return location.protocol === 'file:'; }
+        function deviceId(){
+            try{
+                let id = localStorage.getItem(DEVICE_KEY);
+                if(!id || id.length < 8){
+                    const raw = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+                    id = raw.replace(/-/g, '').slice(0, 32);
+                    localStorage.setItem(DEVICE_KEY, id);
+                }
+                return id;
+            }catch(err){ return 'anon' + Math.random().toString(16).slice(2, 10); }
+        }
+        function nick(){
+            try{ return (localStorage.getItem(NAME_KEY) || '').slice(0, 12); }catch(err){ return ''; }
+        }
+        function setNick(v){
+            const clean = String(v || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 12);
+            try{ localStorage.setItem(NAME_KEY, clean); }catch(err){}
+            return clean;
+        }
+
+        async function api(path, body){
+            const opt = body ? {
+                method:'POST',
+                headers:{ 'Content-Type':'application/json' },
+                body: JSON.stringify(body)
+            } : { method:'GET' };
+            const res = await fetch(path, opt);
+            const data = await res.json();
+            return data;
+        }
+
+        // 开局领令牌：死亡提交时带回来，服务端用它判断成绩新鲜度
+        function beginRun(){
+            token = null;
+            if(isLocal()) return;
+            api('/api/token').then(r=>{
+                if(r && r.ok && r.token) token = r.token;
+            }).catch(()=>{});
+        }
+
+        // 死亡结算提交。只有生存模式（非剧情、非挑战、非演示）才会调用
+        function finish(kills, seconds){
+            if(isLocal() || !token || !kills || kills <= 0) return;
+            const name = nick();
+            if(!name) return;   // 没昵称不上榜，等玩家在榜单里设置
+            api('/api/score', { token, device: deviceId(), name, kills, duration: Math.max(1, Math.floor(seconds)) })
+                .then(r=>{
+                    if(r && r.ok){
+                        if(typeof showSavedTip === 'function'){
+                            showSavedTip(r.rank ? t('submitOk', { k:r.kills, r:r.rank }) : t('submitOkNo', { k }));
+                        }
+                        if(panelOpen) load();
+                    } else if(r && (r.error === 'implausible' || r.error === 'bad_timing')){
+                        if(typeof showSavedTip === 'function') showSavedTip(t('invalid'));
+                    }
+                })
+                .catch(()=>{});
+        }
+
+        function applyText(){
+            const set = (id, txt)=>{ const el = document.getElementById(id); if(el && txt !== undefined) el.textContent = txt; };
+            set('rankTitleText', t('title'));
+            set('rankSubText', t('sub'));
+            set('rankNameLabel', t('name'));
+            set('rankSaveName', t('save'));
+            set('rankRefresh', t('refresh'));
+            set('closeRankBtn', t('close'));
+            const mi = document.querySelector('#menuRankBtn .menu-btn-text > span:first-child');
+            if(mi) mi.textContent = t('title').replace('🏆 ', '');
+            const ms = document.querySelector('#menuRankBtn .menu-btn-text .small');
+            if(ms) ms.textContent = 'RANKING';
+            if(panelOpen) render();
+        }
+
+        function render(){
+            const list = document.getElementById('rankList');
+            const meBox = document.getElementById('rankMe');
+            if(!list) return;
+            list.innerHTML = '';
+            if(meBox){
+                if(me) meBox.textContent = t('me', { k:me.kills, r:me.rank });
+                else meBox.textContent = t('none');
+            }
+            if(offline || isLocal()){
+                const d = document.createElement('div');
+                d.className = 'rank-state';
+                d.textContent = t('offline');
+                list.appendChild(d);
+                return;
+            }
+            if(loading){
+                const d = document.createElement('div');
+                d.className = 'rank-state';
+                d.textContent = t('loading');
+                list.appendChild(d);
+                return;
+            }
+            if(lastError){
+                const d = document.createElement('div');
+                d.className = 'rank-state';
+                d.textContent = t('fail');
+                list.appendChild(d);
+                return;
+            }
+            if(!entries.length){
+                const d = document.createElement('div');
+                d.className = 'rank-state';
+                d.textContent = t('empty');
+                list.appendChild(d);
+                return;
+            }
+            entries.forEach((row)=>{
+                const item = document.createElement('div');
+                item.className = 'rank-row' + (row.rank <= 3 ? ' top' + row.rank : '');
+                const rk = document.createElement('div');
+                rk.className = 'rank-no';
+                rk.textContent = row.rank;
+                const info = document.createElement('div');
+                info.className = 'rank-info';
+                const nm = document.createElement('div');
+                nm.className = 'rank-name';
+                nm.textContent = row.name;
+                const st = document.createElement('div');
+                st.className = 'rank-stat';
+                st.textContent = t('rowKills', { k: row.kills }) + ' · ' + t('rowTime', { t: row.duration });
+                info.appendChild(nm);
+                info.appendChild(st);
+                item.appendChild(rk);
+                item.appendChild(info);
+                list.appendChild(item);
+            });
+        }
+
+        function load(){
+            if(isLocal()){
+                offline = true; loading = false; render();
+                return;
+            }
+            loading = true; lastError = ''; offline = false;
+            render();
+            api('/api/leaderboard?device=' + encodeURIComponent(deviceId()))
+                .then(r=>{
+                    loading = false;
+                    if(r && r.ok){
+                        entries = r.entries || [];
+                        me = r.me || null;
+                    } else {
+                        lastError = (r && r.error) || 'failed';
+                    }
+                    render();
+                })
+                .catch(()=>{
+                    loading = false;
+                    lastError = 'network';
+                    render();
+                });
+        }
+
+        function open(){
+            const panel = document.getElementById('rankPanel');
+            if(!panel) return;
+            panelOpen = true;
+            const input = document.getElementById('rankNameInput');
+            if(input) input.value = nick();
+            applyText();
+            panel.classList.add('show');
+            load();
+        }
+        function close(){
+            const panel = document.getElementById('rankPanel');
+            if(panel) panel.classList.remove('show');
+            panelOpen = false;
+        }
+
+        return {
+            beginRun, finish, open, close, applyText, refresh: load,
+            isOpen: ()=>panelOpen,
+            getNick: nick,
+            setNick: (v)=>{ const n = setNick(v); applyText(); return n; },
+            hasNick: ()=>!!nick()
+        };
+    })();
+    window.RankBoard = RankBoard;
+
+    if(menuRankBtn){
+        menuRankBtn.addEventListener('click', (e)=>{
+            e.preventDefault();
+            AudioEngine.play('button_click');
+            RankBoard.open();
+        });
+    }
+    if(closeRankBtn){
+        closeRankBtn.addEventListener('click', (e)=>{ e.preventDefault(); RankBoard.close(); });
+    }
+    if(rankRefreshBtn){
+        rankRefreshBtn.addEventListener('click', (e)=>{ e.preventDefault(); RankBoard.refresh(); });
+    }
+    if(rankSaveNameBtn){
+        rankSaveNameBtn.addEventListener('click', (e)=>{
+            e.preventDefault();
+            const input = document.getElementById('rankNameInput');
+            const v = RankBoard.setNick(input ? input.value : '');
+            AudioEngine.play('button_click');
+            showSavedTip(v ? '昵称已保存' : '昵称不能为空');
+        });
+    }
+    if(rankNameInput){
+        rankNameInput.addEventListener('keydown', (e)=>{
+            if(e.key === 'Enter'){ e.preventDefault(); if(rankSaveNameBtn) rankSaveNameBtn.click(); }
+        });
+    }
+
     // ========== 启动 ==========
     window._refreshI18nUI = function(){
         demoKills = document.getElementById('demoKills');
@@ -13230,6 +14519,7 @@ window.addEventListener('unhandledrejection', function(e){
         // 隐藏状态下也要重绘，否则切换语言后要手动重开面板才会更新
         renderChallengePanel();
         updateAchievementUI();
+        if(typeof refreshCodexPanel === 'function' && achievementPanel && achievementPanel.classList.contains('show')) refreshCodexPanel();
         updateBiomeBadge(true);
         if(settingsPanel && settingsPanel.classList.contains('show')) renderSettingsPanel();
         if(gameListPanel && gameListPanel.classList.contains('show')) renderGameList();
@@ -13242,6 +14532,7 @@ window.addEventListener('unhandledrejection', function(e){
         if(isDemoMode){
             if(demoKills) demoKills.textContent = kills;
             if(demoTime) demoTime.textContent = Math.floor(gameTime || 0);
+        if(window.RankBoard) window.RankBoard.applyText();
         }
     };
 
@@ -13279,7 +14570,7 @@ window.addEventListener('unhandledrejection', function(e){
     // 主菜单演示看门狗：商城/皮肤操作后若画面卡住超过约 4 秒，自动重启演示循环
     demoWatchFrame = frameCount;
     setInterval(function(){
-        if(document.hidden || !isDemoMode || !gameStarted || isPaused || gameOver || shopOpen){
+        if(document.hidden || !isDemoMode || !gameStarted || isPaused || gameOver || shopOpen || achievementPanelOpen){
             demoWatchFrame = frameCount;
             demoWatchTicks = 0;
             return;

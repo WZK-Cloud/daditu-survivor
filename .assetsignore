@@ -3,3 +3,6 @@
 README.md
 wrangler.json
 .assetsignore
+functions
+schema.sql
+index.bak-20261205-sweep.html
