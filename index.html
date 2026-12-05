@@ -1663,6 +1663,17 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
     .rank-row.top3 .rank-no { color:#f0a86a; }
     .rank-info { display:flex; flex-direction:column; min-width:0; flex:1; }
     .rank-name { font-size:clamp(0.8rem,3.2vw,0.95rem); color:#e0f2e9; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .rank-row.mine { border-color:#7ed6df; background:linear-gradient(90deg, rgba(24,64,68,0.8), rgba(20,40,45,0.7)); }
+    .rank-tabs { display:flex; gap:6px; flex-wrap:wrap; }
+    .rank-tab { flex:1 1 0; min-width:64px; padding:7px 4px; border-radius:9px; border:1px solid rgba(59,107,107,0.75); background:rgba(16,32,36,0.85); color:#9fc7c0; font-family:inherit; font-size:clamp(0.7rem,2.9vw,0.82rem); font-weight:bold; cursor:pointer; transition:all 0.15s; }
+    .rank-tab:hover { border-color:#7ed6df; color:#dff6f2; }
+    .rank-tab.active { background:linear-gradient(180deg, rgba(126,214,223,0.28), rgba(90,200,168,0.18)); border-color:#7ed6df; color:#f0fffb; box-shadow:0 0 10px rgba(126,214,223,0.28); }
+    .rank-tab.rank-week.active { background:linear-gradient(180deg, rgba(245,229,107,0.25), rgba(208,138,74,0.18)); border-color:#f5e56b; color:#fff8cc; box-shadow:0 0 10px rgba(245,229,107,0.25); }
+    .rank-chips { display:none; gap:6px; flex-wrap:wrap; }
+    .rank-chips.show { display:flex; }
+    .rank-chip { padding:5px 9px; border-radius:20px; border:1px solid rgba(59,107,107,0.7); background:rgba(16,32,36,0.8); color:#9fc7c0; font-family:inherit; font-size:clamp(0.66rem,2.7vw,0.76rem); cursor:pointer; }
+    .rank-chip.active { border-color:#b6e86b; color:#eaffcf; background:rgba(122,180,80,0.22); }
+    .rank-tag { display:inline-block; margin-left:6px; padding:1px 6px; border-radius:6px; font-size:0.64rem; font-weight:bold; color:#08181b; background:#7ed6df; vertical-align:middle; letter-spacing:0.5px; }
     .rank-stat { font-size:clamp(0.62rem,2.4vw,0.74rem); color:#7fc8bd; }
     .rank-state { padding:26px 10px; text-align:center; color:#9fc4bd; font-size:0.82rem; line-height:1.6; }
     .rank-foot { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
@@ -1960,6 +1971,13 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
                 <div class="rank-title" id="rankTitleText">🏆 击杀榜</div>
                 <div class="rank-sub" id="rankSubText">生存模式 · 单局最高击杀 · 前 50 名</div>
             </div>
+            <div class="rank-tabs" id="rankTabs">
+                <button class="rank-tab active" data-board="kills">击杀</button>
+                <button class="rank-tab" data-board="time">存活</button>
+                <button class="rank-tab" data-board="challenge">挑战</button>
+                <button class="rank-tab rank-week" data-board="week" id="rankWeekBtn">周榜</button>
+            </div>
+            <div class="rank-chips" id="rankChips"></div>
             <div class="rank-me" id="rankMe">我还没有上榜成绩</div>
             <div class="rank-list" id="rankList"><div class="rank-state">加载中…</div></div>
             <div class="rank-foot">
@@ -7032,6 +7050,8 @@ window.addEventListener('unhandledrejection', function(e){
         initGame();
         challengeMode = true;
         challengeId = id;
+        // 挑战开局也领一枚令牌，通关时带回去
+        if(window.RankBoard) window.RankBoard.beginRun();
         challengeFinished = false;
         challengeElapsed = 0;
         challengeDamageTaken = 0;
@@ -7340,6 +7360,8 @@ window.addEventListener('unhandledrejection', function(e){
         }
         if(win) prev.wins = (prev.wins || 0) + 1;
         saveChallengeRecords();
+        // 通关成绩上榜（用时越短越好）；失败不提交
+        if(win && window.RankBoard) window.RankBoard.finishChallenge(challengeId, Math.floor(challengeElapsed));
         let reward = 0;
         if(win){
             if(challengeId === 'timed') reward = CHALLENGES.timed.reward + Math.min(80, kills * 2);
@@ -14286,12 +14308,64 @@ window.addEventListener('unhandledrejection', function(e){
         };
         const DEVICE_KEY = 'survivor_device_id';
         const NAME_KEY = 'survivor_nick_v1';
+        // 补充文案：单独一张小表，避免每条语言行过长
+        const EXTRA = {
+            zh: { meTag:'我', nameEmpty:'昵称不能为空', renamed:'昵称已同步到榜单', renameFail:'改名没同步成功，稍后再试',
+                  tabKills:'击杀', tabTime:'存活', tabChallenge:'挑战', tabWeek:'周榜',
+                  subTime:'生存模式 · 单局最长存活', subChl:'最快通关', weekSuffix:'最近 7 天', allSuffix:'总榜',
+                  meTime:'最长存活：{t} 秒 · 第 {r} 名', meChl:'最快通关：{t} 秒 · 第 {r} 名', noBoard:'这个榜还没有人，去试试' },
+            en: { meTag:'You', nameEmpty:'Name cannot be empty', renamed:'Name synced to the board', renameFail:'Rename failed, try again later',
+                  tabKills:'Kills', tabTime:'Time', tabChallenge:'Trials', tabWeek:'Weekly',
+                  subTime:'Survival · longest time in one run', subChl:'fastest clear', weekSuffix:'last 7 days', allSuffix:'all time',
+                  meTime:'Longest: {t}s · rank {r}', meChl:'Fastest clear: {t}s · rank {r}', noBoard:'Nobody here yet — give it a try' },
+            ja: { meTag:'自分', nameEmpty:'名前を入力してください', renamed:'ランキングの名前を更新しました', renameFail:'名前の更新に失敗しました',
+                  tabKills:'キル', tabTime:'生存', tabChallenge:'挑戦', tabWeek:'週間',
+                  subTime:'サバイバル · 1回の最長生存', subChl:'最速クリア', weekSuffix:'直近7日', allSuffix:'全期間',
+                  meTime:'最長生存：{t} 秒・{r} 位', meChl:'最速クリア：{t} 秒・{r} 位', noBoard:'まだ記録がありません' },
+            ko: { meTag:'나', nameEmpty:'닉네임을 입력하세요', renamed:'순위표 닉네임을 갱신했습니다', renameFail:'닉네임 갱신에 실패했습니다',
+                  tabKills:'킬', tabTime:'생존', tabChallenge:'도전', tabWeek:'주간',
+                  subTime:'서바이벌 · 한 판 최장 생존', subChl:'최단 클리어', weekSuffix:'최근 7일', allSuffix:'전체',
+                  meTime:'최장 생존: {t}초 · {r}위', meChl:'최단 클리어: {t}초 · {r}위', noBoard:'아직 기록이 없습니다' },
+            es: { meTag:'Yo', nameEmpty:'El nombre no puede estar vacío', renamed:'Nombre actualizado en la tabla', renameFail:'No se pudo actualizar el nombre',
+                  tabKills:'Bajas', tabTime:'Tiempo', tabChallenge:'Retos', tabWeek:'Semanal',
+                  subTime:'Supervivencia · más tiempo en una partida', subChl:'mejor tiempo', weekSuffix:'últimos 7 días', allSuffix:'histórico',
+                  meTime:'Más tiempo: {t}s · puesto {r}', meChl:'Mejor tiempo: {t}s · puesto {r}', noBoard:'Nadie todavía — inténtalo' },
+            fr: { meTag:'Moi', nameEmpty:'Le pseudo ne peut pas être vide', renamed:'Pseudo mis à jour dans le classement', renameFail:'La mise à jour du pseudo a échoué',
+                  tabKills:'Kills', tabTime:'Durée', tabChallenge:'Défis', tabWeek:'Semaine',
+                  subTime:'Survie · plus longue durée', subChl:'meilleur temps', weekSuffix:'7 derniers jours', allSuffix:'général',
+                  meTime:'Durée record : {t} s · {r}e', meChl:'Meilleur temps : {t} s · {r}e', noBoard:'Personne encore — à vous' },
+            de: { meTag:'Ich', nameEmpty:'Name darf nicht leer sein', renamed:'Name in der Rangliste aktualisiert', renameFail:'Umbenennen fehlgeschlagen',
+                  tabKills:'Kills', tabTime:'Zeit', tabChallenge:'Prüfungen', tabWeek:'Woche',
+                  subTime:'Überleben · längste Zeit pro Lauf', subChl:'schnellste Zeit', weekSuffix:'letzte 7 Tage', allSuffix:'gesamt',
+                  meTime:'Längste Zeit: {t}s · Platz {r}', meChl:'Schnellste Zeit: {t}s · Platz {r}', noBoard:'Noch niemand — probier es' },
+            ru: { meTag:'Я', nameEmpty:'Ник не может быть пустым', renamed:'Ник обновлён в таблице', renameFail:'Не удалось обновить ник',
+                  tabKills:'Убийства', tabTime:'Время', tabChallenge:'Испытания', tabWeek:'Неделя',
+                  subTime:'Выживание · дольше всех за забег', subChl:'быстрейшее прохождение', weekSuffix:'последние 7 дней', allSuffix:'за всё время',
+                  meTime:'Дольше всех: {t} с · место {r}', meChl:'Быстрее всех: {t} с · место {r}', noBoard:'Пока никого — попробуйте' }
+        };
         let token = null, panelOpen = false, loading = false, offline = false;
         let entries = [], me = null, lastError = '';
+        // 当前榜单：kills=击杀，time=存活时长，challenge=某个挑战的最快通关
+        let board = 'kills', week = false, challengeId = 'timed';
+        const CHALLENGE_IDS = ['timed', 'boss', 'glass', 'heat', 'bounty', 'chaos'];
+        const CHALLENGE_NAME_KEY = {
+            timed:'chlTimedName', boss:'chlBossName', glass:'chlGlassName',
+            heat:'chlHeatName', bounty:'chlBountyName', chaos:'chlChaosName'
+        };
+        function currentMode(){
+            if(board === 'time') return 'time';
+            if(board === 'challenge') return 'challenge:' + challengeId;
+            return 'survival';
+        }
 
         function t(key, params){
-            const table = TEXT[I18N.getLang()] || TEXT.zh;
-            let s = table[key] !== undefined ? table[key] : (TEXT.zh[key] !== undefined ? TEXT.zh[key] : key);
+            const lang = I18N.getLang();
+            const table = TEXT[lang] || TEXT.zh;
+            let s;
+            if(table[key] !== undefined) s = table[key];
+            else if(EXTRA[lang] && EXTRA[lang][key] !== undefined) s = EXTRA[lang][key];
+            else if(EXTRA.zh[key] !== undefined) s = EXTRA.zh[key];
+            else s = key;
             if(params){ for(const k in params){ s = s.split('{'+k+'}').join(params[k]); } }
             return s;
         }
@@ -14314,6 +14388,20 @@ window.addEventListener('unhandledrejection', function(e){
             const clean = String(v || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 12);
             try{ localStorage.setItem(NAME_KEY, clean); }catch(err){}
             return clean;
+        }
+
+        // 改名同步：榜单上已有的成绩不会自己变名字，得告诉服务端改
+        async function syncName(name){
+            if(isLocal() || offline || !name) return null;
+            try{
+                if(!token){
+                    const tr = await api('/api/token');
+                    if(tr && tr.ok && tr.token) token = tr.token;
+                }
+                if(!token) return null;
+                const r = await api('/api/name', { token, device: deviceId(), name });
+                return (r && r.ok) ? r : null;
+            }catch(err){ return null; }
         }
 
         async function api(path, body){
@@ -14370,14 +14458,69 @@ window.addEventListener('unhandledrejection', function(e){
             if(panelOpen) render();
         }
 
+        function challengeLabel(id){
+            const key = CHALLENGE_NAME_KEY[id] || 'chlTimedName';
+            return (typeof xt === 'function') ? xt(key) : key;
+        }
+
+        function renderTabs(){
+            const tabs = document.querySelectorAll('#rankTabs .rank-tab');
+            tabs.forEach(b=>{
+                const key = b.dataset.board;
+                const on = key === 'week' ? week : key === board;
+                b.classList.toggle('active', on);
+            });
+            const chips = document.getElementById('rankChips');
+            if(!chips) return;
+            if(chips.dataset.built !== '1'){
+                chips.innerHTML = '';
+                CHALLENGE_IDS.forEach(id=>{
+                    const c = document.createElement('button');
+                    c.className = 'rank-chip';
+                    c.dataset.challenge = id;
+                    chips.appendChild(c);
+                });
+                chips.dataset.built = '1';
+            }
+            Array.from(chips.children).forEach(c=>{
+                const id = c.dataset.challenge;
+                c.textContent = challengeLabel(id);
+                c.classList.toggle('active', id === challengeId);
+            });
+            chips.classList.toggle('show', board === 'challenge');
+        }
+
+        function renderSub(){
+            const sub = document.getElementById('rankSubText');
+            if(!sub) return;
+            const scope = ' · ' + (week ? t('weekSuffix') : t('allSuffix'));
+            if(board === 'challenge') sub.textContent = challengeLabel(challengeId) + ' · ' + t('subChl') + scope;
+            else if(board === 'time') sub.textContent = t('subTime') + scope;
+            else sub.textContent = t('sub') + scope;
+        }
+
+        function statText(row){
+            if(board === 'kills') return t('rowKills', { k: row.kills }) + ' · ' + t('rowTime', { t: row.duration });
+            return t('rowTime', { t: row.duration }) + ' · ' + t('rowKills', { k: row.kills });
+        }
+
         function render(){
             const list = document.getElementById('rankList');
             const meBox = document.getElementById('rankMe');
             if(!list) return;
+            renderTabs();
+            renderSub();
+            renderTabs();
+            renderSub();
             list.innerHTML = '';
             if(meBox){
-                if(me) meBox.textContent = t('me', { k:me.kills, r:me.rank });
-                else meBox.textContent = t('none');
+                if(me){
+                    if(board === 'time') meBox.textContent = t('meTime', { t: me.duration, r: me.rank });
+                    else if(board === 'challenge') meBox.textContent = t('meChl', { t: me.duration, r: me.rank });
+                    else meBox.textContent = t('me', { k: me.kills, r: me.rank });
+                } else {
+                    meBox.textContent = t('none');
+                }
             }
             if(offline || isLocal()){
                 const d = document.createElement('div');
@@ -14409,7 +14552,7 @@ window.addEventListener('unhandledrejection', function(e){
             }
             entries.forEach((row)=>{
                 const item = document.createElement('div');
-                item.className = 'rank-row' + (row.rank <= 3 ? ' top' + row.rank : '');
+                item.className = 'rank-row' + (row.rank <= 3 ? ' top' + row.rank : '') + (row.mine ? ' mine' : '');
                 const rk = document.createElement('div');
                 rk.className = 'rank-no';
                 rk.textContent = row.rank;
@@ -14418,9 +14561,15 @@ window.addEventListener('unhandledrejection', function(e){
                 const nm = document.createElement('div');
                 nm.className = 'rank-name';
                 nm.textContent = row.name;
+                if(row.mine){
+                    const tag = document.createElement('span');
+                    tag.className = 'rank-tag';
+                    tag.textContent = t('meTag');
+                    nm.appendChild(tag);
+                }
                 const st = document.createElement('div');
                 st.className = 'rank-stat';
-                st.textContent = t('rowKills', { k: row.kills }) + ' · ' + t('rowTime', { t: row.duration });
+                st.textContent = statText(row);
                 info.appendChild(nm);
                 info.appendChild(st);
                 item.appendChild(rk);
@@ -14436,7 +14585,7 @@ window.addEventListener('unhandledrejection', function(e){
             }
             loading = true; lastError = ''; offline = false;
             render();
-            api('/api/leaderboard?device=' + encodeURIComponent(deviceId()))
+            api('/api/leaderboard?mode=' + encodeURIComponent(currentMode()) + '&range=' + (week ? 'week' : 'all') + '&device=' + encodeURIComponent(deviceId()))
                 .then(r=>{
                     loading = false;
                     if(r && r.ok){
@@ -14470,10 +14619,45 @@ window.addEventListener('unhandledrejection', function(e){
             panelOpen = false;
         }
 
+        // 挑战通关：只有过关才上榜，用时越短越好
+        function finishChallengeRun(id, seconds){
+            if(isLocal() || !token) return;
+            const name = nick();
+            if(!name) return;
+            const dur = Math.max(1, Math.floor(seconds || 0));
+            if(dur <= 0) return;
+            api('/api/score', {
+                token, device: deviceId(), name,
+                mode: 'challenge:' + id, kills: 0, duration: dur, cleared: true
+            }).then(r=>{
+                if(r && r.ok && panelOpen) load();
+            }).catch(()=>{});
+        }
+
+        function setBoard(next){
+            if(next !== 'kills' && next !== 'time' && next !== 'challenge') return;
+            board = next;
+            load();
+        }
+
+        function toggleWeek(){
+            week = !week;
+            load();
+        }
+
+        function setChallenge(id){
+            if(CHALLENGE_IDS.indexOf(id) < 0) return;
+            challengeId = id;
+            load();
+        }
+
         return {
-            beginRun, finish, open, close, applyText, refresh: load,
+            beginRun, finish, open, close, applyText, refresh: load, syncName,
+            finishChallenge: finishChallengeRun,
+            setBoard, toggleWeek, setChallenge,
             isOpen: ()=>panelOpen,
             getNick: nick,
+            text: t,
             setNick: (v)=>{ const n = setNick(v); applyText(); return n; },
             hasNick: ()=>!!nick()
         };
@@ -14499,7 +14683,38 @@ window.addEventListener('unhandledrejection', function(e){
             const input = document.getElementById('rankNameInput');
             const v = RankBoard.setNick(input ? input.value : '');
             AudioEngine.play('button_click');
-            showSavedTip(v ? '昵称已保存' : '昵称不能为空');
+            if(!v){ showSavedTip(RankBoard.text('nameEmpty')); return; }
+            RankBoard.syncName(v).then(res=>{
+                if(res && res.updated > 0){
+                    showSavedTip(RankBoard.text('renamed'));
+                    RankBoard.refresh();
+                } else if(res){
+                    showSavedTip(RankBoard.text('saved'));
+                } else {
+                    showSavedTip(RankBoard.text('saved'));
+                }
+            });
+        });
+    }
+    const rankTabsEl = document.getElementById('rankTabs');
+    if(rankTabsEl){
+        rankTabsEl.addEventListener('click', (e)=>{
+            const b = e.target.closest('.rank-tab');
+            if(!b) return;
+            e.preventDefault();
+            AudioEngine.play('button_click');
+            if(b.dataset.board === 'week') RankBoard.toggleWeek();
+            else RankBoard.setBoard(b.dataset.board);
+        });
+    }
+    const rankChipsEl = document.getElementById('rankChips');
+    if(rankChipsEl){
+        rankChipsEl.addEventListener('click', (e)=>{
+            const c = e.target.closest('.rank-chip');
+            if(!c) return;
+            e.preventDefault();
+            AudioEngine.play('button_click');
+            RankBoard.setChallenge(c.dataset.challenge);
         });
     }
     if(rankNameInput){
