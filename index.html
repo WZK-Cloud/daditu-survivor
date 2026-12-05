@@ -1107,7 +1107,8 @@ body.modal-open { overflow:hidden; }
 .shop-weapon-strip-head { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; }
 .shop-weapon-strip-label { color:#b8e8e0; font-size:clamp(0.58rem,1.9vw,0.7rem); letter-spacing:1px; white-space:nowrap; }
 .shop-weapon-tip { color:#7a9c9c; font-size:clamp(0.52rem,1.8vw,0.62rem); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.shop-weapon-icons { display:flex; gap:6px; flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+/* 14 把武器全都要能直接看到：换行铺开，不再靠横向滚动（隐藏滚动条时尾部会被裁掉） */
+.shop-weapon-icons { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; row-gap:6px; overflow:visible; padding-bottom:2px; }
 .shop-weapon-icons::-webkit-scrollbar { display:none; }
 .shop-weapon-cat { display:inline-flex; align-items:center; gap:4px; flex:0 0 auto; padding:4px 8px; border-radius:9px; border:1px solid rgba(74,138,138,0.7); background:rgba(14,32,36,0.85); color:#a8d0cc; font-family:inherit; font-size:clamp(0.56rem,1.9vw,0.66rem); letter-spacing:0.5px; cursor:pointer; transition:border-color 0.15s, background 0.15s, box-shadow 0.15s; }
 .shop-weapon-cat:hover { border-color:#7ed6df; color:#e0f8f0; }
