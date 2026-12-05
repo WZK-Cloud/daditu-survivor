@@ -20,3 +20,17 @@ CREATE TABLE IF NOT EXISTS submit_log (
   ip      TEXT PRIMARY KEY,
   last_at INTEGER NOT NULL
 );
+
+-- 每局明细：周榜按最近 7 天统计，同时保留历史最高分轨迹
+CREATE TABLE IF NOT EXISTS runs (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  mode       TEXT    NOT NULL,
+  device     TEXT    NOT NULL,
+  name       TEXT    NOT NULL,
+  kills      INTEGER NOT NULL,
+  duration   INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_runs_week ON runs (mode, created_at);
+CREATE INDEX IF NOT EXISTS idx_runs_device ON runs (mode, device);

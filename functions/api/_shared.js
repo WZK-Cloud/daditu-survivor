@@ -3,9 +3,25 @@
 
 const MAX_KILLS = 20000;
 const MAX_DURATION = 7200;          // 单局最长 2 小时
+
+export { MAX_KILLS, MAX_DURATION };
 const TOKEN_TTL_MS = 60 * 60 * 1000; // 令牌 1 小时有效
 const NAME_MAX = 12;
 const RATE_GAP_MS = 4000;           // 同一 IP 两次提交最小间隔
+
+// 榜单模式：survival=击杀榜，time=存活时长榜，challenge:<id>=挑战通关榜
+const MODE_RE = /^(survival|time|challenge:(timed|glass|boss|heat|bounty|chaos))$/;
+
+export function isValidMode(mode) {
+  return typeof mode === 'string' && MODE_RE.test(mode);
+}
+
+// 各模式的排序规则（越靠前越好）
+export function orderBy(mode) {
+  if (mode === 'time') return 'duration DESC, kills DESC, updated_at ASC';
+  if (mode.indexOf('challenge:') === 0) return 'duration ASC, kills DESC, updated_at ASC';
+  return 'kills DESC, duration ASC, updated_at ASC';
+}
 
 export function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
