@@ -1840,10 +1840,22 @@ const Settings = (function(){
         applyToGlobals();
         return current;
     }
-    function save(){
+    let saveTimer = null;
+    function persist(){
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(current)); } catch(e) {}
-        applyToGlobals();
     }
+    function save(){
+        // 立即生效，但落盘做合并：拖动音量滑条时每帧都会 set，避免上百次同步写 localStorage
+        applyToGlobals();
+        if(saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(()=>{ saveTimer = null; persist(); }, 220);
+    }
+    function flush(){
+        if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+        persist();
+    }
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', ()=>{ if(document.hidden) flush(); });
     function reset(){
         current = {...defaults};
         save();
@@ -2027,6 +2039,8 @@ Settings.load();
 // 8 小节和弦进行 + 低音线 + 琶音 + 主旋律 + 底鼓/踩镲，约 25.6 秒一轮，可与前两首原声互为风格补充。
 var ProceduralMusic = (function(){
     let bus = null, gain = null, timer = null, nextBar = 0, barIdx = 0, running = false, noiseBuf = null;
+    let wanted = false;          // 逻辑上是否需要播放（音频上下文未就绪时先记住，恢复后自动接上）
+    let resumeHooked = false;
     const BAR = 3.2;
     const BEAT = BAR / 4;
     // 8 小节：Am - F - C - G - Am - F - Dm - G
@@ -2137,23 +2151,43 @@ var ProceduralMusic = (function(){
             nextBar += BAR;
         }
     }
+    function hookResume(){
+        if(resumeHooked || !bus) return;
+        resumeHooked = true;
+        const onState = ()=>{
+            if(!bus || bus.ctx.state !== 'running') return;
+            bus.ctx.removeEventListener('statechange', onState);
+            resumeHooked = false;
+            // 上下文恢复：如果仍然需要播放，就真正开始调度
+            if(wanted && !running) start();
+        };
+        try{ bus.ctx.addEventListener('statechange', onState); }catch(e){ resumeHooked = false; }
+    }
     function start(){
+        wanted = true;
         if(!ensure()) return false;
-        if(bus.ctx.state !== 'running') return false;
+        // 浏览器策略：AudioContext 可能仍是 suspended，先尝试恢复，恢复不了就等 statechange 再自动接上
+        try{ AudioEngine.resume(); }catch(e){}
+        if(bus.ctx.state !== 'running'){
+            hookResume();
+            return false;
+        }
         if(running) return true;
         running = true;
         nextBar = bus.ctx.currentTime + 0.08;
         barIdx = 0;
         gain.gain.cancelScheduledValues(bus.ctx.currentTime);
+        gain.gain.setValueAtTime(gain.gain.value, bus.ctx.currentTime);
         gain.gain.setTargetAtTime(vol(), bus.ctx.currentTime, 0.4);
         tick();
         timer = setInterval(tick, 200);
         return true;
     }
     function stop(){
+        wanted = false;
         running = false;
         if(timer){ clearInterval(timer); timer = null; }
-        if(bus && gain) gain.gain.setTargetAtTime(0, bus.ctx.currentTime, 0.25);
+        if(bus && gain) gain.gain.setTargetAtTime(0, bus.ctx.currentTime, 0.18);
     }
     function vol(){
         const v = Number(Settings.get('bgmVolume')) || 0;
@@ -2167,79 +2201,193 @@ var ProceduralMusic = (function(){
 
 var BGM = (function(){
     const DEFAULT_TRACK = 'music.m4a';
+    const FADE_STEP = 40;              // 音量渐变刷新间隔（毫秒）
     const audio = new Audio();
     let currentTrack = DEFAULT_TRACK;
     let loadError = false;
+    let wantPlay = false;              // 场景是否需要音乐（菜单/战斗由调用方决定）
+    let hiddenPause = false;           // 页面切到后台时临时静音
+    let fadeTimer = null;
+    let watchdogTimer = null;
+
     audio.loop = true;
-    audio.preload = 'auto';
+    audio.preload = 'metadata';
+    audio.volume = 0;
     audio.src = currentTrack;
-    function enabled(){
-        return !!Settings.get('bgmEnabled') && Settings.get('bgmVolume') > 0;
-    }
+
     function isProc(){ return currentTrack === 'procedural'; }
-    function applySettings(){
-        const vol = Math.max(0, Math.min(1, Number(Settings.get('bgmVolume')) || 0));
-        audio.volume = vol;
-        if(!Settings.get('bgmEnabled') && !audio.paused) audio.pause();
-        ProceduralMusic.applyVolume();
+    function userVolume(){
+        const v = Number(Settings.get('bgmVolume'));
+        if(!Number.isFinite(v)) return 0.5;
+        return Math.max(0, Math.min(1, v));
+    }
+    // 真正应该出声的三个条件：场景要播、开关开着、音量不为 0（后台时额外静音）
+    function shouldPlay(){
+        return wantPlay && !!Settings.get('bgmEnabled') && userVolume() > 0 && !hiddenPause;
+    }
+    function clearFade(){
+        if(fadeTimer){ clearInterval(fadeTimer); fadeTimer = null; }
+    }
+    // 用定时器做短渐变，避免切换曲目/开关音乐时的突兀爆音
+    function fadeTo(target, ms, onDone){
+        clearFade();
+        target = Math.max(0, Math.min(1, target));
+        if(ms <= 0){ audio.volume = target; if(onDone) onDone(); return; }
+        const from = audio.volume;
+        const t0 = performance.now();
+        fadeTimer = setInterval(()=>{
+            const k = Math.min(1, (performance.now() - t0) / ms);
+            audio.volume = Math.max(0, Math.min(1, from + (target - from) * k));
+            if(k >= 1){ clearFade(); if(onDone) onDone(); }
+        }, FADE_STEP);
+    }
+    let gestureArmed = false;
+    // 自动播放被拦截时，挂一次性手势监听补播，避免从后台回来后再也听不到音乐
+    function armGestureRetry(){
+        if(gestureArmed) return;
+        gestureArmed = true;
+        const once = ()=>{
+            gestureArmed = false;
+            document.removeEventListener('pointerdown', once);
+            document.removeEventListener('keydown', once);
+            document.removeEventListener('touchstart', once);
+            try{ AudioEngine.resume(); }catch(e){}
+            sync(false);
+        };
+        document.addEventListener('pointerdown', once);
+        document.addEventListener('keydown', once);
+        document.addEventListener('touchstart', once);
+    }
+    function tryPlayAudio(){
+        try {
+            const p = audio.play();
+            if(p && typeof p.catch === 'function') p.catch(()=>{ armGestureRetry(); });
+        } catch(e) { armGestureRetry(); }
+    }
+    // 单一状态同步入口：所有 play/pause/切曲/改音量/切后台都收敛到这里
+    function sync(hard){
+        const play = shouldPlay();
         if(isProc()){
-            if(enabled()) ProceduralMusic.start(); else ProceduralMusic.stop();
-        } else {
-            ProceduralMusic.stop();
-        }
-    }
-    function startAudio(){
-        const p = audio.play();
-        if(p && typeof p.catch === 'function') p.catch(()=>{});
-    }
-    function play(){
-        applySettings();
-        if(!enabled()) return;
-        if(isProc()){ ProceduralMusic.start(); return; }
-        if(audio.paused) startAudio();
-    }
-    function pause(){
-        if(!audio.paused) audio.pause();
-        ProceduralMusic.stop();
-    }
-    function setTrack(src){
-        if(!src || src === currentTrack) return;
-        const wasPlaying = !audio.paused || ProceduralMusic.isRunning();
-        currentTrack = src;
-        loadError = false;
-        if(src === 'procedural'){
             if(!audio.paused) audio.pause();
-            ProceduralMusic.stop();
-            if(wasPlaying && enabled()) ProceduralMusic.start();
+            audio.volume = 0;
+            if(play){
+                if(!ProceduralMusic.isRunning()) ProceduralMusic.start();
+            } else {
+                if(ProceduralMusic.isRunning()) ProceduralMusic.stop();
+            }
             return;
         }
         ProceduralMusic.stop();
-        audio.src = src;
-        audio.load();
-        if(wasPlaying) startAudio();
+        if(play){
+            if(audio.paused){
+                audio.volume = 0;
+                tryPlayAudio();
+                fadeTo(userVolume(), hard ? 0 : 420);
+            } else {
+                fadeTo(userVolume(), hard ? 0 : 240);
+            }
+        } else {
+            if(audio.paused){
+                audio.volume = 0;
+            } else {
+                fadeTo(0, hard ? 0 : 220, ()=>{ if(!shouldPlay() && !audio.paused) audio.pause(); });
+            }
+        }
+    }
+    function applySettings(){ sync(false); }
+    function play(){
+        wantPlay = true;
+        // 用户点了界面就说明有手势，顺手恢复被浏览器挂起的音频上下文
+        try{ AudioEngine.resume(); }catch(e){}
+        sync(false);
+    }
+    function pause(){
+        wantPlay = false;
+        sync(false);
+    }
+    function setTrack(src){
+        if(!src || src === currentTrack) return;
+        const wasAudible = !audio.paused && audio.volume > 0.01;
+        currentTrack = src;
+        loadError = false;
+        if(src === 'procedural'){
+            // 文件曲目淡出后再交给合成器
+            if(!audio.paused) fadeTo(0, 240, ()=>{ audio.pause(); });
+            else audio.volume = 0;
+            sync(false);
+            return;
+        }
+        ProceduralMusic.stop();
+        const applySrc = ()=>{
+            audio.src = src;
+            audio.volume = 0;
+            try{ audio.load(); }catch(e){}
+            sync(false);
+        };
+        if(wasAudible) fadeTo(0, 240, applySrc); else applySrc();
     }
     audio.addEventListener('error', ()=>{
         loadError = true;
+        // 音源加载失败时退回默认曲目，避免整局静音
         if(currentTrack !== DEFAULT_TRACK){
             currentTrack = DEFAULT_TRACK;
             audio.src = DEFAULT_TRACK;
-            audio.load();
-            if(enabled()) startAudio();
+            try{ audio.load(); }catch(e){}
+            sync(false);
         }
     });
     function toggle(){
         const v = !Settings.get('bgmEnabled');
         Settings.set('bgmEnabled', v);
-        applySettings();
-        if(v) play(); else pause();
+        if(v){ wantPlay = true; sync(false); }
+        else { sync(false); }
         return v;
     }
-    function isPlaying(){ return isProc() ? ProceduralMusic.isRunning() : (!audio.paused && !audio.ended); }
-    function setVolume(v){ Settings.set('bgmVolume', Math.max(0, Math.min(1, v))); applySettings(); }
-    function status(){
-        return { src:currentTrack, error:loadError, readyState:audio.readyState, paused:audio.paused, volume:audio.volume, duration:Number.isFinite(audio.duration) ? Math.round(audio.duration*10)/10 : null };
+    function isPlaying(){
+        if(isProc()) return ProceduralMusic.isRunning() && shouldPlay();
+        return !audio.paused && !audio.ended && audio.volume > 0.01;
     }
-    applySettings();
+    function setVolume(v){
+        Settings.set('bgmVolume', Math.max(0, Math.min(1, v)));
+        ProceduralMusic.applyVolume();
+        sync(false);
+    }
+    function status(){
+        return {
+            src:currentTrack, error:loadError, readyState:audio.readyState,
+            paused:audio.paused, volume:Math.round(audio.volume*100)/100,
+            wantPlay:wantPlay, shouldPlay:shouldPlay(), hiddenPause:hiddenPause,
+            procRunning:ProceduralMusic.isRunning(),
+            ctx:(typeof AudioEngine !== 'undefined' && AudioEngine.getMusicBus) ? AudioEngine.getMusicBus().ctx.state : 'none',
+            duration:Number.isFinite(audio.duration) ? Math.round(audio.duration*10)/10 : null
+        };
+    }
+    // 看门狗：修正"该出声却没声"的情况（浏览器挂起、后台回来、自动播放被拦截后补播）
+    function watchdog(){
+        if(shouldPlay()){
+            if(isProc()){
+                if(!ProceduralMusic.isRunning()){
+                    try{ AudioEngine.resume(); }catch(e){}
+                    ProceduralMusic.start();
+                }
+            } else if(audio.paused){
+                audio.volume = 0;
+                tryPlayAudio();
+                fadeTo(userVolume(), 500);
+            } else if(audio.volume < 0.01 && userVolume() > 0 && !fadeTimer){
+                fadeTo(userVolume(), 300);
+            }
+        } else if(!audio.paused || ProceduralMusic.isRunning()){
+            sync(true);
+        }
+    }
+    document.addEventListener('visibilitychange', ()=>{
+        hiddenPause = !!document.hidden;
+        if(!document.hidden){ try{ AudioEngine.resume(); }catch(e){} }
+        sync(false);
+    });
+    window.addEventListener('pagehide', ()=>{ try{ audio.pause(); }catch(e){} });
+    watchdogTimer = setInterval(watchdog, 1500);
     return { play, pause, applySettings, toggle, isPlaying, setVolume, setTrack, status };
 })();
 
