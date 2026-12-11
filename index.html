@@ -203,7 +203,30 @@ canvas { display:block; background:#0a1418; touch-action:none; }
     .codex-tag { font-size:0.55rem; padding:0 5px; border-radius:8px; background:rgba(126,214,223,0.18); color:#9fe6ee; border:1px solid rgba(126,214,223,0.35); }
     .codex-count { font-size:0.6rem; color:#f5c842; font-weight:bold; white-space:nowrap; margin-left:3px; }
     .codex-empty { color:#8fc4bb; font-size:0.8rem; padding:20px; text-align:center; }
+    .codex-filter { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; justify-content:center; }
+    .codex-filter-btn { background:rgba(20,40,45,0.85); border:1px solid rgba(59,107,107,0.8); border-radius:20px; padding:4px 12px;
+        font-family:inherit; font-size:clamp(0.64rem,2.6vw,0.74rem); color:#9fc7c0; cursor:pointer; transition:all 0.15s; }
+    .codex-filter-btn:hover { border-color:#7ed6df; color:#dff6f2; }
+    .codex-filter-btn.active { border-color:#b6e86b; color:#eaffcf; background:rgba(122,180,80,0.2); }
+    .codex-bars { display:flex; flex-direction:column; gap:3px; margin-top:4px; }
+    .codex-bar-row { display:flex; align-items:center; gap:5px; font-size:0.6rem; color:#8fc4bb; line-height:1; }
+    .codex-bar-label { width:18px; flex-shrink:0; text-align:center; font-size:0.66rem; }
+    .codex-bar { display:flex; gap:2px; }
+    .codex-bar i { width:11px; height:6px; border-radius:1px; background:rgba(126,214,223,0.16); }
+    .codex-bar i.on { background:linear-gradient(90deg,#5ac8a8,#b6e86b); box-shadow:0 0 4px rgba(182,232,107,0.5); }
+    .codex-bar-val { color:#d6f2ea; font-size:0.58rem; letter-spacing:0.2px; }
+    .codex-chapter { font-size:0.58rem; color:#f5c842; letter-spacing:0.4px; margin-top:2px; }
+    .codex-role { display:flex; gap:3px; margin-top:2px; flex-wrap:wrap; }
     .codex-section-title { grid-column:1 / -1; font-size:0.68rem; letter-spacing:2px; color:#7ed6df; border-bottom:1px solid rgba(126,214,223,0.25); padding:6px 2px 4px; margin-top:4px; }
+    /* 窄屏：两列卡片时把数值条压窄，避免数值被卡片右边界裁掉 */
+    @media (max-width:560px){
+        .codex-orb { width:30px; height:30px; font-size:0.86rem; }
+        .codex-card { padding:8px; gap:7px; }
+        .codex-bar-row { gap:4px; font-size:0.56rem; }
+        .codex-bar-label { width:15px; font-size:0.6rem; }
+        .codex-bar i { width:8px; height:5px; }
+        .codex-bar-val { font-size:0.54rem; }
+    }
     .ach-bar { position:relative; height:4px; border-radius:2px; background:rgba(255,255,255,0.12); margin-top:3px; overflow:hidden; }
     .ach-bar i { position:absolute; left:0; top:0; height:100%; background:linear-gradient(90deg,#b6e86b,#f5e56b); border-radius:2px; }
     .ach-progress-text { font-size:0.6rem; color:#f5c842; letter-spacing:0.5px; margin-top:1px; }
@@ -1147,6 +1170,16 @@ input[type="range"].settings-slider::-moz-range-thumb {
 .challenge-title { font-size:clamp(1.25rem,4vw,1.8rem); color:#ffcf76; font-weight:bold; letter-spacing:3px; text-shadow:0 0 24px rgba(255,154,98,0.55); }
 .challenge-sub { color:#f0c6a0; font-size:clamp(0.7rem,2.2vw,0.86rem); letter-spacing:1px; }
 .challenge-record-hint { display:none; }
+/* 每周挑战横幅：固定规则 + 独立周榜 */
+.weekly-banner { width:min(100%,1220px); display:flex; flex-direction:column; gap:6px; padding:13px 16px; border-radius:14px; border:2px solid rgba(120,220,255,0.45); background:linear-gradient(140deg,rgba(20,42,54,0.98),rgba(12,20,26,0.98)); box-shadow:0 10px 26px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06); }
+.weekly-head { display:flex; align-items:center; gap:10px; }
+.weekly-tag { color:#8fe6ff; font-weight:bold; letter-spacing:2px; font-size:clamp(0.78rem,2.4vw,0.92rem); }
+.weekly-week { margin-left:auto; color:#9fb8c0; font-size:0.74rem; letter-spacing:1px; border:1px solid rgba(150,200,215,0.35); border-radius:8px; padding:1px 7px; }
+.weekly-rule { color:#ffd894; font-weight:bold; font-size:clamp(0.95rem,3vw,1.12rem); letter-spacing:1px; }
+.weekly-meta { color:#b9cfd6; font-size:clamp(0.68rem,2.1vw,0.8rem); line-height:1.5; }
+#weeklyStartBtn { align-self:flex-start; margin-top:4px; padding:9px 20px; border-radius:10px; border:1px solid rgba(120,220,255,0.6); background:linear-gradient(150deg,rgba(52,132,160,0.95),rgba(26,74,94,0.95)); color:#eafcff; font-size:0.88rem; letter-spacing:1px; cursor:pointer; }
+#weeklyStartBtn:hover { background:linear-gradient(150deg,rgba(66,158,190,0.98),rgba(32,92,116,0.98)); }
+#weeklyStartBtn:active { transform:translateY(1px); }
 .challenge-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:max-content; gap:14px; width:min(100%,1220px); max-height:72vh; overflow-y:auto; padding:4px; }
 .challenge-card { --accent:#ff9a62; position:relative; display:flex; flex-direction:column; gap:8px; padding:16px 16px 14px; border-radius:16px; border:2px solid rgba(255,154,98,0.45); background:linear-gradient(160deg,rgba(46,26,22,0.97),rgba(18,12,12,0.98)); box-shadow:0 10px 28px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05); overflow:hidden; }
 .challenge-card::before { content:''; position:absolute; left:0; top:0; width:100%; height:3px; background:linear-gradient(90deg,var(--accent),transparent); opacity:0.9; }
@@ -1940,8 +1973,22 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
             <button class="codex-tab" data-codex-tab="weapon" data-i18n="codexTabWeapon">⚔️ 武器</button>
             <button class="codex-tab" data-codex-tab="ach" data-i18n="codexTabAch">🏆 成就</button>
         </div>
-        <div class="codex-pane active" id="codexPaneMonster"><div class="codex-grid" id="codexMonsterList"></div></div>
-        <div class="codex-pane" id="codexPaneWeapon"><div class="codex-grid" id="codexWeaponList"></div></div>
+        <div class="codex-pane active" id="codexPaneMonster">
+            <div class="codex-filter" id="codexFilter">
+                <button class="codex-filter-btn active" data-filter="all">全部</button>
+                <button class="codex-filter-btn" data-filter="seen">已收录</button>
+                <button class="codex-filter-btn" data-filter="locked">未收录</button>
+            </div>
+            <div class="codex-grid" id="codexMonsterList"></div>
+        </div>
+        <div class="codex-pane" id="codexPaneWeapon">
+            <div class="codex-filter" id="codexFilterW">
+                <button class="codex-filter-btn active" data-filter="all">全部</button>
+                <button class="codex-filter-btn" data-filter="seen">已收录</button>
+                <button class="codex-filter-btn" data-filter="locked">未收录</button>
+            </div>
+            <div class="codex-grid" id="codexWeaponList"></div>
+        </div>
         <div class="codex-pane" id="codexPaneAch"><div class="achievement-list" id="achievementList"></div></div>
         <button id="closeAchievementBtn" data-i18n="close">关闭</button>
     </div>
@@ -1975,6 +2022,7 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
                 <button class="rank-tab active" data-board="kills">击杀</button>
                 <button class="rank-tab" data-board="time">存活</button>
                 <button class="rank-tab" data-board="challenge">挑战</button>
+                <button class="rank-tab" data-board="weekly" id="rankWeeklyBtn">周报战</button>
                 <button class="rank-tab rank-week" data-board="week" id="rankWeekBtn">周榜</button>
             </div>
             <div class="rank-chips" id="rankChips"></div>
@@ -2028,6 +2076,15 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
             <div class="challenge-title" id="challengeTitle">🎯 挑战模式</div>
             <div class="challenge-sub" id="challengeSub">六种独立规则，挑战成功赢取金币与最佳记录</div>
             <div class="challenge-record-hint" id="challengeRecordHint">挑战成功可赢得金币，并记录最佳成绩</div>
+        </div>
+        <div class="weekly-banner" id="weeklyBanner">
+            <div class="weekly-head">
+                <span class="weekly-tag">🗓 每周挑战</span>
+                <span class="weekly-week" id="weeklyWeekText">2026W50</span>
+            </div>
+            <div class="weekly-rule" id="weeklyRuleText">—</div>
+            <div class="weekly-meta" id="weeklyMetaText"></div>
+            <button id="weeklyStartBtn">开始本周挑战</button>
         </div>
         <div class="challenge-grid" id="challengeGrid"></div>
         <button id="closeChallengeBtn">返回主菜单</button>
@@ -4975,17 +5032,63 @@ window.addEventListener('unhandledrejection', function(e){
         for(const pair of CODEX_TRAITS){ if(t[pair[0]]) out.push(pair[1]); }
         return out;
     }
+    let codexFilter = 'all';
+    let codexFilterW = 'all';
+    // 图鉴补充文案：语言表小、独立维护，避免撑爆主 i18n 表
+    const CODEX_LABEL = {
+        zh: { all:'全部', seen:'已收录', locked:'未收录', fromCh:'第 {n} 章起出现', melee:'近战', ranged:'远程', aoe:'范围', single:'单点', empty:'这个筛选下没有条目', only:'仅本章 BOSS 战', weeklyShort:'每周挑战', weeklyBest:'本周最好 {k} 杀' },
+        en: { all:'All', seen:'Collected', locked:'Missing', fromCh:'Appears from chapter {n}', melee:'Melee', ranged:'Ranged', aoe:'AoE', single:'Single', empty:'Nothing here', only:'Chapter boss only', weeklyShort:'Weekly', weeklyBest:'Best {k} kills' },
+        ja: { all:'すべて', seen:'収録済み', locked:'未収録', fromCh:'第{n}章から出現', melee:'近接', ranged:'遠距離', aoe:'範囲', single:'単体', empty:'該当なし', only:'章ボスのみ', weeklyShort:'週間チャレンジ', weeklyBest:'今週ベスト {k} キル' },
+        ko: { all:'전체', seen:'수집됨', locked:'미수집', fromCh:'{n}장부터 등장', melee:'근접', ranged:'원거리', aoe:'범위', single:'단일', empty:'해당 없음', only:'챕터 보스 전용', weeklyShort:'주간 도전', weeklyBest:'이번 주 최고 {k} 킬' },
+        es: { all:'Todo', seen:'Registrado', locked:'Sin registrar', fromCh:'Aparece desde el capítulo {n}', melee:'Cuerpo a cuerpo', ranged:'A distancia', aoe:'Área', single:'Único', empty:'Nada aquí', only:'Solo jefe de capítulo', weeklyShort:'Semanal', weeklyBest:'Mejor: {k} bajas' },
+        fr: { all:'Tout', seen:'Répertorié', locked:'Manquant', fromCh:'Apparaît au chapitre {n}', melee:'Corps à corps', ranged:'À distance', aoe:'Zone', single:'Unique', empty:'Rien ici', only:'Boss de chapitre', weeklyShort:'Semaine', weeklyBest:'Record : {k} élim.' },
+        de: { all:'Alle', seen:'Erfasst', locked:'Fehlt', fromCh:'Ab Kapitel {n}', melee:'Nahkampf', ranged:'Fernkampf', aoe:'Fläche', single:'Einzelziel', empty:'Nichts hier', only:'Nur Kapitelboss', weeklyShort:'Woche', weeklyBest:'Bestwert: {k} Kills' },
+        ru: { all:'Все', seen:'Собрано', locked:'Не собрано', fromCh:'Появляется с главы {n}', melee:'Ближний бой', ranged:'Дальний бой', aoe:'По площади', single:'Одиночная', empty:'Пусто', only:'Только босс главы', weeklyShort:'Неделя', weeklyBest:'Лучший: {k} убийств' }
+    };
+    function cl(key, params){
+        const lang = I18N.getLang();
+        const table = CODEX_LABEL[lang] || CODEX_LABEL.zh;
+        let s = table[key] !== undefined ? table[key] : (CODEX_LABEL.zh[key] !== undefined ? CODEX_LABEL.zh[key] : key);
+        if(params){ for(const k in params){ s = s.split('{' + k + '}').join(params[k]); } }
+        return s;
+    }
+    function codexBar(icon, value, max){
+        const filled = Math.max(1, Math.min(5, Math.round(value / max * 5)));
+        let cells = '';
+        for(let i = 0; i < 5; i++) cells += '<i class="' + (i < filled ? 'on' : '') + '"></i>';
+        const shown = value >= 10 ? Math.round(value) : Math.round(value * 100) / 100;
+        return '<div class="codex-bar-row"><span class="codex-bar-label">' + icon + '</span>'
+            + '<span class="codex-bar">' + cells + '</span>'
+            + '<span class="codex-bar-val">' + shown + '</span></div>';
+    }
+    function codexMax(list, get){ let m = 0; list.forEach(k=>{ const v = get(k); if(v > m) m = v; }); return m || 1; }
+
     function renderCodexMonsters(){
         const box = document.getElementById('codexMonsterList');
         if(!box) return;
         let html = '';
+        const maxHp = codexMax(ENEMY_TYPE_LIST, k => ENEMY_TYPES[k].healthBase || 1);
+        const maxSpd = codexMax(ENEMY_TYPE_LIST, k => ENEMY_TYPES[k].speed || 1);
+        const maxDmg = codexMax(ENEMY_TYPE_LIST, k => ENEMY_TYPES[k].damage || 1);
+        let listCount = 0;
         for(const key of ENEMY_TYPE_LIST){
             const t = ENEMY_TYPES[key];
             const killed = codexState.kills[key] || 0;
             const seen = killed > 0;
+            if(codexFilter === 'seen' && !seen) continue;
+            if(codexFilter === 'locked' && seen) continue;
+            listCount++;
             const rgb = t.color || { r:120, g:120, b:120 };
             const rgb2 = t.coreColor || rgb;
             const tags = seen ? codexEnemyTags(t).map(x=>'<span class="codex-tag">' + I18N.t('ct_' + x) + '</span>').join('') : '';
+            const ch = (typeof STORY_TYPE_UNLOCK !== 'undefined' && STORY_TYPE_UNLOCK[key]) ? STORY_TYPE_UNLOCK[key] : 1;
+            const bars = seen
+                ? '<div class="codex-bars">'
+                    + codexBar('🩸', t.healthBase || 1, maxHp)
+                    + codexBar('👟', t.speed || 1, maxSpd)
+                    + codexBar('💥', t.damage || 1, maxDmg)
+                  + '</div>'
+                : '';
             html += '<div class="codex-card ' + (seen ? 'seen' : 'locked') + '">'
                 + '<div class="codex-orb" style="background:radial-gradient(circle at 35% 30%, rgb(' + rgb2.r + ',' + rgb2.g + ',' + rgb2.b + '), rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ') 72%)">' + (seen ? '' : '?') + '</div>'
                 + '<div class="codex-info">'
@@ -4995,14 +5098,21 @@ window.addEventListener('unhandledrejection', function(e){
                             + '<span class="codex-stat">' + I18N.t('codexSpd') + Number(t.speed).toFixed(2) + '</span>'
                             + '<span class="codex-stat">' + I18N.t('codexDmg') + t.damage + '</span>')
                         : I18N.t('codexLockedHint')) + '</div>'
+                +   bars
+                +   (seen ? '<div class="codex-chapter">' + cl('fromCh', { n: ch }) + '</div>' : '')
                 +   (tags ? '<div class="codex-tags">' + tags + '</div>' : '')
                 + '</div>'
                 + '</div>';
         }
+        if(!listCount){
+            html += '<div class="codex-empty">' + cl('empty') + '</div>';
+        }
+        if(codexFilter !== 'locked'){
         html += '<div class="codex-section-title">' + I18N.t('codexBossSection') + '</div>';
         STORY_CHAPTERS.forEach((ch, c)=>{
             const beaten = codexState.bosses[c] || 0;
             const seen = beaten > 0;
+            if(codexFilter === 'seen' && !seen) return;
             html += '<div class="codex-card ' + (seen ? 'seen' : 'locked') + '">'
                 + '<div class="codex-orb" style="background:radial-gradient(circle at 35% 30%, #ffd070, #8a3a2a 72%)">' + (seen ? '👑' : '?') + '</div>'
                 + '<div class="codex-info">'
@@ -5011,29 +5121,85 @@ window.addEventListener('unhandledrejection', function(e){
                 + '</div>'
                 + '</div>';
         });
+        }
         box.innerHTML = html;
     }
     function renderCodexWeapons(){
         const box = document.getElementById('codexWeaponList');
         if(!box) return;
         let html = '';
+        const maxDmg = codexMax(WEAPON_LIST, k => WEAPONS[k].damage || 0.2);
+        const maxSpd = codexMax(WEAPON_LIST, k => 60 / Math.max(1, WEAPONS[k].cooldown || 1));
+        const maxRange = codexMax(WEAPON_LIST, k => WEAPONS[k].range || 1);
+        let listCount = 0;
         for(const id of WEAPON_LIST){
             const w = WEAPONS[id];
             const used = codexState.weapons[id] || 0;
             const seen = used > 0;
+            if(codexFilterW === 'seen' && !seen) continue;
+            if(codexFilterW === 'locked' && seen) continue;
+            listCount++;
+            const role = '<span class="codex-tag">' + cl(w.isRanged ? 'ranged' : 'melee') + '</span>'
+                + '<span class="codex-tag">' + cl((w.arc || 0) > Math.PI * 0.9 ? 'aoe' : 'single') + '</span>';
+            const bars = seen
+                ? '<div class="codex-bars">'
+                    + codexBar('💥', w.damage || 0.2, maxDmg)
+                    + codexBar('⚡', 60 / Math.max(1, w.cooldown || 1), maxSpd)
+                    + codexBar('📏', w.range || 1, maxRange)
+                  + '</div>'
+                : '';
             html += '<div class="codex-card ' + (seen ? 'seen' : 'locked') + '">'
                 + '<div class="codex-orb" style="background:radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), ' + (w.color || '#7ed6df') + ' 75%); color:#0b1a1e; font-weight:bold">' + w.icon + '</div>'
                 + '<div class="codex-info">'
                 +   '<div class="codex-name">' + (seen ? I18N.t('w_' + id) : I18N.t('codexUnknown')) + (seen ? ' <span class="codex-count">×' + used + '</span>' : '') + '</div>'
                 +   '<div class="codex-meta">' + (seen ? w.stats : I18N.t('codexWeaponLocked')) + '</div>'
+                +   bars
+                +   (seen ? '<div class="codex-role">' + role + '</div>' : '')
                 + '</div>'
                 + '</div>';
         }
+        if(!listCount){
+            html += '<div class="codex-empty">' + cl('empty') + '</div>';
+        }
         box.innerHTML = html;
     }
+    function refreshCodexFilterLabels(){
+        const set = (boxId)=>{
+            const box = document.getElementById(boxId);
+            if(!box) return;
+            Array.from(box.querySelectorAll('.codex-filter-btn')).forEach(b=>{
+                const f = b.dataset.filter;
+                b.textContent = cl(f === 'all' ? 'all' : (f === 'seen' ? 'seen' : 'locked'));
+            });
+        };
+        set('codexFilter');
+        set('codexFilterW');
+    }
+    const codexFilterEl = document.getElementById('codexFilter');
+    if(codexFilterEl){
+        codexFilterEl.addEventListener('click', (e)=>{
+            const b = e.target.closest('.codex-filter-btn');
+            if(!b) return;
+            codexFilter = b.dataset.filter;
+            Array.from(codexFilterEl.children).forEach(x=>x.classList.toggle('active', x === b));
+            renderCodexMonsters();
+        });
+    }
+    const codexFilterWEl = document.getElementById('codexFilterW');
+    if(codexFilterWEl){
+        codexFilterWEl.addEventListener('click', (e)=>{
+            const b = e.target.closest('.codex-filter-btn');
+            if(!b) return;
+            codexFilterW = b.dataset.filter;
+            Array.from(codexFilterWEl.children).forEach(x=>x.classList.toggle('active', x === b));
+            renderCodexWeapons();
+        });
+    }
+
     function refreshCodexPanel(){
         const sub = document.getElementById('achievementProgress');
         const unlocked = unlockedAchievements.size;
+        refreshCodexFilterLabels();
         if(codexTab === 'monster'){
             renderCodexMonsters();
             if(sub) sub.textContent = I18N.t('codexMonsterSub', { a: codexSeenCount(), b: ENEMY_TYPE_LIST.length, k: codexTotalKills(), bo: codexBossCount() });
@@ -5344,6 +5510,10 @@ window.addEventListener('unhandledrejection', function(e){
         { idx:9, hpMul:0.70, dmgMul:0.84 }
     ];
     let challengeMode = false;
+    // 每周挑战：weeklyMode 为 true 时套用 weeklyRule 的限制（规则本体在下方 WEEKLY_RULES）
+    let weeklyMode = false;
+    let weeklyRule = null;
+    let weeklyKey = '';
     let challengeId = '';
     let challengeFinished = false;
     let challengeElapsed = 0;
@@ -6416,7 +6586,8 @@ window.addEventListener('unhandledrejection', function(e){
         if(storyMode){ finishStoryLevel(false); return; }
         if(deathOverlay) deathOverlay.classList.remove('show');
         updateDeathStats();
-        if(window.RankBoard) window.RankBoard.finish(kills, Math.floor(gameTime));
+        if(window.RankBoard) window.RankBoard.finish(kills, Math.floor(gameTime), weeklyMode && weeklyKey ? ('weekly:' + weeklyKey) : undefined);
+        if(weeklyMode && weeklyKey) weeklyBestSet(weeklyKey, kills);
         achievementPanelOpen = false;
         if(achievementPanel) achievementPanel.classList.remove('show');
         if(gameListPanel) gameListPanel.classList.remove('show');
@@ -6446,6 +6617,8 @@ window.addEventListener('unhandledrejection', function(e){
         if(storyBanner) storyBanner.classList.remove('show');
         storyMode = false;
         storyFinished = false;
+        weeklyMode = false;
+        weeklyRule = null;
         challengeMode = false;
         challengeFinished = false;
         challengeId = '';
@@ -6954,6 +7127,7 @@ window.addEventListener('unhandledrejection', function(e){
         achievementPanelOpen = false;
         if(achievementPanel) achievementPanel.classList.remove('show');
         renderChallengePanel();
+        if(typeof refreshWeeklyBanner === 'function') refreshWeeklyBanner();
         if(challengePanel) challengePanel.classList.add('show');
         if(typeof AudioEngine !== 'undefined') AudioEngine.play('button_click');
     }
@@ -8296,6 +8470,10 @@ window.addEventListener('unhandledrejection', function(e){
 
     function updateModeBadge(){
         if(!difficultyBadge) return;
+        if(weeklyMode){
+            difficultyBadge.textContent = '🗓 ' + cl('weeklyShort');
+            return;
+        }
         if(challengeMode){
             difficultyBadge.textContent = '🎯 ' + xt('menuChallenge');
             return;
@@ -8443,6 +8621,8 @@ window.addEventListener('unhandledrejection', function(e){
     function applyWeapon(weaponId){
         const w = WEAPONS[weaponId];
         if(!w) return;
+        // 每周挑战锁定武器时，其他切换入口（升级/面板）一律不生效
+        if(weeklyMode && weeklyRule && weeklyRule.weapon && weaponId !== weeklyRule.weapon) return;
         player.weaponId = weaponId;
         const rangeMult = player.immortalActive ? 2 : 1;
         swordRange = (w.range + (player.rangeBonus||0)) * rangeMult;
@@ -8675,7 +8855,7 @@ window.addEventListener('unhandledrejection', function(e){
         let diffMul = 1;
         if(Settings.get('difficulty') === 'easy') diffMul = 0.7;
         else if(Settings.get('difficulty') === 'hard') diffMul = 1.4;
-        const hp = Math.ceil(type.healthBase*hpMul*diffMul);
+        const hp = Math.ceil(type.healthBase*hpMul*diffMul*(weeklyMode && weeklyRule ? weeklyRule.hpMul : 1));
         const e = {
             x:sx, y:sy, attackTimer:0, radius:type.radius, health:hp, maxHealth:hp,
             hitFlash:0, knockbackVX:0, knockbackVY:0, spawnTimer:25,
@@ -10776,6 +10956,11 @@ window.addEventListener('unhandledrejection', function(e){
         if(player.invulnTimer>0) player.invulnTimer--;
         if(!gameOver && !isPaused){
             gameTime += 1/60;
+            // 每周挑战的限时规则：时间到强制结算
+            if(weeklyMode && weeklyRule && weeklyRule.timeLimit && gameTime >= weeklyRule.timeLimit){
+                showDeathScreen();
+                return;
+            }
             if(tookDamageThisFrame) noHitTimer = 0;
             else if(player.invulnTimer<=0) noHitTimer += 1/60;
             checkAchievements();
@@ -11559,6 +11744,7 @@ window.addEventListener('unhandledrejection', function(e){
         if(storyMode) spawnInterval = Math.max(8, Math.floor(spawnInterval * storySpawnRate));
         if(challengeMode && challengeId === 'heat') spawnInterval = Math.max(12, Math.floor(spawnInterval * 0.8));
         if(challengeMode && challengeId === 'chaos') spawnInterval = Math.max(9, Math.floor(spawnInterval * challengeChaosSpawnRate));
+        if(weeklyMode && weeklyRule) spawnInterval = Math.max(9, Math.floor(spawnInterval * weeklyRule.spawnMul));
         if(frameCount%spawnInterval===0){
             let sc = 1;
             if(kills>20) sc = 2;
@@ -14243,6 +14429,14 @@ window.addEventListener('unhandledrejection', function(e){
             gameStarted = true;
             return;
         }
+        if(weeklyMode){
+            if(window.RankBoard) window.RankBoard.beginRun();
+            initGame();
+            resizeCanvas();
+            gameStarted = true;
+            setTimeout(applyWeeklyModifiers, 260);
+            return;
+        }
         if(storyMode){
             if(storyResultOverlay) storyResultOverlay.classList.remove('show');
             startStoryLevel(storyChapter, storyLevel);
@@ -14292,6 +14486,137 @@ window.addEventListener('unhandledrejection', function(e){
     if(weaponPanel) weaponPanel.addEventListener('touchmove', blockPanelScroll, {passive:false});
     if(settingsPanel) settingsPanel.addEventListener('touchmove', blockPanelScroll, {passive:false});
 
+// ========== 每周挑战 ==========
+    // 规则：每周（UTC 周一 0 点）换一套，规则由周序号确定性地从规则池里挑，
+    // 同一周所有人打同一套规则，成绩进 weekly:<年>W<周> 榜，只按击杀数排。
+    // 换周时旧周一自动作废（服务端只接受当周 key），不需要人工清理。
+    const WEEKLY_RULES = [
+        { id:'spear', weapon:'spear', hpMul:1.15, spawnMul:1.0, playerHpMul:1,
+          name:{ zh:'长矛决战', en:'Spear Trial' },
+          desc:{ zh:'只能使用长矛，敌人血量 +15%', en:'Spear only, enemies +15% HP' } },
+        { id:'fragile', hpMul:1.0, spawnMul:1.1, playerHpMul:0.5,
+          name:{ zh:'玻璃体质', en:'Glass Body' },
+          desc:{ zh:'你的生命值只有一半，敌人更密集', en:'Half health, denser spawns' } },
+        { id:'swarm', hpMul:0.9, spawnMul:1.5, playerHpMul:1,
+          name:{ zh:'蜂群来袭', en:'Swarm Rush' },
+          desc:{ zh:'敌人出现速度 +50%，血量略降', en:'Spawn rate +50%, weaker enemies' } },
+        { id:'tank', hpMul:1.8, spawnMul:0.85, playerHpMul:1,
+          name:{ zh:'重装围城', en:'Heavy Siege' },
+          desc:{ zh:'敌人血量 +80%，但出现更慢', en:'Enemies +80% HP, slower spawns' } },
+        { id:'clock', hpMul:1.0, spawnMul:1.2, playerHpMul:1, timeLimit:180,
+          name:{ zh:'三分钟极限', en:'Three Minutes' },
+          desc:{ zh:'180 秒强制结算，敌人出现更快', en:'Hard stop at 180s, faster spawns' } },
+        { id:'bow', weapon:'shotgun', hpMul:1.1, spawnMul:1.15, playerHpMul:1,
+          name:{ zh:'霰弹周', en:'Scatter Week' },
+          desc:{ zh:'只能使用霰弹枪，敌人血量 +10%', en:'Shotgun only, enemies +10% HP' } }
+    ];
+
+    const WEEKLY_BEST_KEY = 'survivor_weekly_best_v1';
+
+    function isoWeekKey(date){
+        const d = date ? new Date(date.getTime()) : new Date();
+        const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+        const day = t.getUTCDay() || 7;
+        t.setUTCDate(t.getUTCDate() + 4 - day);
+        const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+        const week = Math.ceil((((t - yearStart) / 86400000) + 1) / 7);
+        return t.getUTCFullYear() + 'W' + String(week).padStart(2, '0');
+    }
+
+    // 同一周必然挑到同一条规则：用周 key 做一次小哈希
+    function weeklyRuleFor(key){
+        let h = 0;
+        for(let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 100000;
+        return WEEKLY_RULES[h % WEEKLY_RULES.length];
+    }
+
+    function weeklyLang(){
+        const lang = I18N.getLang();
+        return (lang === 'zh') ? 'zh' : 'en';
+    }
+
+    function weeklyBestGet(key){
+        try{
+            const all = JSON.parse(localStorage.getItem(WEEKLY_BEST_KEY) || '{}');
+            return Number(all[key]) || 0;
+        }catch(err){ return 0; }
+    }
+
+    function weeklyBestSet(key, kills){
+        try{
+            const all = JSON.parse(localStorage.getItem(WEEKLY_BEST_KEY) || '{}');
+            if(kills > (Number(all[key]) || 0)){
+                all[key] = kills;
+                localStorage.setItem(WEEKLY_BEST_KEY, JSON.stringify(all));
+            }
+        }catch(err){}
+    }
+
+    function refreshWeeklyBanner(){
+        weeklyKey = isoWeekKey();
+        const rule = weeklyRuleFor(weeklyKey);
+        const lang = weeklyLang();
+        const weekEl = document.getElementById('weeklyWeekText');
+        const ruleEl = document.getElementById('weeklyRuleText');
+        const metaEl = document.getElementById('weeklyMetaText');
+        if(weekEl) weekEl.textContent = weeklyKey;
+        if(ruleEl) ruleEl.textContent = rule.name[lang];
+        if(metaEl){
+            const best = weeklyBestGet(weeklyKey);
+            metaEl.textContent = rule.desc[lang] + (best ? ' · ' + cl('weeklyBest', { k: best }) : '');
+        }
+    }
+
+    // 每周挑战的额外限制在 initGame 之后补一次：锁武器 + 玩家血量倍率
+    function applyWeeklyModifiers(){
+        if(!weeklyMode || !weeklyRule) return;
+        if(weeklyRule.weapon){
+            if(weaponPanel) weaponPanel.classList.remove('show');
+            applyWeapon(weeklyRule.weapon);
+        }
+        if(weeklyRule.playerHpMul && weeklyRule.playerHpMul !== 1 && player){
+            player.maxHealth = Math.max(1, Math.round(player.maxHealth * weeklyRule.playerHpMul));
+            player.health = player.maxHealth;
+            updateHUD();
+        }
+        updateModeBadge();
+    }
+
+    function startWeeklyGame(){
+        if(storyMode || challengeMode) return;
+        weeklyKey = isoWeekKey();
+        weeklyRule = weeklyRuleFor(weeklyKey);
+        weeklyMode = true;
+        if(challengePanel) challengePanel.classList.remove('show');
+        startRealGame();
+        // startRealGame 会弹武器选择面板；本周规则锁武器时直接跳过
+        setTimeout(applyWeeklyModifiers, 260);
+    }
+
+    function endWeeklyRun(){
+        weeklyMode = false;
+        weeklyRule = null;
+    }
+
+    const weeklyStartBtn = document.getElementById('weeklyStartBtn');
+    if(weeklyStartBtn){
+        weeklyStartBtn.addEventListener('click', (e)=>{
+            e.preventDefault();
+            AudioEngine.play('button_click');
+            startWeeklyGame();
+        });
+    }
+
+    // 调试/自检入口（只读规则与状态，不改动玩法）
+    window.WeeklyChallenge = {
+        key: ()=>isoWeekKey(),
+        rule: ()=>weeklyRule,
+        ruleFor: (k)=>weeklyRuleFor(k),
+        mode: ()=>weeklyMode,
+        best: (k)=>weeklyBestGet(k || isoWeekKey()),
+        start: startWeeklyGame
+    };
+
 // ========== 生存模式击杀榜 ==========
     // 后端是 Cloudflare Pages Functions（functions/api/*）+ D1。
     // 本地双击打开（file://）或没部署后端时自动降级为“离线”，不影响游戏本身。
@@ -14311,35 +14636,43 @@ window.addEventListener('unhandledrejection', function(e){
         // 补充文案：单独一张小表，避免每条语言行过长
         const EXTRA = {
             zh: { meTag:'我', nameEmpty:'昵称不能为空', renamed:'昵称已同步到榜单', renameFail:'改名没同步成功，稍后再试',
-                  tabKills:'击杀', tabTime:'存活', tabChallenge:'挑战', tabWeek:'周榜',
+                  tabKills:'击杀', tabTime:'存活', tabChallenge:'挑战', tabWeek:'周榜', tabWeekly:'周报战',
+                  subWeekly:'每周挑战 · 本周固定规则 · 单局最高击杀',
                   subTime:'生存模式 · 单局最长存活', subChl:'最快通关', weekSuffix:'最近 7 天', allSuffix:'总榜',
                   meTime:'最长存活：{t} 秒 · 第 {r} 名', meChl:'最快通关：{t} 秒 · 第 {r} 名', noBoard:'这个榜还没有人，去试试' },
             en: { meTag:'You', nameEmpty:'Name cannot be empty', renamed:'Name synced to the board', renameFail:'Rename failed, try again later',
-                  tabKills:'Kills', tabTime:'Time', tabChallenge:'Trials', tabWeek:'Weekly',
+                  tabKills:'Kills', tabTime:'Time', tabChallenge:'Trials', tabWeek:'Weekly', tabWeekly:'Weekly Run',
+                  subWeekly:'Weekly challenge · fixed rules this week · best kills',
                   subTime:'Survival · longest time in one run', subChl:'fastest clear', weekSuffix:'last 7 days', allSuffix:'all time',
                   meTime:'Longest: {t}s · rank {r}', meChl:'Fastest clear: {t}s · rank {r}', noBoard:'Nobody here yet — give it a try' },
             ja: { meTag:'自分', nameEmpty:'名前を入力してください', renamed:'ランキングの名前を更新しました', renameFail:'名前の更新に失敗しました',
-                  tabKills:'キル', tabTime:'生存', tabChallenge:'挑戦', tabWeek:'週間',
+                  tabKills:'キル', tabTime:'生存', tabChallenge:'挑戦', tabWeek:'週間', tabWeekly:'週間ラン',
+                  subWeekly:'週間チャレンジ · 今週の固定ルール · 最高キル数',
                   subTime:'サバイバル · 1回の最長生存', subChl:'最速クリア', weekSuffix:'直近7日', allSuffix:'全期間',
                   meTime:'最長生存：{t} 秒・{r} 位', meChl:'最速クリア：{t} 秒・{r} 位', noBoard:'まだ記録がありません' },
             ko: { meTag:'나', nameEmpty:'닉네임을 입력하세요', renamed:'순위표 닉네임을 갱신했습니다', renameFail:'닉네임 갱신에 실패했습니다',
-                  tabKills:'킬', tabTime:'생존', tabChallenge:'도전', tabWeek:'주간',
+                  tabKills:'킬', tabTime:'생존', tabChallenge:'도전', tabWeek:'주간', tabWeekly:'주간전',
+                  subWeekly:'주간 도전 · 이번 주 고정 규칙 · 최고 킬',
                   subTime:'서바이벌 · 한 판 최장 생존', subChl:'최단 클리어', weekSuffix:'최근 7일', allSuffix:'전체',
                   meTime:'최장 생존: {t}초 · {r}위', meChl:'최단 클리어: {t}초 · {r}위', noBoard:'아직 기록이 없습니다' },
             es: { meTag:'Yo', nameEmpty:'El nombre no puede estar vacío', renamed:'Nombre actualizado en la tabla', renameFail:'No se pudo actualizar el nombre',
-                  tabKills:'Bajas', tabTime:'Tiempo', tabChallenge:'Retos', tabWeek:'Semanal',
+                  tabKills:'Bajas', tabTime:'Tiempo', tabChallenge:'Retos', tabWeek:'Semanal', tabWeekly:'Semanal+',
+                  subWeekly:'Reto semanal · reglas fijas · más bajas',
                   subTime:'Supervivencia · más tiempo en una partida', subChl:'mejor tiempo', weekSuffix:'últimos 7 días', allSuffix:'histórico',
                   meTime:'Más tiempo: {t}s · puesto {r}', meChl:'Mejor tiempo: {t}s · puesto {r}', noBoard:'Nadie todavía — inténtalo' },
             fr: { meTag:'Moi', nameEmpty:'Le pseudo ne peut pas être vide', renamed:'Pseudo mis à jour dans le classement', renameFail:'La mise à jour du pseudo a échoué',
-                  tabKills:'Kills', tabTime:'Durée', tabChallenge:'Défis', tabWeek:'Semaine',
+                  tabKills:'Kills', tabTime:'Durée', tabChallenge:'Défis', tabWeek:'Semaine', tabWeekly:'Défi sem.',
+                  subWeekly:'Défi hebdo · règles fixes · meilleures élim.',
                   subTime:'Survie · plus longue durée', subChl:'meilleur temps', weekSuffix:'7 derniers jours', allSuffix:'général',
                   meTime:'Durée record : {t} s · {r}e', meChl:'Meilleur temps : {t} s · {r}e', noBoard:'Personne encore — à vous' },
             de: { meTag:'Ich', nameEmpty:'Name darf nicht leer sein', renamed:'Name in der Rangliste aktualisiert', renameFail:'Umbenennen fehlgeschlagen',
-                  tabKills:'Kills', tabTime:'Zeit', tabChallenge:'Prüfungen', tabWeek:'Woche',
+                  tabKills:'Kills', tabTime:'Zeit', tabChallenge:'Prüfungen', tabWeek:'Woche', tabWeekly:'Wochenlauf',
+                  subWeekly:'Wochen-Challenge · feste Regeln · beste Kills',
                   subTime:'Überleben · längste Zeit pro Lauf', subChl:'schnellste Zeit', weekSuffix:'letzte 7 Tage', allSuffix:'gesamt',
                   meTime:'Längste Zeit: {t}s · Platz {r}', meChl:'Schnellste Zeit: {t}s · Platz {r}', noBoard:'Noch niemand — probier es' },
             ru: { meTag:'Я', nameEmpty:'Ник не может быть пустым', renamed:'Ник обновлён в таблице', renameFail:'Не удалось обновить ник',
-                  tabKills:'Убийства', tabTime:'Время', tabChallenge:'Испытания', tabWeek:'Неделя',
+                  tabKills:'Убийства', tabTime:'Время', tabChallenge:'Испытания', tabWeek:'Неделя', tabWeekly:'Недельный забег',
+                  subWeekly:'Недельное испытание · фиксированные правила · лучшие убийства',
                   subTime:'Выживание · дольше всех за забег', subChl:'быстрейшее прохождение', weekSuffix:'последние 7 дней', allSuffix:'за всё время',
                   meTime:'Дольше всех: {t} с · место {r}', meChl:'Быстрее всех: {t} с · место {r}', noBoard:'Пока никого — попробуйте' }
         };
@@ -14355,6 +14688,7 @@ window.addEventListener('unhandledrejection', function(e){
         function currentMode(){
             if(board === 'time') return 'time';
             if(board === 'challenge') return 'challenge:' + challengeId;
+            if(board === 'weekly') return 'weekly:' + isoWeekKey();
             return 'survival';
         }
 
@@ -14424,12 +14758,14 @@ window.addEventListener('unhandledrejection', function(e){
             }).catch(()=>{});
         }
 
-        // 死亡结算提交。只有生存模式（非剧情、非挑战、非演示）才会调用
-        function finish(kills, seconds){
+        // 死亡结算提交。生存模式与每周挑战共用；modeOverride 用于每周挑战（weekly:2026W50）
+        function finish(kills, seconds, modeOverride){
             if(isLocal() || !token || !kills || kills <= 0) return;
             const name = nick();
             if(!name) return;   // 没昵称不上榜，等玩家在榜单里设置
-            api('/api/score', { token, device: deviceId(), name, kills, duration: Math.max(1, Math.floor(seconds)) })
+            const body = { token, device: deviceId(), name, kills, duration: Math.max(1, Math.floor(seconds)) };
+            if(modeOverride) body.mode = modeOverride;
+            api('/api/score', body)
                 .then(r=>{
                     if(r && r.ok){
                         if(typeof showSavedTip === 'function'){
@@ -14467,9 +14803,13 @@ window.addEventListener('unhandledrejection', function(e){
             const tabs = document.querySelectorAll('#rankTabs .rank-tab');
             tabs.forEach(b=>{
                 const key = b.dataset.board;
-                const on = key === 'week' ? week : key === board;
+                const on = key === 'week' ? (week && board !== 'weekly') : key === board;
                 b.classList.toggle('active', on);
             });
+            const weekBtn = document.getElementById('rankWeekBtn');
+            if(weekBtn) weekBtn.style.display = (board === 'weekly') ? 'none' : '';
+            const wTab = document.getElementById('rankWeeklyBtn');
+            if(wTab) wTab.textContent = t('tabWeekly');
             const chips = document.getElementById('rankChips');
             if(!chips) return;
             if(chips.dataset.built !== '1'){
@@ -14494,7 +14834,8 @@ window.addEventListener('unhandledrejection', function(e){
             const sub = document.getElementById('rankSubText');
             if(!sub) return;
             const scope = ' · ' + (week ? t('weekSuffix') : t('allSuffix'));
-            if(board === 'challenge') sub.textContent = challengeLabel(challengeId) + ' · ' + t('subChl') + scope;
+            if(board === 'weekly') sub.textContent = t('subWeekly') + ' · ' + isoWeekKey();
+            else if(board === 'challenge') sub.textContent = challengeLabel(challengeId) + ' · ' + t('subChl') + scope;
             else if(board === 'time') sub.textContent = t('subTime') + scope;
             else sub.textContent = t('sub') + scope;
         }
@@ -14635,8 +14976,9 @@ window.addEventListener('unhandledrejection', function(e){
         }
 
         function setBoard(next){
-            if(next !== 'kills' && next !== 'time' && next !== 'challenge') return;
+            if(next !== 'kills' && next !== 'time' && next !== 'challenge' && next !== 'weekly') return;
             board = next;
+            if(next === 'weekly') week = false;
             load();
         }
 
