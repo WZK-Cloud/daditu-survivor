@@ -1869,6 +1869,12 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
     .music-item-title { font-size:0.76rem; font-weight:700; color:#e6fbff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .music-item-artist { margin-top:2px; font-size:0.62rem; color:#8fb3bd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .music-item-play { flex:0 0 auto; font-size:0.9rem; color:#9fd8e4; }
+    .music-item-badge {
+        flex:0 0 auto; padding:2px 7px; border-radius:999px; white-space:nowrap;
+        font-size:0.52rem; letter-spacing:0.02em; color:#9db6c4;
+        border:1px solid rgba(157,182,196,0.3); background:rgba(157,182,196,0.1);
+    }
+    .music-item-badge.full { color:#8ff0c0; border-color:rgba(143,240,192,0.42); background:rgba(143,240,192,0.12); }
     .music-extra { margin-top:10px; display:flex; flex-direction:column; gap:6px; }
     .music-url-row { display:flex; gap:8px; }
     .music-local-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
@@ -2433,7 +2439,7 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
                     <input id="musicVolume" type="range" min="0" max="100" step="1">
                 </div>
             </div>
-            <div class="music-foot" data-i18n="musicSourceNote">在线试听由 Apple iTunes 提供，每首约 30 秒；想听整首请用直链或本地文件</div>
+            <div class="music-foot" data-i18n="musicSourceNote">整首播放来自 Audius 免费开放曲库，30 秒试听来自 Apple iTunes；华语流行多数只有试听，可用直链或本地文件补足</div>
         </div>
     </div>
 
@@ -4657,14 +4663,17 @@ const EXTRA_I18N = {
         musicSearchPh:'搜歌名或歌手，例如 lofi、周杰伦、piano',
         musicSearchBtn:'搜索', musicSearching:'搜索中…', musicIdle:'输入关键词搜索，或直接粘贴音频链接',
         musicFound:'找到 {n} 首可试听的歌，点一下就开始', musicNoResult:'没搜到可试听的歌，换个关键词（英文更容易搜到）',
-        musicEmptyList:'还没有搜索结果。点上面的标签，或敲个关键词搜一下；每首可以试听约 30 秒。',
+        musicFoundMix:'{f} 首可以整首放 + {p} 首 30 秒试听，绿色的能听完整版',
+        musicFoundFull:'{n} 首都能整首播放，点一下就开始',
+        musicBadgeFull:'完整', musicBadgePreview:'30 秒',
+        musicEmptyList:'还没有搜索结果。点上面的标签，或敲个关键词搜一下；绿色「完整」的能听整首，灰色的只有 30 秒试听。',
         musicSearchFail:'搜索失败：网络不通，或接口暂时不可用；也可以直接用直链或本地文件',
         musicEmptyTerm:'先输入关键词再搜索',
         musicUrlPh:'粘贴 mp3 / m4a 音频直链', musicPlayNow:'播放', musicUrlInvalid:'链接看起来不对，需要 http(s) 开头的音频地址',
         musicDirectName:'直链音乐',
         musicLocalPick:'选本地文件', musicLocalTip:'本地文件只在你这台设备播放', musicFileBad:'这些文件不是音频，换 mp3 / m4a / wav 试试',
         musicFileAdded:'已加入 {n} 个本地文件，正在播放第一首',
-        musicSourceNote:'在线试听由 Apple iTunes 提供，每首约 30 秒；想听整首请用直链或本地文件',
+        musicSourceNote:'整首播放来自 Audius 免费开放曲库，30 秒试听来自 Apple iTunes；华语流行多数只有试听，可用直链或本地文件补足',
         musicNoTrack:'还没有选歌', musicNoTrackSub:'在搜索结果里点一首就开始',
         musicPrevTip:'上一首', musicNextTip:'下一首',
         musicTagPiano:'钢琴', musicTagElectronic:'电子', musicTagRock:'摇滚', musicTagAnime:'动漫', musicTagGame:'游戏',
@@ -4702,14 +4711,17 @@ const EXTRA_I18N = {
         musicSearchPh:'Search a song or artist, e.g. lofi, piano, Jay Chou',
         musicSearchBtn:'Search', musicSearching:'Searching…', musicIdle:'Type a keyword, or paste an audio link',
         musicFound:'{n} playable previews — tap one to start', musicNoResult:'No playable preview found; try another keyword (English works best)',
-        musicEmptyList:'No results yet. Tap a tag above or search a keyword — each preview plays about 30 seconds.',
+        musicEmptyList:'No results yet. Tap a tag above or search a keyword — green “Full” plays the whole track, grey is a 30-second preview.',
+        musicFoundMix:'{f} full tracks + {p} previews — the green ones play in full',
+        musicFoundFull:'{n} full tracks — tap one to start',
+        musicBadgeFull:'Full', musicBadgePreview:'30s',
         musicSearchFail:'Search failed: network or API unavailable. You can still paste a direct link or use a local file',
         musicEmptyTerm:'Type a keyword first',
         musicUrlPh:'Paste a direct mp3 / m4a audio link', musicPlayNow:'Play', musicUrlInvalid:'That does not look like an http(s) audio link',
         musicDirectName:'Direct link',
         musicLocalPick:'Local file', musicLocalTip:'Local files only play on this device', musicFileBad:'Those files are not audio — try mp3 / m4a / wav',
         musicFileAdded:'Added {n} local file(s), playing the first one',
-        musicSourceNote:'Online previews come from Apple iTunes and last about 30 seconds; use a direct link or a local file for full tracks',
+        musicSourceNote:'Full tracks come from the free Audius catalog; 30-second previews come from Apple iTunes. Most Chinese pop only has previews — use a direct link or local file instead',
         musicNoTrack:'Nothing playing yet', musicNoTrackSub:'Tap a search result to start',
         musicPrevTip:'Previous', musicNextTip:'Next',
         musicTagPiano:'Piano', musicTagElectronic:'Electronic', musicTagRock:'Rock', musicTagAnime:'Anime', musicTagGame:'Game',
@@ -8773,6 +8785,70 @@ window.addEventListener('unhandledrejection', function(e){
         return url;
     }
 
+    // Audius：免费开放曲库，不需要 key，支持 Range 请求，能整首播放（iTunes 那边只有 30 秒片段）
+    const AUDIUS_HOSTS = [
+        'https://discoveryprovider.audius.co',
+        'https://discoveryprovider2.audius.co',
+        'https://discoveryprovider3.audius.co'
+    ];
+    const AUDIUS_APP = 'daditu-survivor';
+
+    async function audiusJson(path, timeout){
+        let lastError = null;
+        for(const host of AUDIUS_HOSTS){
+            const controller = new AbortController();
+            const timer = setTimeout(()=>controller.abort(), timeout || 8000);
+            try {
+                const url = host + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'app_name=' + AUDIUS_APP;
+                const res = await fetch(url, { signal: controller.signal, mode: 'cors' });
+                clearTimeout(timer);
+                if(!res.ok) throw new Error('http ' + res.status);
+                return await res.json();
+            } catch(e) {
+                clearTimeout(timer);
+                lastError = e;
+            }
+        }
+        throw lastError || new Error('audius unavailable');
+    }
+
+    async function searchAudiusOnline(term){
+        const data = await audiusJson('/v1/tracks/search?query=' + encodeURIComponent(term) + '&limit=10');
+        const rows = (data && Array.isArray(data.data)) ? data.data : [];
+        const out = [];
+        rows.forEach(t=>{
+            if(!t || !t.id) return;
+            const secs = Number(t.duration) || 0;
+            if(secs > 0 && secs < 25) return;   // 太短的片段直接跳过
+            out.push({
+                id: 'au-' + t.id,
+                title: t.title || '—',
+                artist: (t.user && t.user.name) || '',
+                cover: (t.artwork && (t.artwork['480x480'] || t.artwork['150x150'])) || '',
+                url: 'https://discoveryprovider.audius.co/v1/tracks/' + t.id + '/stream?app_name=' + AUDIUS_APP,
+                full: true,
+                duration: secs
+            });
+        });
+        return out;
+    }
+
+    // 两个源一起查：Audius 给整首，iTunes 给 30 秒试听；同名的优先留整首那首
+    async function searchAllMusic(term){
+        const packs = await Promise.allSettled([ searchAudiusOnline(term), searchMusicOnline(term) ]);
+        const full = packs[0].status === 'fulfilled' ? packs[0].value : [];
+        const preview = packs[1].status === 'fulfilled' ? packs[1].value : [];
+        const seen = {};
+        const merged = [];
+        full.concat(preview).forEach(track=>{
+            const key = (track.title + '|' + track.artist).toLowerCase().replace(/\s+/g, ' ').trim();
+            if(seen[key]) return;
+            seen[key] = 1;
+            merged.push(track);
+        });
+        return { full, preview, list: merged };
+    }
+
     // 同时查台湾区和默认区：中文歌在台湾区有试听，英文歌在默认区更全
     async function searchMusicOnline(term){
         const packs = await Promise.allSettled([
@@ -8794,7 +8870,8 @@ window.addEventListener('unhandledrejection', function(e){
                     artist: it.artistName || '',
                     cover: it.artworkUrl100 || '',
                     url: it.previewUrl,
-                    preview: true
+                    preview: true,
+                    duration: it.trackTimeMillis ? Math.round(it.trackTimeMillis / 1000) : 30
                 });
             });
         });
@@ -8852,6 +8929,14 @@ window.addEventListener('unhandledrejection', function(e){
             play.textContent = '▶';
             item.appendChild(cover);
             item.appendChild(text);
+            // 标一下这首是整首还是 30 秒试听，避免玩家以为卡住了
+            const badge = document.createElement('div');
+            badge.className = 'music-item-badge' + (track.full ? ' full' : '');
+            const secs = Number(track.duration) || 0;
+            // 试听片段固定约 30 秒，标全长反而误导，所以只在整首曲目上显示时长
+            const timeText = (track.full && secs > 0) ? Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') : '';
+            badge.textContent = (track.full ? I18N.t('musicBadgeFull') : I18N.t('musicBadgePreview')) + (timeText ? ' ' + timeText : '');
+            item.appendChild(badge);
             item.appendChild(play);
             item.addEventListener('click', ()=>{
                 MusicPlayer.setQueue(musicSearchList, i);
@@ -8950,13 +9035,17 @@ window.addEventListener('unhandledrejection', function(e){
         if(btn){ btn.disabled = true; btn.textContent = I18N.t('musicSearching'); }
         setMusicStatus(I18N.t('musicSearching'), false);
         try {
-            const list = await searchMusicOnline(term);
-            musicSearchList = list;
+            const found = await searchAllMusic(term);
+            musicSearchList = found.list;
             renderMusicResults();
-            if(!list.length){
+            if(!musicSearchList.length){
                 setMusicStatus(I18N.t('musicNoResult'), true);
+            } else if(found.full.length && found.preview.length){
+                setMusicStatus(I18N.t('musicFoundMix', { f: found.full.length, p: found.preview.length }), false);
+            } else if(found.full.length){
+                setMusicStatus(I18N.t('musicFoundFull', { n: found.full.length }), false);
             } else {
-                setMusicStatus(I18N.t('musicFound', { n: list.length }), false);
+                setMusicStatus(I18N.t('musicFound', { n: musicSearchList.length }), false);
             }
         } catch(e) {
             setMusicStatus(I18N.t('musicSearchFail'), true);
@@ -16398,7 +16487,7 @@ window.addEventListener('unhandledrejection', function(e){
             openMusic: ()=>{ openMusicPanel(); return true; },
             closeMusic: ()=>{ closeMusicPanel(); return true; },
             searchMusic: (term)=>runMusicSearch(term),
-            musicList: ()=>musicSearchList.map(t=>({title:t.title, artist:t.artist, url:t.url})),
+            musicList: ()=>musicSearchList.map(t=>({title:t.title, artist:t.artist, url:t.url, full:!!t.full, duration:t.duration||0})),
             playMusicIndex: (i)=>{ MusicPlayer.setQueue(musicSearchList, i); return MusicPlayer.status(); },
             setMusicUrl: (url)=>{ playMusicDirectUrl(url); return true; },
             killAll: ()=>{
