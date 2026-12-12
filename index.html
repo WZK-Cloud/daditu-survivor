@@ -2996,6 +2996,16 @@ const I18N = (function(){
             u_immortal_cd:'不屈意志', ud_immortal_cd:'大招冷却 -30%（最低 40%）',
             u_extra_life:'替身符', ud_extra_life:'致命伤时复活一次并回复 40% 生命',
             u_overload:'超载', ud_overload:'伤害 +2、攻速 +15%、移速 +10%，但受到的伤害 +20%',
+            u_skill_cd:'技能急速', ud_skill_cd:'所有技能冷却 -12%',
+            u_tough:'坚韧', ud_tough:'受到的伤害 -8%',
+            u_kill_heal:'战地急救', ud_kill_heal:'击杀时 15% 概率回复 1 点生命',
+            u_chain_extra:'连锁扩容', ud_chain_extra:'连锁收割多电击 1 个目标',
+            u_aura_radius:'领域扩张', ud_aura_radius:'霜寒/灼热光环范围 +25%',
+            u_invuln:'残喘', ud_invuln:'受击后的无敌时间 +30%',
+            u_blast_radius:'爆裂扩容', ud_blast_radius:'击杀爆炸范围 +35%',
+            u_skill_master:'技能专精', ud_skill_master:'所有技能冷却再 -18%',
+            u_unbreakable:'不灭之躯', ud_unbreakable:'生命上限 +4 并立刻回复，受到伤害 -12%',
+            u_annihilate:'湮灭协议', ud_annihilate:'伤害 +3、攻速 +25%、爆裂范围 +40%，但受到伤害 +10%',
             rCommon:'普通', rRare:'稀有', rEpic:'史诗', rLegend:'传说', rMyth:'神话',
             a_first_blood:'初次击杀', ad_first_blood:'击败第一个敌人',
             a_codex_5:'初见名录', ad_codex_5:'图鉴收录 5 种怪物',
@@ -3221,6 +3231,16 @@ const I18N = (function(){
             u_immortal_cd:'Indomitable', ud_immortal_cd:'Ultimate cooldown -30% (min 40%)',
             u_extra_life:'Ward Talisman', ud_extra_life:'Survive a lethal hit once, restore 40% HP',
             u_overload:'Overload', ud_overload:'Damage +2, attack speed +15%, move +10%, damage taken +20%',
+            u_skill_cd:'Haste', ud_skill_cd:'All skill cooldowns -12%',
+            u_tough:'Toughness', ud_tough:'Damage taken -8%',
+            u_kill_heal:'Field Medic', ud_kill_heal:'15% chance to heal 1 HP on kill',
+            u_chain_extra:'Chain Expansion', ud_chain_extra:'Chain Harvest hits 1 extra target',
+            u_aura_radius:'Field Expansion', ud_aura_radius:'Frost/Searing aura radius +25%',
+            u_invuln:'Second Wind', ud_invuln:'Invulnerability after being hit +30%',
+            u_blast_radius:'Blast Expansion', ud_blast_radius:'Kill explosion radius +35%',
+            u_skill_master:'Skill Mastery', ud_skill_master:'All skill cooldowns another -18%',
+            u_unbreakable:'Unbreakable', ud_unbreakable:'Max HP +4 and heal it, damage taken -12%',
+            u_annihilate:'Annihilation', ud_annihilate:'Damage +3, attack speed +25%, blast radius +40%, damage taken +10%',
             rCommon:'Common', rRare:'Rare', rEpic:'Epic', rLegend:'Legendary', rMyth:'Mythic',
             a_first_blood:'First Blood', ad_first_blood:'Defeat your first enemy',
             a_codex_5:'First Entries', ad_codex_5:'Record 5 monster types in the codex',
@@ -6013,6 +6033,12 @@ window.addEventListener('unhandledrejection', function(e){
         if(typeof recordCodexKill === 'function') recordCodexKill(e);
         if(typeof upgradeKillNova === 'function' && e) upgradeKillNova(e);
         if(!isDemoMode && gameStarted && !gameOver) addCoins(Math.max(1, Math.round(1 * (player.coinBonus || 1))));
+        // 「战地急救」：击杀时按概率回血
+        if(player.killHealChance > 0 && player.health > 0 && player.health < player.maxHealth && Math.random() < player.killHealChance){
+            player.health = Math.min(player.maxHealth, player.health + 1);
+            updateHUD();
+            spawnFloatText(player.x, player.y - 34, '+1', 130, 240, 150, 16);
+        }
         if(challengeMode && !challengeFinished && !gameOver && challengeId === 'bounty' && e && e.isBounty){
             challengeBountyKills++;
             challengeBountyBonus += 10;
@@ -6071,14 +6097,14 @@ window.addEventListener('unhandledrejection', function(e){
     // ========== 升级池 ==========
     // rarity: common 普通 / rare 稀有 / epic 史诗 / legend 传说 / myth 神话
     // 抽取权重按稀有度递减，路线预设再在稀有度之上做一层倾斜。
-    // 权重按「每个条目」计算，所以要先考虑各档条目数（12/6/3/2/1），
+    // 权重按「每个条目」计算，所以要先考虑各档条目数（15/9/5/3/2），
     // 让单张卡的稀有度分布大致落在 普通 62% / 稀有 24% / 史诗 9% / 传说 4% / 神话 1%
     const UPGRADE_RARITY = {
-        common: { key:'rCommon', weight:52, order:0 },
-        rare:   { key:'rRare',   weight:40, order:1 },
-        epic:   { key:'rEpic',   weight:30, order:2 },
-        legend: { key:'rLegend', weight:20, order:3 },
-        myth:   { key:'rMyth',   weight:10, order:4 }
+        common: { key:'rCommon', weight:41, order:0 },
+        rare:   { key:'rRare',   weight:27, order:1 },
+        epic:   { key:'rEpic',   weight:18, order:2 },
+        legend: { key:'rLegend', weight:13, order:3 },
+        myth:   { key:'rMyth',   weight:5,  order:4 }
     };
     const UPGRADE_POOL = [
         // —— 普通 ——
@@ -6094,6 +6120,9 @@ window.addEventListener('unhandledrejection', function(e){
         {id:'armor',icon:'🛡️',rarity:'common',apply:()=>{player.armor=(player.armor||0)+1;}},
         {id:'regen',icon:'🌿',rarity:'common',apply:()=>{player.regenRate=(player.regenRate||0)+1;}},
         {id:'coin_bonus',icon:'🪙',rarity:'common',apply:()=>{player.coinBonus=(player.coinBonus||1)+0.35;}},
+        {id:'skill_cd',icon:'🕒',rarity:'common',apply:()=>{player.skillCdMult=(player.skillCdMult||1)*0.88;}},
+        {id:'tough',icon:'🧱',rarity:'common',apply:()=>{player.damageTakenMult=(player.damageTakenMult||1)*0.92;}},
+        {id:'kill_heal',icon:'💉',rarity:'common',apply:()=>{player.killHealChance=Math.min(0.6,(player.killHealChance||0)+0.15);}},
         // —— 稀有 ——
         {id:'lifesteal',icon:'🩸',rarity:'rare',apply:()=>{player.lifesteal=Math.min(1,player.lifesteal+0.2);}},
         {id:'heavy_bane',icon:'🪓',rarity:'rare',apply:()=>{player.heavyBonus+=1;updateHeavyBonusDisplay();}},
@@ -6101,19 +6130,35 @@ window.addEventListener('unhandledrejection', function(e){
         {id:'dodge',icon:'🌫️',rarity:'rare',apply:()=>{player.dodgeChance=Math.min(0.6,(player.dodgeChance||0)+0.18);}},
         {id:'thorns',icon:'🌵',rarity:'rare',apply:()=>{player.thorns=(player.thorns||0)+2;}},
         {id:'chain_kill',icon:'⚡',rarity:'rare',apply:()=>{player.chainKill=(player.chainKill||0)+1;}},
+        {id:'chain_extra',icon:'🔗',rarity:'rare',apply:()=>{player.chainTargets=Math.min(4,(player.chainTargets||1)+1);}},
+        {id:'aura_radius',icon:'🌀',rarity:'rare',apply:()=>{player.auraRadiusMult=(player.auraRadiusMult||1)+0.25;}},
+        {id:'invuln',icon:'⏱️',rarity:'rare',apply:()=>{player.invulnMult=(player.invulnMult||1)+0.3;}},
         // —— 史诗 ——
         {id:'aura_slow',icon:'❄️',rarity:'epic',apply:()=>{player.chillAura=(player.chillAura||0)+0.16;}},
         {id:'aura_burn',icon:'🔆',rarity:'epic',apply:()=>{player.burnAura=(player.burnAura||0)+0.8;}},
         {id:'explode_kill',icon:'💥',rarity:'epic',apply:()=>{player.killBlast=(player.killBlast||0)+1;}},
+        {id:'blast_radius',icon:'🎆',rarity:'epic',apply:()=>{player.blastRadiusMult=(player.blastRadiusMult||1)+0.35;}},
+        {id:'skill_master',icon:'⚙️',rarity:'epic',apply:()=>{player.skillCdMult=(player.skillCdMult||1)*0.82;}},
         // —— 传说 ——
         {id:'immortal_cd',icon:'🌟',rarity:'legend',apply:()=>{player.immortalCdMult=Math.max(0.4,(player.immortalCdMult||1)*0.7);}},
         {id:'extra_life',icon:'💎',rarity:'legend',apply:()=>{player.extraLives=(player.extraLives||0)+1;}},
+        {id:'unbreakable',icon:'🗿',rarity:'legend',apply:()=>{
+            player.maxHealth += 4;
+            player.health = Math.min(player.maxHealth, player.health + 4);
+            player.damageTakenMult = Math.max(0.4, (player.damageTakenMult||1) * 0.88);
+        }},
         // —— 神话 ——
         {id:'overload',icon:'☄️',rarity:'myth',apply:()=>{
             player.damageMultiplier += 2;
             player.attackSpeedMult = (player.attackSpeedMult||1)/0.85;
             player.speedMultiplier *= 1.10;
             player.damageTakenMult = (player.damageTakenMult||1)*1.2;
+        }},
+        {id:'annihilate',icon:'🌌',rarity:'myth',apply:()=>{
+            player.damageMultiplier += 3;
+            player.attackSpeedMult = (player.attackSpeedMult||1)/0.80;
+            player.blastRadiusMult = (player.blastRadiusMult||1) + 0.4;
+            player.damageTakenMult = (player.damageTakenMult||1)*1.10;
         }}
     ];
 
@@ -6121,9 +6166,9 @@ window.addEventListener('unhandledrejection', function(e){
     // 只改变升级卡池的抽取权重，不锁定选择：自由=均等，其余按流派倾斜。
     const UPGRADE_ROUTES = {
         free:    { icon:'🎲', weight:{} },
-        burst:   { icon:'⚔️', weight:{ sword_damage:3.0, attack_speed:2.4, sword_arc:2.2, flame_enchant:2.6, sword_range:1.5, heavy_bane:1.4, explode_kill:1.8, overload:1.6, aura_burn:1.4 } },
-        survive: { icon:'🛡️', weight:{ max_health:3.0, lifesteal:2.6, knockback:2.2, move_speed:1.8, exp_boost:1.2, armor:2.4, regen:2.2, extra_life:1.8, dodge:1.7, thorns:1.5 } },
-        speed:   { icon:'💨', weight:{ attack_speed:3.0, move_speed:2.6, exp_boost:2.0, sword_range:1.6, sword_arc:1.4, dodge:1.6, aura_slow:1.3 } }
+        burst:   { icon:'⚔️', weight:{ sword_damage:3.0, attack_speed:2.4, sword_arc:2.2, flame_enchant:2.6, sword_range:1.5, heavy_bane:1.4, explode_kill:1.8, overload:1.6, aura_burn:1.4, blast_radius:1.7, annihilate:1.5 } },
+        survive: { icon:'🛡️', weight:{ max_health:3.0, lifesteal:2.6, knockback:2.2, move_speed:1.8, exp_boost:1.2, armor:2.4, regen:2.2, extra_life:1.8, dodge:1.7, thorns:1.5, tough:2.0, unbreakable:1.7, invuln:1.6, kill_heal:1.8 } },
+        speed:   { icon:'💨', weight:{ attack_speed:3.0, move_speed:2.6, exp_boost:2.0, sword_range:1.6, sword_arc:1.4, dodge:1.6, aura_slow:1.3, skill_cd:1.6, skill_master:1.4, chain_extra:1.3 } }
     };
     const UPGRADE_ROUTE_ORDER = ['free','burst','survive','speed'];
     function currentUpgradeRoute(){
@@ -6568,7 +6613,8 @@ window.addEventListener('unhandledrejection', function(e){
 
     // ========== 初始化 ==========
     function initGame() {
-        player = { x:WORLD_WIDTH/2, y:WORLD_HEIGHT/2, health:6, maxHealth:6, facing:0, swordAngle:0, bodyTilt:0, level:1, exp:0, expToNext:4, damageMultiplier:1, speedMultiplier:1.0, expMultiplier:1.15, lifesteal:0, knockback:0, heavyBonus:0, invulnTimer:0, weaponId:'greatsword', rangeBonus:0, arcBonus:1, attackSpeedMult:1, flameFuel:70, flameMaxFuel:70, isFlaming:false, flameTick:0, immortalActive:false, immortalTimer:0, immortalCooldown:0, immortalTick:0, flameEnchant:0, thrustCooldown:0, thrustActive:false, thrustTimer:0, thrustDir:{x:1,y:0}, thrustHitEnemies:null, whirlwindCooldown:0, whirlwindActive:false, whirlwindTimer:0, blinkCooldown:0, shieldCooldown:0, shieldActive:false, shieldTimer:0, slowCooldown:0, slowActive:false, slowTimer:0, armor:0, regenRate:0, regenTimer:0, coinBonus:1, dodgeChance:0, thorns:0, chainKill:0, chillAura:0, burnAura:0, burnAuraTimer:0, killBlast:0, immortalCdMult:1, extraLives:0, damageTakenMult:1 };
+        player = { x:WORLD_WIDTH/2, y:WORLD_HEIGHT/2, health:6, maxHealth:6, facing:0, swordAngle:0, bodyTilt:0, level:1, exp:0, expToNext:4, damageMultiplier:1, speedMultiplier:1.0, expMultiplier:1.15, lifesteal:0, knockback:0, heavyBonus:0, invulnTimer:0, weaponId:'greatsword', rangeBonus:0, arcBonus:1, attackSpeedMult:1, flameFuel:70, flameMaxFuel:70, isFlaming:false, flameTick:0, immortalActive:false, immortalTimer:0, immortalCooldown:0, immortalTick:0, flameEnchant:0, thrustCooldown:0, thrustActive:false, thrustTimer:0, thrustDir:{x:1,y:0}, thrustHitEnemies:null, whirlwindCooldown:0, whirlwindActive:false, whirlwindTimer:0, blinkCooldown:0, shieldCooldown:0, shieldActive:false, shieldTimer:0, slowCooldown:0, slowActive:false, slowTimer:0, armor:0, regenRate:0, regenTimer:0, coinBonus:1, dodgeChance:0, thorns:0, chainKill:0, chillAura:0, burnAura:0, burnAuraTimer:0, killBlast:0, immortalCdMult:1, extraLives:0, damageTakenMult:1,
+            skillCdMult:1, killHealChance:0, chainTargets:1, auraRadiusMult:1, invulnMult:1, blastRadiusMult:1 };
         const diff = Settings.get('difficulty');
         if(diff === 'easy'){ player.health = 10; player.maxHealth = 10; }
         else if(diff === 'hard'){ player.health = 4; player.maxHealth = 4; }
@@ -9313,7 +9359,7 @@ window.addEventListener('unhandledrejection', function(e){
         if (player.thrustActive) return false;
         player.thrustActive = true;
         player.thrustTimer = THRUST_DURATION;
-        player.thrustCooldown = THRUST_COOLDOWN;
+        player.thrustCooldown = skillCdFrames(THRUST_COOLDOWN);
         player.thrustDir = { x: Math.cos(player.facing), y: Math.sin(player.facing) };
         player.thrustHitEnemies = new Set();
         player.invulnTimer = Math.max(player.invulnTimer, THRUST_DURATION + 5);
@@ -9398,7 +9444,7 @@ window.addEventListener('unhandledrejection', function(e){
         if (storySkillBlocked('whirlwind')) return false;
         if (player.whirlwindCooldown > 0) return false;
         if (player.whirlwindActive) return false;
-        player.whirlwindCooldown = WHIRLWIND_COOLDOWN;
+        player.whirlwindCooldown = skillCdFrames(WHIRLWIND_COOLDOWN);
         player.whirlwindActive = true;
         player.whirlwindTimer = WHIRLWIND_DURATION;
         player.invulnTimer = Math.max(player.invulnTimer, WHIRLWIND_DURATION + 5);
@@ -9452,7 +9498,7 @@ window.addEventListener('unhandledrejection', function(e){
         if (gameOver || isPaused || achievementPanelOpen) return false;
         if (storySkillBlocked('blink')) return false;
         if (player.blinkCooldown > 0) return false;
-        player.blinkCooldown = BLINK_COOLDOWN;
+        player.blinkCooldown = skillCdFrames(BLINK_COOLDOWN);
         if(!isDemoMode) AudioEngine.play('blink');
         triggerShake(6, 8);
         spawnShockRing(player.x, player.y, 80, 180, 120, 255, 20, 3);
@@ -9493,7 +9539,7 @@ window.addEventListener('unhandledrejection', function(e){
         if (gameOver || isPaused || achievementPanelOpen) return false;
         if (storySkillBlocked('shield')) return false;
         if (player.shieldCooldown > 0) return false;
-        player.shieldCooldown = SHIELD_COOLDOWN;
+        player.shieldCooldown = skillCdFrames(SHIELD_COOLDOWN);
         player.shieldActive = true;
         player.shieldTimer = SHIELD_DURATION;
         if(!isDemoMode) AudioEngine.play('shield_on');
@@ -9522,7 +9568,7 @@ window.addEventListener('unhandledrejection', function(e){
         if (gameOver || isPaused || achievementPanelOpen) return false;
         if (storySkillBlocked('slow')) return false;
         if (player.slowCooldown > 0) return false;
-        player.slowCooldown = SLOW_COOLDOWN;
+        player.slowCooldown = skillCdFrames(SLOW_COOLDOWN);
         player.slowActive = true;
         player.slowTimer = SLOW_DURATION;
         window._timeSlowActive = true;
@@ -9667,12 +9713,23 @@ window.addEventListener('unhandledrejection', function(e){
         }
     }
 
+    // ========== 技能冷却 / 无敌帧换算 ==========
+    // 升级会缩短冷却与延长无敌，UI 进度圈也要用同一个"有效上限"，否则会算错百分比
+    function skillCdFrames(base){
+        return Math.max(30, Math.round(base * (player.skillCdMult || 1)));
+    }
+    function invulnFrames(){
+        return Math.round(PLAYER_INVULN_FRAMES * (player.invulnMult || 1));
+    }
+
     // ========== 光环 / 再生 ==========
     // 霜寒领域每帧刷新标记，离开范围自然恢复；灼热光环每 0.5 秒烧一次。
     function updatePlayerAuras(){
+        const radiusMult = player.auraRadiusMult || 1;
         if(player.chillAura > 0){
+            const rChill = 150 * radiusMult;
             for(const e of enemies){
-                if(Math.hypot(e.x - player.x, e.y - player.y) < 150) e.chillFrames = 8;
+                if(Math.hypot(e.x - player.x, e.y - player.y) < rChill) e.chillFrames = 8;
             }
         }
         if(player.burnAura > 0){
@@ -9680,9 +9737,10 @@ window.addEventListener('unhandledrejection', function(e){
             if(player.burnAuraTimer >= 30){
                 player.burnAuraTimer = 0;
                 const bdmg = player.burnAura * 0.5;
+                const rBurn = 130 * radiusMult;
                 for(let i=enemies.length-1;i>=0;i--){
                     const e = enemies[i];
-                    if(Math.hypot(e.x - player.x, e.y - player.y) < 130){
+                    if(Math.hypot(e.x - player.x, e.y - player.y) < rBurn){
                         e.health -= bdmg;
                         e.hitFlash = 6;
                         if(e.health <= 0){
@@ -9726,14 +9784,14 @@ window.addEventListener('unhandledrejection', function(e){
         }
         dmg = Math.round(dmg * 10) / 10;
         if(dmg <= 0) return 0;
-        player.health -= dmg;
+        player.health = Math.round((player.health - dmg) * 10) / 10;
         return dmg;
     }
     // 扣血之后统一收尾：还有血就继续，血空了先看替身符，再判死亡。
     function resolvePlayerHurt(dmg){
         if(dmg > 0){
             noHitTimer = 0;
-            player.invulnTimer = PLAYER_INVULN_FRAMES;
+            player.invulnTimer = invulnFrames();
             updateHUD();
             if(!isDemoMode) AudioEngine.play('player_hurt');
             hapticHurt();
@@ -9770,7 +9828,7 @@ window.addEventListener('unhandledrejection', function(e){
         if(typeof cx !== 'number' || typeof cy !== 'number') return;
         killNovaDepth++;
         if(player.killBlast > 0){
-            const r = 52 + Math.min(48, (player.killBlast - 1) * 12);
+            const r = (52 + Math.min(48, (player.killBlast - 1) * 12)) * (player.blastRadiusMult || 1);
             const bdmg = 1 + player.killBlast;
             spawnShockRing(cx, cy, r, 255, 180, 90, 20, 3);
             spawnParticles(cx, cy, 10, 255, 170, 80, 4, 4, 26, 0);
@@ -9793,19 +9851,24 @@ window.addEventListener('unhandledrejection', function(e){
             }
         }
         if(player.chainKill > 0){
-            let target = null, bestD = 1e9;
+            // 按距离抓最近的一批目标，目标数 = 连锁目标数（默认 1，可由「连锁扩容」提升）
+            const maxTargets = Math.max(1, Math.min(5, player.chainTargets || 1));
+            const near = [];
             for(const o of enemies){
                 const d = Math.hypot(o.x-cx, o.y-cy);
-                if(d < 240 && d < bestD){ bestD = d; target = o; }
+                if(d < 240) near.push({ o:o, d:d });
             }
-            if(target){
+            near.sort((a, b) => a.d - b.d);
+            const targets = near.slice(0, maxTargets).map(t => t.o);
+            for(const target of targets){
+                if(enemies.indexOf(target) < 0) continue;
                 const cdmg = 2 * player.chainKill;
                 target.health -= cdmg;
                 target.hitFlash = 8;
                 spawnShockRing(target.x, target.y, 40, 150, 220, 255, 12, 2);
                 spawnFloatText(target.x, target.y - 24, '-' + cdmg, 150, 220, 255, 18);
                 if(target.health <= 0){
-                    const tx = target.x, ty = target.y, tv = target.type.expValue || 1;
+                    const tv = target.type.expValue || 1;
                     enemyDeathExplosion(target);
                     const ti = enemies.indexOf(target);
                     if(ti >= 0) enemies.splice(ti, 1);
@@ -9841,7 +9904,8 @@ window.addEventListener('unhandledrejection', function(e){
         } else {
             order = ['sword_damage','attack_speed','sword_range','sword_arc','move_speed','max_health','lifesteal','exp_boost','knockback','heavy_bane'];
         }
-        order = order.concat(['armor','regen','extra_life','dodge','thorns','chain_kill','explode_kill','aura_slow','aura_burn','coin_bonus','immortal_cd','overload']);
+        order = order.concat(['armor','regen','extra_life','dodge','thorns','chain_kill','explode_kill','aura_slow','aura_burn','coin_bonus','immortal_cd','overload',
+            'tough','invuln','kill_heal','unbreakable','skill_cd','skill_master','chain_extra','aura_radius','blast_radius','annihilate']);
         const candidates = [...normalPool].sort(()=>Math.random()-0.5).slice(0, 3);
         if(player.flameEnchant < 2 && Math.random() < (isRanged ? 0.2 : 0.12)){
             const rare = UPGRADE_POOL.find(u => u.rarity === 'epic' || u.rarity === 'legend');
@@ -11204,7 +11268,7 @@ window.addEventListener('unhandledrejection', function(e){
                             if(storyMode && !e.isBoss) dmg = Math.max(1, Math.ceil(dmg * storyEnemyDmgScale));
                             dmg = applyPlayerDamage(dmg);
                             if(storyMode) storyDamageTaken += dmg;
-                            player.invulnTimer = PLAYER_INVULN_FRAMES;
+                            player.invulnTimer = invulnFrames();
                             tookDamageThisFrame = true;
                             if(aiMode) aiState.panicTimer = 30;
                             updateHUD();
@@ -11267,7 +11331,7 @@ window.addEventListener('unhandledrejection', function(e){
                 if(player.invulnTimer<=0){
                     const pdmg = applyPlayerDamage(p.damage);
                     if(storyMode) storyDamageTaken += pdmg;
-                    player.invulnTimer = PLAYER_INVULN_FRAMES;
+                    player.invulnTimer = invulnFrames();
                     if(aiMode) aiState.panicTimer = 30;
                     updateHUD();
                     if(pdmg > 0){ if(!isDemoMode) AudioEngine.play('player_hurt'); hapticHurt(); triggerShake(6,10); spawnParticles(player.x, player.y, 8, 255, 80, 80, 3, 4, 25, 0); spawnFloatText(player.x, player.y-30, '-'+pdmg, 255, 80, 80, 22); }
@@ -11945,15 +12009,15 @@ window.addEventListener('unhandledrejection', function(e){
         if(player.weaponId === 'spear'){
             if(player.thrustCooldown > 0){
                 thrustBtn.classList.add('cooldown');
-                const pct = 1 - player.thrustCooldown / THRUST_COOLDOWN;
+                const pct = 1 - player.thrustCooldown / skillCdFrames(THRUST_COOLDOWN);
                 thrustBtn.style.background = `conic-gradient(#4080c0 ${pct*360}deg, rgba(40,40,40,0.5) ${pct*360}deg)`;
             } else { thrustBtn.classList.remove('cooldown'); thrustBtn.style.background = ''; }
         }
         const skillData = [
-            { btn: whirlwindBtn, cd: player.whirlwindCooldown, max: WHIRLWIND_COOLDOWN, bg: '#a06020' },
-            { btn: blinkBtn, cd: player.blinkCooldown, max: BLINK_COOLDOWN, bg: '#8040c0' },
-            { btn: shieldBtn, cd: player.shieldCooldown, max: SHIELD_COOLDOWN, bg: '#2060a0' },
-            { btn: slowBtn, cd: player.slowCooldown, max: SLOW_COOLDOWN, bg: '#208080' }
+            { btn: whirlwindBtn, cd: player.whirlwindCooldown, max: skillCdFrames(WHIRLWIND_COOLDOWN), bg: '#a06020' },
+            { btn: blinkBtn, cd: player.blinkCooldown, max: skillCdFrames(BLINK_COOLDOWN), bg: '#8040c0' },
+            { btn: shieldBtn, cd: player.shieldCooldown, max: skillCdFrames(SHIELD_COOLDOWN), bg: '#2060a0' },
+            { btn: slowBtn, cd: player.slowCooldown, max: skillCdFrames(SLOW_COOLDOWN), bg: '#208080' }
         ];
         for (const s of skillData) {
             if (!s.btn) continue;
@@ -15331,6 +15395,8 @@ window.addEventListener('unhandledrejection', function(e){
             levelUp: ()=>checkLevelUp(),
             spawn: (type)=>spawnEnemy(false, type),
             nova: (x,y)=>upgradeKillNova({x:x, y:y}),
+            skillCd: (base)=>skillCdFrames(base),
+            invuln: ()=>invulnFrames(),
             killAll: ()=>{
                 const n = enemies.length;
                 while(enemies.length) onEnemyKilled(enemies.pop());
