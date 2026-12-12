@@ -3099,8 +3099,8 @@ const I18N = (function(){
             shopItem_cp_tide:'汐灵·水|发射水弹并溅射减速，稳住包围圈',
             shopItem_cp_ember:'烬灵·火|单体高伤火球，命中后持续点燃',
             shopItem_cp_stone:'磐灵·土|岩刺砸地，小范围击退成群的敌人',
-            shopItem_cp_volt:'霆灵·电|链电一次跳 3 个目标，克制密集队形',
-            shopItem_cp_prism:'棱灵·全能|火水雷轮换出手，什么场面都能接一手',
+            shopItem_cp_volt:'霆灵·电|锯齿链电连跳 4 个目标，附带短暂麻痹',
+            shopItem_cp_prism:'棱灵·全能|火水雷轮换出手，每第 3 击触发棱光爆发',
             shopCoinHint:'击杀 +1 · 每生存 30 秒 +5 · 通关剧情关卡 +30，章节全清额外 +50',
             shopConfirmTitle:'确认购买',
             shopConfirmYes:'确认购买',
@@ -3344,8 +3344,8 @@ const I18N = (function(){
             shopItem_cp_tide:'Tide Spirit · Water|Water bolts that splash and slow, holding the swarm back',
             shopItem_cp_ember:'Ember Spirit · Fire|A heavy fireball that keeps burning after impact',
             shopItem_cp_stone:'Stone Spirit · Earth|Shatters the ground, knocking back a small crowd',
-            shopItem_cp_volt:'Volt Spirit · Volt|Chain lightning hits 3 targets, great against tight packs',
-            shopItem_cp_prism:'Prism Spirit · All-round|Cycles fire, water and volt — answers every situation',
+            shopItem_cp_volt:'Volt Spirit · Volt|Jagged chain lightning leaps to 4 targets and stuns them',
+            shopItem_cp_prism:'Prism Spirit · All-round|Cycles fire, water and volt; every 3rd hit bursts in prism light',
             shopCoinHint:'Kill +1 · Survive 30s +5 · Story level clear +30, full chapter +50',
             shopConfirmTitle:'Confirm Purchase',
             shopConfirmYes:'Buy Now',
@@ -5979,8 +5979,8 @@ window.addEventListener('unhandledrejection', function(e){
             { id:'cp_tide',  price:420, element:'water',  glyph:'💧', color:'#5ad0ff', glow:'#1a7ccc', bg:'#0c2230', dmg:3, interval:44, range:350, radius:0,  textKey:'cp_tide' },
             { id:'cp_ember', price:480, element:'fire',   glyph:'🔥', color:'#ff9a4a', glow:'#c03a00', bg:'#2a1008', dmg:4, interval:50, range:380, radius:0,  textKey:'cp_ember' },
             { id:'cp_stone', price:520, element:'earth',  glyph:'🪨', color:'#d0a86a', glow:'#7a5220', bg:'#241a0c', dmg:4, interval:72, range:300, radius:70, textKey:'cp_stone' },
-            { id:'cp_volt',  price:620, element:'volt',   glyph:'⚡', color:'#ffe86a', glow:'#c09000', bg:'#282008', dmg:3, interval:62, range:400, radius:0,  textKey:'cp_volt',  chain:3 },
-            { id:'cp_prism', price:880, element:'prism',  glyph:'🔮', color:'#c8a0ff', glow:'#6a3ad0', bg:'#1c1230', dmg:3, interval:54, range:380, radius:0,  textKey:'cp_prism' }
+            { id:'cp_volt',  price:620, element:'volt',   glyph:'⚡', color:'#ffe86a', glow:'#c09000', bg:'#282008', dmg:3, interval:62, range:400, radius:0,  textKey:'cp_volt',  chain:4 },
+            { id:'cp_prism', price:880, element:'prism',  glyph:'🔮', color:'#c8a0ff', glow:'#6a3ad0', bg:'#1c1230', dmg:4, interval:46, range:380, radius:0,  textKey:'cp_prism' }
         ]
     };
     const SHOP_SAVE_KEY = 'survivor_shop_v1';
@@ -9898,12 +9898,21 @@ window.addEventListener('unhandledrejection', function(e){
     // 伙伴是跟随玩家的自动支援单位：不参与受击，只在玩家存活时行动。
     // 伤害统一走 companionHurtEnemy，击杀同样计入战绩、经验与金币。
     let companionState = null;
-    const companionBeams = [];
+    const companionBeams = [];     // 直线光束（水/火/土/全能普攻）
+    const companionBolts = [];     // 锯齿闪电（电属性专用）
+    const companionBursts = [];    // 命中爆点：元素光团向外扩散
+    const companionCrackles = [];  // 命中后残留的电弧抖动
+    let companionFlash = null;     // 全屏元素闪光（电、全能的棱光爆发）
     const COMPANION_RGB = {
         fire:[255,140,60], water:[90,200,255], volt:[255,230,90], earth:[210,170,110], prism:[200,150,255]
     };
+    const COMPANION_FX_LIMIT = { bolts:26, bursts:18, crackles:26 };
     function resetCompanionState(){
         companionBeams.length = 0;
+        companionBolts.length = 0;
+        companionBursts.length = 0;
+        companionCrackles.length = 0;
+        companionFlash = null;
         const def = (typeof equippedCompanion === 'function') ? equippedCompanion() : null;
         if(!def || typeof player === 'undefined' || !player || !player.x){
             companionState = null;
@@ -9955,62 +9964,182 @@ window.addEventListener('unhandledrejection', function(e){
         companionBeams.push({ x1:x1, y1:y1, x2:x2, y2:y2, life:1, decay:decay||0.11, r:rgb[0], g:rgb[1], b:rgb[2] });
         if(companionBeams.length > 40) companionBeams.shift();
     }
+    // 锯齿闪电：把两点之间切段并左右抖动，画出来才像电、不像一根直线
+    function companionBolt(x1, y1, x2, y2, rgb, opt){
+        opt = opt || {};
+        if(companionBolts.length >= COMPANION_FX_LIMIT.bolts) companionBolts.shift();
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        const segs = opt.segs || 7;
+        const amp = Math.min(opt.amp || 26, len * 0.2);
+        const pts = [{ x:x1, y:y1 }];
+        for(let i = 1; i < segs; i++){
+            const t = i / segs;
+            const off = (Math.random() - 0.5) * 2 * amp * Math.sin(Math.PI * t);
+            pts.push({ x: x1 + dx * t + nx * off, y: y1 + dy * t + ny * off });
+        }
+        pts.push({ x:x2, y:y2 });
+        const life = opt.life || 12;
+        companionBolts.push({
+            pts: pts, life: life, maxLife: life, decay: opt.decay || 0.24,
+            r: rgb[0], g: rgb[1], b: rgb[2], width: opt.width || 2
+        });
+    }
+    // 命中爆点：一团元素光球向外炸开，收尾时留一圈细光边
+    function companionBurst(x, y, maxRadius, rgb, kind){
+        if(companionBursts.length >= COMPANION_FX_LIMIT.bursts) companionBursts.shift();
+        const life = (kind === 'prism') ? 26 : 18;
+        companionBursts.push({
+            x:x, y:y, radius:0, maxRadius:maxRadius, life:life, maxLife:life,
+            r:rgb[0], g:rgb[1], b:rgb[2], kind:kind || 'hit'
+        });
+    }
+    // 残留电弧：命中之后目标身上再抖几帧小电弧
+    function companionCrackle(x, y, rgb, life){
+        if(companionCrackles.length >= COMPANION_FX_LIMIT.crackles) companionCrackles.shift();
+        const l = life || 10;
+        companionCrackles.push({ x:x, y:y, life:l, maxLife:l, r:rgb[0], g:rgb[1], b:rgb[2] });
+    }
+    // 全屏元素闪光：只给电与棱光爆发用，压得住场面又不至于看不清路
+    function companionScreenFlash(rgb, life, alpha){
+        if(Settings.get('quality') === 'low') return;
+        const l = life || 8;
+        companionFlash = { life:l, maxLife:l, r:rgb[0], g:rgb[1], b:rgb[2], alpha:alpha || 0.12 };
+    }
     // 按元素结算一次攻击；element 已把「全能」轮换解析成具体元素
     function companionStrike(st, target, element, baseDmg){
         const rgb = COMPANION_RGB[element] || COMPANION_RGB.fire;
         if(element === 'earth'){
-            companionPushBeam(st.x, st.y, target.x, target.y, rgb, 0.08);
-            spawnShockRing(target.x, target.y, 92, rgb[0], rgb[1], rgb[2], 16, 4);
-            spawnParticles(target.x, target.y, 10, rgb[0], rgb[1], rgb[2], 3, 4, 22, 1);
-            const hitList = enemies.filter(e=>e.health > 0 && Math.hypot(e.x-target.x, e.y-target.y) <= 70);
+            companionPushBeam(st.x, st.y, target.x, target.y, rgb, 0.065);
+            companionBurst(st.x, st.y, 28, rgb, 'muzzle');
+            companionBurst(target.x, target.y, 62, rgb, 'earth');
+            spawnShockRing(target.x, target.y, 96, rgb[0], rgb[1], rgb[2], 18, 5);
+            spawnShockRing(target.x, target.y, 132, rgb[0], rgb[1], rgb[2], 24, 2);
+            spawnParticles(target.x, target.y, 14, rgb[0], rgb[1], rgb[2], 4, 4, 24, 1, 0.16);
+            spawnParticles(target.x, target.y, 6, 255, 236, 190, 2.4, 2, 18, 0, 0.12);
+            const hitList = enemies.filter(e=>e.health > 0 && Math.hypot(e.x-target.x, e.y-target.y) <= 78);
             hitList.forEach(e=>{
                 companionHurtEnemy(e, baseDmg, rgb);
+                companionCrackle(e.x, e.y, [255, 226, 170], 6);
                 const a = Math.atan2(e.y - target.y, e.x - target.x) || 0;
-                e.knockbackVX = (e.knockbackVX || 0) + Math.cos(a)*3.4;
-                e.knockbackVY = (e.knockbackVY || 0) + Math.sin(a)*3.4;
+                e.knockbackVX = (e.knockbackVX || 0) + Math.cos(a)*3.6;
+                e.knockbackVY = (e.knockbackVY || 0) + Math.sin(a)*3.6;
             });
-            triggerShake(5, 6);
+            triggerShake(6, 7);
             return;
         }
         if(element === 'volt'){
-            const chainN = 3;
+            // 链电：伙伴 → 最近目标 → 依次跳到附近敌人，每一跳都是锯齿电弧
+            const chainN = Math.max(2, (equippedCompanion() || {}).chain || 4);
             const hitList = [target];
             const others = enemies
                 .filter(e=>e !== target && e.health > 0)
                 .sort((a,b)=>Math.hypot(a.x-target.x, a.y-target.y) - Math.hypot(b.x-target.x, b.y-target.y));
             for(let i=0; i<others.length && hitList.length < chainN; i++) hitList.push(others[i]);
-            let px = st.x, py = st.y;
-            hitList.forEach(e=>{
-                companionPushBeam(px, py, e.x, e.y, rgb, 0.13);
-                px = e.x; py = e.y;
-                e.stunTimer = Math.max(e.stunTimer || 0, 8);
+            companionBurst(st.x, st.y, 44, rgb, 'volt');
+            let px = st.x;
+            let py = st.y;
+            hitList.forEach((e, idx)=>{
+                const len = Math.hypot(e.x - px, e.y - py);
+                companionBolt(px, py, e.x, e.y, rgb, {
+                    amp: 14 + len * 0.08,
+                    segs: 6 + Math.min(4, Math.round(len / 90)),
+                    width: idx === 0 ? 2.4 : 2,
+                    life: 11
+                });
+                companionBurst(e.x, e.y, 34, [255, 250, 190], 'volt');
+                companionCrackle(e.x, e.y, rgb, 12);
+                spawnParticles(e.x, e.y, 7, 255, 250, 200, 3.6, 2.6, 16, 0, 0);
+                e.stunTimer = Math.max(e.stunTimer || 0, 14);
                 companionHurtEnemy(e, baseDmg, rgb);
+                px = e.x;
+                py = e.y;
             });
+            companionScreenFlash([255, 236, 120], 7, 0.10);
+            triggerShake(4, 5);
             return;
         }
         if(element === 'water'){
-            companionPushBeam(st.x, st.y, target.x, target.y, rgb, 0.10);
-            spawnShockRing(target.x, target.y, 46, rgb[0], rgb[1], rgb[2], 14, 3);
-            const splash = enemies.filter(e=>e.health > 0 && Math.hypot(e.x-target.x, e.y-target.y) <= 42);
+            companionPushBeam(st.x, st.y, target.x, target.y, rgb, 0.08);
+            companionBurst(st.x, st.y, 26, rgb, 'muzzle');
+            companionBurst(target.x, target.y, 46, rgb, 'water');
+            spawnShockRing(target.x, target.y, 52, rgb[0], rgb[1], rgb[2], 16, 4);
+            spawnShockRing(target.x, target.y, 76, 190, 240, 255, 24, 2);
+            spawnParticles(target.x, target.y, 10, rgb[0], rgb[1], rgb[2], 3.2, 3, 22, 0, 0.14);
+            spawnParticles((st.x + target.x)/2, (st.y + target.y)/2, 4, 180, 235, 255, 1.8, 2, 16, 0, 0.1);
+            const splash = enemies.filter(e=>e.health > 0 && Math.hypot(e.x-target.x, e.y-target.y) <= 48);
             splash.forEach(e=>{
-                e.chillFrames = Math.max(e.chillFrames || 0, 90);
+                e.chillFrames = Math.max(e.chillFrames || 0, 100);
                 companionHurtEnemy(e, e === target ? baseDmg : baseDmg*0.6, rgb);
             });
             return;
         }
         // 火：单体高伤 + 点燃
-        companionPushBeam(st.x, st.y, target.x, target.y, rgb, 0.12);
-        spawnShockRing(target.x, target.y, 34, rgb[0], rgb[1], rgb[2], 12, 3);
-        spawnParticles(target.x, target.y, 8, 255, 150, 50, 3, 3, 20, 0);
-        target.burnTimer2 = Math.max(target.burnTimer2 || 0, 150);
+        companionPushBeam(st.x, st.y, target.x, target.y, rgb, 0.075);
+        companionBurst(st.x, st.y, 28, rgb, 'muzzle');
+        companionBurst(target.x, target.y, 54, rgb, 'fire');
+        // 火球飞行途中留一串余烬，弹道才看得出来
+        spawnParticles((st.x + target.x)/2, (st.y + target.y)/2, 5, 255, 168, 70, 2.2, 2.2, 18, 0, -0.01);
+        spawnShockRing(target.x, target.y, 36, rgb[0], rgb[1], rgb[2], 14, 4);
+        spawnParticles(target.x, target.y, 12, 255, 150, 50, 3.4, 3.4, 22, 0, -0.02);
+        spawnParticles(target.x, target.y, 6, 255, 226, 150, 2, 2.2, 28, 0, -0.035);
+        target.burnTimer2 = Math.max(target.burnTimer2 || 0, 170);
         target.burnDamage2 = Math.max(target.burnDamage2 || 0, 2);
         target.burnTick = target.burnTick || 0;
         companionHurtEnemy(target, baseDmg, rgb);
+    }
+    // 棱光爆发：棱灵每第 3 次攻击把三种元素一起放出去，范围内全部吃一轮
+    function companionPrismNova(st, target, baseDmg){
+        const R = 132;
+        const prismRgb = COMPANION_RGB.prism;
+        spawnShockRing(target.x, target.y, R, 255, 140, 60, 28, 6);
+        spawnShockRing(target.x, target.y, R*0.82, 90, 200, 255, 24, 5);
+        spawnShockRing(target.x, target.y, R*0.64, 255, 230, 90, 20, 4);
+        companionBurst(target.x, target.y, R*0.9, prismRgb, 'prism');
+        companionBurst(st.x, st.y, 52, prismRgb, 'prism');
+        spawnParticles(target.x, target.y, 18, prismRgb[0], prismRgb[1], prismRgb[2], 7, 3, 34, 0, 0);
+        spawnParticles(target.x, target.y, 8, 255, 236, 255, 4.5, 2.4, 28, 0, 0);
+        const hits = enemies.filter(e=>e.health > 0 && Math.hypot(e.x-target.x, e.y-target.y) <= R).slice(0, 7);
+        if(hits.indexOf(target) < 0) hits.push(target);
+        hits.forEach((e, i)=>{
+            companionPushBeam(st.x, st.y, e.x, e.y, prismRgb, 0.07);
+            companionBurst(e.x, e.y, 30, prismRgb, 'prism');
+            e.burnTimer2 = Math.max(e.burnTimer2 || 0, 90);
+            e.burnDamage2 = Math.max(e.burnDamage2 || 0, 2);
+            e.burnTick = e.burnTick || 0;
+            e.chillFrames = Math.max(e.chillFrames || 0, 60);
+            e.stunTimer = Math.max(e.stunTimer || 0, 6);
+            companionHurtEnemy(e, (e === target ? baseDmg * 1.6 : baseDmg * 1.35), prismRgb);
+            spawnParticles(e.x, e.y, 6, prismRgb[0], prismRgb[1], prismRgb[2], 3.4, 3, 22, 0, 0);
+        });
+        companionScreenFlash([210, 170, 255], 10, 0.12);
+        triggerShake(8, 10);
     }
     function updateCompanions(){
         for(let i=companionBeams.length-1; i>=0; i--){
             companionBeams[i].life -= companionBeams[i].decay;
             if(companionBeams[i].life <= 0) companionBeams.splice(i, 1);
+        }
+        for(let i=companionBolts.length-1; i>=0; i--){
+            companionBolts[i].life -= companionBolts[i].decay;
+            if(companionBolts[i].life <= 0) companionBolts.splice(i, 1);
+        }
+        for(let i=companionBursts.length-1; i>=0; i--){
+            companionBursts[i].life -= 1;
+            const b = companionBursts[i];
+            b.radius = b.maxRadius * (1 - b.life / b.maxLife);
+            if(b.life <= 0) companionBursts.splice(i, 1);
+        }
+        for(let i=companionCrackles.length-1; i>=0; i--){
+            companionCrackles[i].life -= 1;
+            if(companionCrackles[i].life <= 0) companionCrackles.splice(i, 1);
+        }
+        if(companionFlash){
+            companionFlash.life -= 1;
+            if(companionFlash.life <= 0) companionFlash = null;
         }
         if(!gameStarted || gameOver) return;
         const def = equippedCompanion();
@@ -10044,8 +10173,14 @@ window.addEventListener('unhandledrejection', function(e){
         st.flash = 6;
         let element = def.element;
         if(element === 'prism'){
-            element = ['fire','water','volt'][st.elementIndex % 3];
+            // 棱灵：火→水→电循环，每第 3 次改为「棱光爆发」
+            const cycle = st.elementIndex % 3;
             st.elementIndex++;
+            if(st.elementIndex % 3 === 0){
+                companionPrismNova(st, target, def.dmg * (1 + Math.max(0, player.level - 1) * 0.06));
+                return;
+            }
+            element = ['fire','water','volt'][cycle];
         }
         const scale = 1 + Math.max(0, player.level - 1) * 0.06;
         companionStrike(st, target, element, def.dmg * scale);
@@ -13350,21 +13485,132 @@ window.addEventListener('unhandledrejection', function(e){
         }
     }
     // ========== 伙伴绘制 ==========
-    function drawCompanions(){
-        for(const b of companionBeams){
-            const x1 = b.x1 - camera.x, y1 = b.y1 - camera.y;
-            const x2 = b.x2 - camera.x, y2 = b.y2 - camera.y;
+    // ---------- 伙伴特效分层绘制 ----------
+    // 顺序：爆点（底）→ 光束 → 锯齿闪电 → 残留电弧 → 伙伴本体 → 全屏闪光（顶）
+    function drawCompanionBursts(){
+        for(const b of companionBursts){
+            const x = b.x - camera.x;
+            const y = b.y - camera.y;
+            const t = 1 - b.life / b.maxLife;
+            const a = 1 - t;
+            const rad = Math.max(1.5, b.radius);
             ctx.save();
-            ctx.strokeStyle = 'rgba(' + b.r + ',' + b.g + ',' + b.b + ',' + (0.8*b.life) + ')';
-            ctx.lineWidth = 1.4 + 3.2*b.life;
-            ctx.shadowColor = 'rgb(' + b.r + ',' + b.g + ',' + b.b + ')';
-            ctx.shadowBlur = 14;
+            const grd = ctx.createRadialGradient(x, y, 0, x, y, rad);
+            grd.addColorStop(0, 'rgba(255,255,255,' + (0.5*a) + ')');
+            grd.addColorStop(0.35, 'rgba(' + b.r + ',' + b.g + ',' + b.b + ',' + (0.4*a) + ')');
+            grd.addColorStop(1, 'rgba(' + b.r + ',' + b.g + ',' + b.b + ',0)');
+            ctx.fillStyle = grd;
             ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
+            ctx.arc(x, y, rad, 0, Math.PI*2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(' + b.r + ',' + b.g + ',' + b.b + ',' + (0.45*a) + ')';
+            ctx.lineWidth = 1.6 + 2.4*a;
+            ctx.beginPath();
+            ctx.arc(x, y, rad*0.9, 0, Math.PI*2);
             ctx.stroke();
             ctx.restore();
         }
+    }
+    function drawCompanionBeams(){
+        for(const b of companionBeams){
+            const x1 = b.x1 - camera.x;
+            const y1 = b.y1 - camera.y;
+            const x2 = b.x2 - camera.x;
+            const y2 = b.y2 - camera.y;
+            const l = b.life;
+            const col = b.r + ',' + b.g + ',' + b.b;
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = 'rgba(' + col + ',' + (0.22*l) + ')';
+            ctx.lineWidth = 14*l + 5;
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(' + col + ',' + (0.7*l) + ')';
+            ctx.lineWidth = 6*l + 2;
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,' + (0.85*l) + ')';
+            ctx.lineWidth = 1.4 + 1.6*l;
+            ctx.stroke();
+            ctx.restore();
+        }
+    }
+    function drawCompanionBolts(){
+        const hq = Settings.get('quality') !== 'low';
+        for(const b of companionBolts){
+            const a = b.life / b.maxLife;
+            const col = b.r + ',' + b.g + ',' + b.b;
+            const path = new Path2D();
+            for(let i = 0; i < b.pts.length; i++){
+                const x = b.pts[i].x - camera.x;
+                const y = b.pts[i].y - camera.y;
+                if(i === 0) path.moveTo(x, y);
+                else path.lineTo(x, y);
+            }
+            ctx.save();
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            if(hq){
+                ctx.shadowColor = 'rgba(' + col + ',0.9)';
+                ctx.shadowBlur = 22 * a;
+            }
+            ctx.strokeStyle = 'rgba(' + col + ',' + (0.16*a) + ')';
+            ctx.lineWidth = b.width*6*a + 4;
+            ctx.stroke(path);
+            ctx.strokeStyle = 'rgba(' + col + ',' + (0.72*a) + ')';
+            ctx.lineWidth = b.width*1.8;
+            ctx.stroke(path);
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = 'rgba(255,255,246,' + (0.95*a) + ')';
+            ctx.lineWidth = Math.max(0.8, b.width*0.7);
+            ctx.stroke(path);
+            ctx.restore();
+        }
+    }
+    function drawCompanionCrackles(){
+        const hq = Settings.get('quality') !== 'low';
+        for(const c of companionCrackles){
+            const a = c.life / c.maxLife;
+            const x = c.x - camera.x;
+            const y = c.y - camera.y;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + (0.8*a) + ')';
+            ctx.lineWidth = 1.5;
+            if(hq){
+                ctx.shadowColor = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',0.9)';
+                ctx.shadowBlur = 10;
+            }
+            const arcs = hq ? 3 : 2;
+            for(let k = 0; k < arcs; k++){
+                const ang = Math.random() * Math.PI * 2;
+                const r0 = 8 + Math.random()*9;
+                const r1 = r0 + 9 + Math.random()*12;
+                const mid = (r0 + r1) / 2;
+                ctx.beginPath();
+                ctx.moveTo(x + Math.cos(ang)*r0, y + Math.sin(ang)*r0);
+                ctx.lineTo(x + Math.cos(ang + 0.5)*mid + (Math.random()-0.5)*7, y + Math.sin(ang + 0.5)*mid + (Math.random()-0.5)*7);
+                ctx.lineTo(x + Math.cos(ang)*r1, y + Math.sin(ang)*r1);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+    }
+    function drawCompanionFlash(){
+        if(!companionFlash) return;
+        const {w, h} = getLogicalSize();
+        const a = (companionFlash.life / companionFlash.maxLife) * companionFlash.alpha;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = 'rgba(' + companionFlash.r + ',' + companionFlash.g + ',' + companionFlash.b + ',' + a + ')';
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+    }
+    function drawCompanions(){
+        drawCompanionBursts();
+        drawCompanionBeams();
+        drawCompanionBolts();
+        drawCompanionCrackles();
         const st = companionState;
         const def = equippedCompanion();
         if(!st || !def) return;
@@ -13409,6 +13655,43 @@ window.addEventListener('unhandledrejection', function(e){
         ctx.textBaseline = 'middle';
         ctx.fillText(def.glyph, 0, 0.5);
         ctx.textBaseline = 'alphabetic';
+        // 电属性：核外绕一圈细电弧，蓄力时更亮
+        if(def.element === 'volt'){
+            const arcs = 4;
+            const base = st.phase * 1.4;
+            ctx.strokeStyle = 'rgba(255,246,170,' + (st.flash > 0 ? 0.95 : 0.55) + ')';
+            ctx.lineWidth = 1.3;
+            ctx.shadowColor = 'rgba(255,230,90,0.9)';
+            ctx.shadowBlur = 8;
+            for(let i = 0; i < arcs; i++){
+                const ang = base + i * (Math.PI*2/arcs);
+                const r0 = 17;
+                const r1 = 23 + Math.random()*4;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(ang)*r0, Math.sin(ang)*r0);
+                ctx.lineTo(Math.cos(ang + 0.35)*(r0 + r1)/2 + (Math.random()-0.5)*5, Math.sin(ang + 0.35)*(r0 + r1)/2 + (Math.random()-0.5)*5);
+                ctx.lineTo(Math.cos(ang)*r1, Math.sin(ang)*r1);
+                ctx.stroke();
+            }
+            ctx.shadowBlur = 0;
+        }
+        // 全能：三色光点环绕，攒满第三次普攻时整体发亮（下一击就是棱光爆发）
+        if(def.element === 'prism'){
+            const charged = (st.elementIndex % 3 === 2);
+            const dots = [COMPANION_RGB.fire, COMPANION_RGB.water, COMPANION_RGB.volt];
+            ctx.save();
+            if(charged) ctx.globalAlpha = 0.85 + 0.15*Math.sin(st.phase*3);
+            for(let i = 0; i < dots.length; i++){
+                const ang = -st.phase*1.1 + i * (Math.PI*2/3);
+                ctx.fillStyle = 'rgb(' + dots[i][0] + ',' + dots[i][1] + ',' + dots[i][2] + ')';
+                ctx.shadowColor = 'rgb(' + dots[i][0] + ',' + dots[i][1] + ',' + dots[i][2] + ')';
+                ctx.shadowBlur = charged ? 14 : 8;
+                ctx.beginPath();
+                ctx.arc(Math.cos(ang)*24, Math.sin(ang)*24, charged ? 3.4 : 2.6, 0, Math.PI*2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
         // 蓄力光点：攻击前会亮一下
         if(st.flash > 0){
             ctx.globalAlpha = st.flash/6;
@@ -13418,6 +13701,7 @@ window.addEventListener('unhandledrejection', function(e){
             ctx.fill();
         }
         ctx.restore();
+        drawCompanionFlash();
     }
 
     function render(){
@@ -15756,7 +16040,12 @@ window.addEventListener('unhandledrejection', function(e){
             nova: (x,y)=>upgradeKillNova({x:x, y:y}),
             skillCd: (base)=>skillCdFrames(base),
             invuln: ()=>invulnFrames(),
-            companion: ()=>({ def: equippedCompanion(), state: companionState, beams: companionBeams.length }),
+            companion: ()=>({
+                def: equippedCompanion(), state: companionState,
+                beams: companionBeams.length, bolts: companionBolts.length,
+                bursts: companionBursts.length, crackles: companionCrackles.length,
+                flash: companionFlash ? companionFlash.life : 0
+            }),
             companionTick: ()=>updateCompanions(),
             equipCompanion: (id)=>{ equipShopItem('companion', id); return shopState.equipped.companion; },
             addCoins: (n)=>addCoins(n),
