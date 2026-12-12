@@ -126,34 +126,73 @@ canvas { display:block; background:#0a1418; touch-action:none; }
 #slowBtn.pressed { box-shadow:0 2px 0 #0a3a3a, 0 4px 10px black, 0 0 40px #80e0d0; }
 #upgradePanel, #achievementPanel, #weaponPanel, #settingsPanel, #rankPanel { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(5,15,18,0.92); backdrop-filter:blur(8px); z-index:100; display:none; flex-direction:column; align-items:center; justify-content:center; padding:20px; pointer-events:auto; }
 #weaponPanel { z-index:150; }
+    /* 屏幕暗角 + 冷色调：纯 CSS 叠层，不增加 canvas 绘制成本 */
+    #screenFx { position:fixed; inset:0; pointer-events:none; z-index:2; }
+    #vignette { position:absolute; inset:0; pointer-events:none;
+        background:
+            radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 42%, rgba(0,0,0,0.30) 82%, rgba(0,0,0,0.52) 100%),
+            radial-gradient(ellipse at 50% 120%, rgba(80,220,235,0.06), transparent 60%);
+        transition:opacity 0.3s; }
+    body.quality-low #vignette { opacity:0; }
+    body.quality-medium #vignette { opacity:0.7; }
+    body.quality-high #vignette { opacity:1; }
+    @media (max-width:820px){ #vignette { opacity:0.75; } }
+    /* 高画质给 canvas 加一点色彩层次（GPU 合成，几乎不吃帧率） */
+    #gameCanvas { transition:filter 0.25s; }
+    body.quality-high #gameCanvas { filter:saturate(1.10) contrast(1.05); }
 #settingsPanel { z-index:160; }
 #achievementPanel { z-index:560; }
 #upgradePanel.show, #achievementPanel.show, #weaponPanel.show, #settingsPanel.show, #rankPanel.show { display:flex; }
 .upgrade-title, .achievement-title, .weapon-title, .settings-title { font-size:clamp(1.3rem,5.5vw,2.2rem); color:#f5e56b; text-shadow:0 0 20px #f5e56b90, 0 4px 8px black; margin-bottom:6px; font-weight:bold; letter-spacing:2px; }
 .upgrade-subtitle, .achievement-subtitle, .weapon-subtitle, .settings-subtitle { font-size:clamp(0.85rem,3.2vw,1.1rem); color:#b0e0d6; margin-bottom:16px; text-shadow:0 2px 6px black; }
-.upgrade-cards { display:flex; flex-direction:column; gap:10px; width:100%; max-width:440px; }
+.upgrade-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; width:100%; max-width:880px; }
+    @media (max-width:820px){
+        .upgrade-cards { grid-template-columns:1fr; max-width:460px; gap:9px; }
+        .upgrade-card { grid-template-columns:46px minmax(0,1fr); gap:7px 10px; padding:10px 12px; min-height:104px; border-radius:14px; }
+        .upgrade-icon { width:46px; height:46px; font-size:1.8rem; border-radius:12px; }
+        .upgrade-name { font-size:1rem; }
+        .upgrade-desc { font-size:0.78rem; }
+    }
     .upgrade-route-hint { font-size:clamp(0.7rem,2.8vw,0.85rem); color:#7ed6df; margin:-10px 0 12px; letter-spacing:1px; text-shadow:0 2px 5px black; }
     .upgrade-route-hint b { color:#f5e56b; }
     .route-tag { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:20px; font-size:0.62rem; font-weight:bold; letter-spacing:1px;
         color:#0b1a1e; background:linear-gradient(135deg,#b6e86b,#f5e56b); box-shadow:0 0 10px #b6e86b70; vertical-align:middle; }
     .settings-extra { font-size:0.72rem; color:#7fc8bd; margin-right:8px; letter-spacing:1px; }
-.upgrade-card { background:linear-gradient(135deg,rgba(40,70,75,0.95),rgba(25,45,50,0.95)); border:2px solid #4a8a8a; border-radius:16px; padding:12px 16px; display:flex; align-items:center; gap:12px; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,0.5); }
-.upgrade-card:active { background:linear-gradient(135deg,rgba(60,100,105,0.95),rgba(40,70,75,0.95)); border-color:#7ed6df; transform:scale(0.98); }
-.upgrade-card.heavy-upgrade { border-color:#e8a020; background:linear-gradient(135deg,rgba(70,50,20,0.95),rgba(45,35,15,0.95)); }
-.upgrade-card.weapon-swap { border-color:#7ed6df; background:linear-gradient(135deg,rgba(30,60,80,0.95),rgba(20,40,60,0.95)); }
-.upgrade-card.rare-upgrade { border-color:#ff8030; background:linear-gradient(135deg,rgba(80,40,10,0.95),rgba(50,25,5,0.95)); box-shadow:0 0 25px #ff803060, 0 6px 16px rgba(0,0,0,0.5); animation: rarePulse 1.5s ease-in-out infinite; }
-.upgrade-card.rare-upgrade .upgrade-name { color:#ffb060; text-shadow:0 0 12px #ff8030, 0 1px 3px black; }
-.upgrade-card.rare-upgrade .upgrade-desc { color:#ffd0a0; }
-.upgrade-card.rare-upgrade .upgrade-icon { border-color:#ff8030; background:rgba(60,20,0,0.9); box-shadow:0 0 15px #ff803080; }
-@keyframes rarePulse {
-    0%, 100% { box-shadow:0 0 25px #ff803060, 0 6px 16px rgba(0,0,0,0.5); }
-    50% { box-shadow:0 0 40px #ff803090, 0 6px 16px rgba(0,0,0,0.5); }
-}
-.upgrade-icon { font-size:1.8rem; width:44px; height:44px; display:flex; align-items:center; justify-content:center; background:rgba(10,25,28,0.8); border-radius:12px; border:1px solid #4a8a8a; flex-shrink:0; }
-.upgrade-info { display:flex; flex-direction:column; gap:2px; flex:1; }
-.upgrade-name { font-size:clamp(0.95rem,3.8vw,1.15rem); color:#f5e56b; font-weight:bold; }
-.upgrade-card.heavy-upgrade .upgrade-name { color:#f5c842; }
-.upgrade-desc { font-size:clamp(0.7rem,2.8vw,0.85rem); color:#b0e0d6; line-height:1.25; }
+    /* 升级卡片：五档稀有度共用一套结构，靠 --rc 变量换色 */
+    .upgrade-card { position:relative; display:grid; grid-template-columns:56px minmax(0,1fr); grid-template-areas:"rarity rarity" "icon info" "foot foot";
+        gap:9px 12px; align-items:start; padding:12px 14px 12px; border-radius:16px; cursor:pointer; overflow:hidden;
+        min-height:132px; border:2px solid var(--rc,#5c8288); text-align:left;
+        background:linear-gradient(160deg,rgba(34,54,60,0.97),rgba(15,28,32,0.98)); box-shadow:0 8px 20px rgba(0,0,0,0.5); }
+    .upgrade-card::before { content:''; position:absolute; left:0; top:0; width:100%; height:3px; background:linear-gradient(90deg,var(--rc,#5c8288),transparent); opacity:0.95; }
+    .upgrade-card::after { content:''; position:absolute; right:-34px; top:-34px; width:130px; height:130px; border-radius:50%;
+        background:radial-gradient(circle,var(--rc,#5c8288),transparent 70%); opacity:0.18; pointer-events:none; }
+    .upgrade-card:hover { transform:translateY(-2px); border-color:var(--rc); box-shadow:0 12px 26px rgba(0,0,0,0.55), 0 0 22px -6px var(--rc); }
+    .upgrade-card:active { transform:scale(0.985); }
+    .upgrade-rarity { grid-area:rarity; justify-self:start; font-size:0.58rem; letter-spacing:2px; padding:2px 9px; border-radius:20px;
+        color:var(--rc,#9fb4b8); border:1px solid var(--rc,#5c8288); background:rgba(0,0,0,0.35); }
+    .upgrade-icon { grid-area:icon; font-size:2.1rem; width:56px; height:56px; display:flex; align-items:center; justify-content:center;
+        background:rgba(8,20,24,0.85); border-radius:14px; border:1px solid var(--rc,#4a8a8a); flex-shrink:0; box-shadow:0 0 16px -5px var(--rc,#4a8a8a) inset; }
+    .upgrade-info { grid-area:info; display:flex; flex-direction:column; gap:4px; min-width:0; padding-top:2px; }
+    .upgrade-name { font-size:clamp(0.98rem,3.4vw,1.12rem); color:#f5e56b; font-weight:bold; line-height:1.2; }
+    .upgrade-desc { font-size:clamp(0.7rem,2.6vw,0.84rem); color:#b6d6d0; line-height:1.4; }
+    .upgrade-foot { grid-area:foot; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .upgrade-foot:empty { display:none; }
+    .upgrade-card.r-common { --rc:#9fc0c6; }
+    .upgrade-card.r-rare { --rc:#54c8ff; }
+    .upgrade-card.r-epic { --rc:#b47bff; }
+    .upgrade-card.r-legend { --rc:#ffb03a; box-shadow:0 8px 20px rgba(0,0,0,0.5), 0 0 22px -6px #ffb03a; }
+    .upgrade-card.r-myth { --rc:#ff5f95; box-shadow:0 8px 20px rgba(0,0,0,0.5), 0 0 26px -4px #ff5f95; animation:mythGlow 2.4s ease-in-out infinite; }
+    .upgrade-card.r-epic .upgrade-name { color:#dcc4ff; }
+    .upgrade-card.r-legend .upgrade-name { color:#ffd27a; text-shadow:0 0 12px rgba(255,176,58,0.55); }
+    .upgrade-card.r-myth .upgrade-name { color:#ffa4c0; text-shadow:0 0 14px rgba(255,95,149,0.6); }
+    @keyframes mythGlow {
+        0%, 100% { box-shadow:0 8px 20px rgba(0,0,0,0.5), 0 0 24px -6px #ff5f95; }
+        50% { box-shadow:0 8px 20px rgba(0,0,0,0.5), 0 0 36px -2px #ff5f95; }
+    }
+    @keyframes rarePulse {
+        0%, 100% { box-shadow:0 0 25px #ff803060, 0 6px 16px rgba(0,0,0,0.5); }
+        50% { box-shadow:0 0 40px #ff803090, 0 6px 16px rgba(0,0,0,0.5); }
+    }
 .weapon-cards { display:flex; flex-direction:column; gap:8px; width:100%; max-width:480px; max-height:75vh; overflow-y:auto; padding-right:6px; }
 .weapon-cards::-webkit-scrollbar { width:6px; }
 .weapon-cards::-webkit-scrollbar-thumb { background:#4a8a8a; border-radius:3px; }
@@ -1729,6 +1768,7 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
 <div id="errorBox"></div>
 <div id="gameContainer">
     <canvas id="gameCanvas"></canvas>
+    <div id="screenFx" aria-hidden="true"><div id="vignette"></div></div>
 
     <div id="fpsDisplay">FPS: --</div>
 
@@ -2302,6 +2342,9 @@ const Settings = (function(){
         }
         const fpsEl = document.getElementById('fpsDisplay');
         if(fpsEl) fpsEl.classList.toggle('show', current.showFPS);
+        // 画质档位同步到 body，Css 叠层（暗角等）按档位开关
+        document.body.classList.remove('quality-low', 'quality-medium', 'quality-high');
+        document.body.classList.add('quality-' + (current.quality || 'high'));
         if(typeof window !== 'undefined') window._cameraSmooth = current.cameraSmooth;
     }
     return { load, save, reset, get, set, defaults, applyToGlobals, getCurrent: ()=>({...current}) };
@@ -2941,6 +2984,19 @@ const I18N = (function(){
             u_knockback:'强力击退', ud_knockback:'击退敌人 +40',
             u_heavy_bane:'破甲', ud_heavy_bane:'对重型单位 +1 伤害',
             u_flame_enchant:'火焰附魔', ud_flame_enchant:'攻击附加 30% 火焰伤害 + 灼烧 3 秒（稀有）',
+            u_armor:'铁皮护甲', ud_armor:'受到的每次伤害 -1（最低 1）',
+            u_regen:'自愈组织', ud_regen:'每秒回复 1 点生命',
+            u_coin_bonus:'贪婪之手', ud_coin_bonus:'金币获取 +35%',
+            u_dodge:'残影步', ud_dodge:'18% 概率完全闪避伤害（上限 60%）',
+            u_thorns:'荆棘之甲', ud_thorns:'近身受击时反弹 2 点伤害',
+            u_chain_kill:'连锁收割', ud_chain_kill:'击杀时电击附近 1 个敌人',
+            u_aura_slow:'霜寒领域', ud_aura_slow:'周围敌人持续减速',
+            u_aura_burn:'灼热光环', ud_aura_burn:'每秒灼烧周围敌人',
+            u_explode_kill:'爆裂之核', ud_explode_kill:'击杀时引发小范围爆炸',
+            u_immortal_cd:'不屈意志', ud_immortal_cd:'大招冷却 -30%（最低 40%）',
+            u_extra_life:'替身符', ud_extra_life:'致命伤时复活一次并回复 40% 生命',
+            u_overload:'超载', ud_overload:'伤害 +2、攻速 +15%、移速 +10%，但受到的伤害 +20%',
+            rCommon:'普通', rRare:'稀有', rEpic:'史诗', rLegend:'传说', rMyth:'神话',
             a_first_blood:'初次击杀', ad_first_blood:'击败第一个敌人',
             a_codex_5:'初见名录', ad_codex_5:'图鉴收录 5 种怪物',
             a_codex_12:'荒野博物志', ad_codex_12:'图鉴收录 12 种怪物',
@@ -3153,6 +3209,19 @@ const I18N = (function(){
             u_knockback:'Heavy Knockback', ud_knockback:'Knockback +40',
             u_heavy_bane:'Armor Break', ud_heavy_bane:'+1 damage to heavy units',
             u_flame_enchant:'Flame Enchant', ud_flame_enchant:'Attacks add 30% fire damage + 3s burn (rare)',
+            u_armor:'Iron Plating', ud_armor:'Each hit taken -1 damage (min 1)',
+            u_regen:'Regeneration', ud_regen:'Restore 1 HP per second',
+            u_coin_bonus:'Greedy Hands', ud_coin_bonus:'Coin gain +35%',
+            u_dodge:'Afterimage', ud_dodge:'18% chance to dodge damage (cap 60%)',
+            u_thorns:'Thorn Mail', ud_thorns:'Reflect 2 damage when hit in melee',
+            u_chain_kill:'Chain Harvest', ud_chain_kill:'Kills zap 1 nearby enemy',
+            u_aura_slow:'Frost Field', ud_aura_slow:'Nearby enemies are slowed',
+            u_aura_burn:'Searing Aura', ud_aura_burn:'Burn nearby enemies each second',
+            u_explode_kill:'Volatile Core', ud_explode_kill:'Kills trigger a small blast',
+            u_immortal_cd:'Indomitable', ud_immortal_cd:'Ultimate cooldown -30% (min 40%)',
+            u_extra_life:'Ward Talisman', ud_extra_life:'Survive a lethal hit once, restore 40% HP',
+            u_overload:'Overload', ud_overload:'Damage +2, attack speed +15%, move +10%, damage taken +20%',
+            rCommon:'Common', rRare:'Rare', rEpic:'Epic', rLegend:'Legendary', rMyth:'Mythic',
             a_first_blood:'First Blood', ad_first_blood:'Defeat your first enemy',
             a_codex_5:'First Entries', ad_codex_5:'Record 5 monster types in the codex',
             a_codex_12:'Wilderness Naturalist', ad_codex_12:'Record 12 monster types in the codex',
@@ -4435,6 +4504,7 @@ const I18N = (function(){
 // 挑战模式与背景音乐等新增文案，统一放在独立表里，避免改动原语言包结构
 const EXTRA_I18N = {
     zh: {
+        extraLifeSave:'替身符发动！',
         menuChallenge:'挑战模式', menuChallengeSub:'CHALLENGE MODE',
         chlTitle:'🎯 挑战模式', chlSubtitle:'六种独立规则，挑战成功赢取金币与最佳记录',
         chlRecordHint:'挑战成功可赢得金币，并记录最佳成绩',
@@ -4463,6 +4533,7 @@ const EXTRA_I18N = {
         routeLabel:'路线', routeFree:'自由', routeBurst:'爆发', routeSurvive:'生存', routeSpeed:'疾风', routeRec:'推荐'
     },
     en: {
+        extraLifeSave:'TALISMAN SAVED YOU!',
         menuChallenge:'CHALLENGE', menuChallengeSub:'CHALLENGE MODE',
         chlTitle:'🎯 CHALLENGE MODE', chlSubtitle:'Six independent rules. Win coins and set your best records.',
         chlRecordHint:'Win a challenge to earn coins and record your best.',
@@ -5940,7 +6011,8 @@ window.addEventListener('unhandledrejection', function(e){
     function onEnemyKilled(e){
         kills++;
         if(typeof recordCodexKill === 'function') recordCodexKill(e);
-        if(!isDemoMode && gameStarted && !gameOver) addCoins(1);
+        if(typeof upgradeKillNova === 'function' && e) upgradeKillNova(e);
+        if(!isDemoMode && gameStarted && !gameOver) addCoins(Math.max(1, Math.round(1 * (player.coinBonus || 1))));
         if(challengeMode && !challengeFinished && !gameOver && challengeId === 'bounty' && e && e.isBounty){
             challengeBountyKills++;
             challengeBountyBonus += 10;
@@ -5997,28 +6069,61 @@ window.addEventListener('unhandledrejection', function(e){
     const ENEMY_TYPE_LIST = Object.keys(ENEMY_TYPES);
 
     // ========== 升级池 ==========
+    // rarity: common 普通 / rare 稀有 / epic 史诗 / legend 传说 / myth 神话
+    // 抽取权重按稀有度递减，路线预设再在稀有度之上做一层倾斜。
+    // 权重按「每个条目」计算，所以要先考虑各档条目数（12/6/3/2/1），
+    // 让单张卡的稀有度分布大致落在 普通 62% / 稀有 24% / 史诗 9% / 传说 4% / 神话 1%
+    const UPGRADE_RARITY = {
+        common: { key:'rCommon', weight:52, order:0 },
+        rare:   { key:'rRare',   weight:40, order:1 },
+        epic:   { key:'rEpic',   weight:30, order:2 },
+        legend: { key:'rLegend', weight:20, order:3 },
+        myth:   { key:'rMyth',   weight:10, order:4 }
+    };
     const UPGRADE_POOL = [
-        {id:'swap_weapon', icon:'🔄', name:'换武器', desc:'切换到其他武器', apply:()=>{}, isWeaponSwap:true},
-        {id:'sword_damage',icon:'⚔️',name:'利刃打磨',desc:'武器伤害 +1',apply:()=>{player.damageMultiplier+=1;}},
-        {id:'sword_range',icon:'📏',name:'长武器精通',desc:'攻击范围 +15',apply:()=>{player.rangeBonus=(player.rangeBonus||0)+15;}},
-        {id:'sword_arc',icon:'🌊',name:'横扫千军',desc:'挥砍弧度 +15%',apply:()=>{player.arcBonus=(player.arcBonus||1)*1.15;}},
-        {id:'attack_speed',icon:'⚡',name:'迅捷攻击',desc:'攻击冷却 -12%',apply:()=>{player.attackSpeedMult=(player.attackSpeedMult||1)/0.88;}},
-        {id:'move_speed',icon:'👟',name:'疾风步',desc:'移动速度 +12%',apply:()=>{player.speedMultiplier*=1.12;}},
-        {id:'max_health',icon:'❤️',name:'强健体魄',desc:'最大生命 +2 并回复 2',apply:()=>{player.maxHealth+=2;player.health=Math.min(player.maxHealth,player.health+2);}},
-        {id:'exp_boost',icon:'📖',name:'智慧之光',desc:'经验 +25%',apply:()=>{player.expMultiplier*=1.25;}},
-        {id:'lifesteal',icon:'🩸',name:'嗜血',desc:'击杀 20% 概率回复 1',apply:()=>{player.lifesteal=Math.min(1,player.lifesteal+0.2);}},
-        {id:'knockback',icon:'💨',name:'强力击退',desc:'击退敌人 +40',apply:()=>{player.knockback+=40;}},
-        {id:'heavy_bane',icon:'🪓',name:'破甲',desc:'对重型单位 +1 伤害',apply:()=>{player.heavyBonus+=1;updateHeavyBonusDisplay();},isHeavy:true},
-        {id:'flame_enchant', icon:'🔥', name:'火焰附魔', desc:'攻击附加 30% 火焰伤害 + 灼烧 3 秒（稀有）', apply:()=>{ player.flameEnchant = (player.flameEnchant||0) + 1; updateFlameBadge(); AudioEngine.play('flame_enchant'); }, isRare:true}
+        // —— 普通 ——
+        {id:'swap_weapon', icon:'🔄', rarity:'common', apply:()=>{}, isWeaponSwap:true},
+        {id:'sword_damage',icon:'⚔️',rarity:'common',apply:()=>{player.damageMultiplier+=1;}},
+        {id:'sword_range',icon:'📏',rarity:'common',apply:()=>{player.rangeBonus=(player.rangeBonus||0)+15;}},
+        {id:'sword_arc',icon:'🌊',rarity:'common',apply:()=>{player.arcBonus=(player.arcBonus||1)*1.15;}},
+        {id:'attack_speed',icon:'⚡',rarity:'common',apply:()=>{player.attackSpeedMult=(player.attackSpeedMult||1)/0.88;}},
+        {id:'move_speed',icon:'👟',rarity:'common',apply:()=>{player.speedMultiplier*=1.12;}},
+        {id:'max_health',icon:'❤️',rarity:'common',apply:()=>{player.maxHealth+=2;player.health=Math.min(player.maxHealth,player.health+2);}},
+        {id:'exp_boost',icon:'📖',rarity:'common',apply:()=>{player.expMultiplier*=1.25;}},
+        {id:'knockback',icon:'💨',rarity:'common',apply:()=>{player.knockback+=40;}},
+        {id:'armor',icon:'🛡️',rarity:'common',apply:()=>{player.armor=(player.armor||0)+1;}},
+        {id:'regen',icon:'🌿',rarity:'common',apply:()=>{player.regenRate=(player.regenRate||0)+1;}},
+        {id:'coin_bonus',icon:'🪙',rarity:'common',apply:()=>{player.coinBonus=(player.coinBonus||1)+0.35;}},
+        // —— 稀有 ——
+        {id:'lifesteal',icon:'🩸',rarity:'rare',apply:()=>{player.lifesteal=Math.min(1,player.lifesteal+0.2);}},
+        {id:'heavy_bane',icon:'🪓',rarity:'rare',apply:()=>{player.heavyBonus+=1;updateHeavyBonusDisplay();}},
+        {id:'flame_enchant',icon:'🔥',rarity:'rare',apply:()=>{ player.flameEnchant = (player.flameEnchant||0) + 1; updateFlameBadge(); AudioEngine.play('flame_enchant'); }},
+        {id:'dodge',icon:'🌫️',rarity:'rare',apply:()=>{player.dodgeChance=Math.min(0.6,(player.dodgeChance||0)+0.18);}},
+        {id:'thorns',icon:'🌵',rarity:'rare',apply:()=>{player.thorns=(player.thorns||0)+2;}},
+        {id:'chain_kill',icon:'⚡',rarity:'rare',apply:()=>{player.chainKill=(player.chainKill||0)+1;}},
+        // —— 史诗 ——
+        {id:'aura_slow',icon:'❄️',rarity:'epic',apply:()=>{player.chillAura=(player.chillAura||0)+0.16;}},
+        {id:'aura_burn',icon:'🔆',rarity:'epic',apply:()=>{player.burnAura=(player.burnAura||0)+0.8;}},
+        {id:'explode_kill',icon:'💥',rarity:'epic',apply:()=>{player.killBlast=(player.killBlast||0)+1;}},
+        // —— 传说 ——
+        {id:'immortal_cd',icon:'🌟',rarity:'legend',apply:()=>{player.immortalCdMult=Math.max(0.4,(player.immortalCdMult||1)*0.7);}},
+        {id:'extra_life',icon:'💎',rarity:'legend',apply:()=>{player.extraLives=(player.extraLives||0)+1;}},
+        // —— 神话 ——
+        {id:'overload',icon:'☄️',rarity:'myth',apply:()=>{
+            player.damageMultiplier += 2;
+            player.attackSpeedMult = (player.attackSpeedMult||1)/0.85;
+            player.speedMultiplier *= 1.10;
+            player.damageTakenMult = (player.damageTakenMult||1)*1.2;
+        }}
     ];
 
     // ========== 升级路线预设 ==========
     // 只改变升级卡池的抽取权重，不锁定选择：自由=均等，其余按流派倾斜。
     const UPGRADE_ROUTES = {
         free:    { icon:'🎲', weight:{} },
-        burst:   { icon:'⚔️', weight:{ sword_damage:3.0, attack_speed:2.4, sword_arc:2.2, flame_enchant:2.6, sword_range:1.5, heavy_bane:1.4 } },
-        survive: { icon:'🛡️', weight:{ max_health:3.0, lifesteal:2.6, knockback:2.2, move_speed:1.8, exp_boost:1.2 } },
-        speed:   { icon:'💨', weight:{ attack_speed:3.0, move_speed:2.6, exp_boost:2.0, sword_range:1.6, sword_arc:1.4 } }
+        burst:   { icon:'⚔️', weight:{ sword_damage:3.0, attack_speed:2.4, sword_arc:2.2, flame_enchant:2.6, sword_range:1.5, heavy_bane:1.4, explode_kill:1.8, overload:1.6, aura_burn:1.4 } },
+        survive: { icon:'🛡️', weight:{ max_health:3.0, lifesteal:2.6, knockback:2.2, move_speed:1.8, exp_boost:1.2, armor:2.4, regen:2.2, extra_life:1.8, dodge:1.7, thorns:1.5 } },
+        speed:   { icon:'💨', weight:{ attack_speed:3.0, move_speed:2.6, exp_boost:2.0, sword_range:1.6, sword_arc:1.4, dodge:1.6, aura_slow:1.3 } }
     };
     const UPGRADE_ROUTE_ORDER = ['free','burst','survive','speed'];
     function currentUpgradeRoute(){
@@ -6034,23 +6139,45 @@ window.addEventListener('unhandledrejection', function(e){
         const key = currentUpgradeRoute();
         return xt('route' + key.charAt(0).toUpperCase() + key.slice(1));
     }
-    // 按路线权重抽 n 张不重复卡牌（权重越低越难出现，不会彻底绝迹）
+    // 按「稀有度权重 × 路线权重」抽 n 张不重复卡牌
+    // 稀有度权重保证神话很罕见、普通常见；路线权重让流派更聚焦。
+    // 连续 4 次都只抽到普通，下一次强制给一张稀有及以上，避免脸黑到底。
+    let upgradePickCount = 0;
+    let upgradeCommonStreak = 0;
+    function upgradeWeightOf(u){
+        const base = (UPGRADE_RARITY[u.rarity] || UPGRADE_RARITY.common).weight;
+        return Math.max(0.05, base * routeWeightFor(u.id));
+    }
+    function upgradeOrderOf(u){
+        return (UPGRADE_RARITY[u.rarity] || UPGRADE_RARITY.common).order;
+    }
     function pickRouteUpgrades(n){
-        const bag = UPGRADE_POOL.filter(u => !u.isRare)
-            .map(u => ({ item:u, w: Math.max(0.05, routeWeightFor(u.id)) }));
+        upgradePickCount++;
+        const guaranteeHigh = (upgradeCommonStreak >= 4);
+        const bag = UPGRADE_POOL.map(u => ({ item:u, w: upgradeWeightOf(u) }));
         const picked = [];
         while(picked.length < n && bag.length){
+            let pool = bag;
+            if(guaranteeHigh && picked.length === 0){
+                const high = bag.filter(b => upgradeOrderOf(b.item) >= 1);
+                if(high.length) pool = high;
+            }
             let total = 0;
-            for(const b of bag) total += b.w;
+            for(const b of pool) total += b.w;
             let roll = Math.random() * total;
-            let idx = bag.length - 1;
-            for(let i=0;i<bag.length;i++){
-                roll -= bag[i].w;
+            let idx = pool.length - 1;
+            for(let i=0;i<pool.length;i++){
+                roll -= pool[i].w;
                 if(roll <= 0){ idx = i; break; }
             }
-            picked.push(bag[idx].item);
-            bag.splice(idx, 1);
+            const chosen = pool[idx].item;
+            picked.push(chosen);
+            const rm = bag.findIndex(b => b.item === chosen);
+            if(rm >= 0) bag.splice(rm, 1);
         }
+        // 记录这次三张里最高稀有度：只要有一张稀有以上就清零连黑计数
+        const bestOrder = picked.reduce((m, u) => Math.max(m, upgradeOrderOf(u)), 0);
+        upgradeCommonStreak = bestOrder >= 1 ? 0 : upgradeCommonStreak + 1;
         return picked;
     }
 
@@ -6441,7 +6568,7 @@ window.addEventListener('unhandledrejection', function(e){
 
     // ========== 初始化 ==========
     function initGame() {
-        player = { x:WORLD_WIDTH/2, y:WORLD_HEIGHT/2, health:6, maxHealth:6, facing:0, swordAngle:0, bodyTilt:0, level:1, exp:0, expToNext:4, damageMultiplier:1, speedMultiplier:1.0, expMultiplier:1.15, lifesteal:0, knockback:0, heavyBonus:0, invulnTimer:0, weaponId:'greatsword', rangeBonus:0, arcBonus:1, attackSpeedMult:1, flameFuel:70, flameMaxFuel:70, isFlaming:false, flameTick:0, immortalActive:false, immortalTimer:0, immortalCooldown:0, immortalTick:0, flameEnchant:0, thrustCooldown:0, thrustActive:false, thrustTimer:0, thrustDir:{x:1,y:0}, thrustHitEnemies:null, whirlwindCooldown:0, whirlwindActive:false, whirlwindTimer:0, blinkCooldown:0, shieldCooldown:0, shieldActive:false, shieldTimer:0, slowCooldown:0, slowActive:false, slowTimer:0 };
+        player = { x:WORLD_WIDTH/2, y:WORLD_HEIGHT/2, health:6, maxHealth:6, facing:0, swordAngle:0, bodyTilt:0, level:1, exp:0, expToNext:4, damageMultiplier:1, speedMultiplier:1.0, expMultiplier:1.15, lifesteal:0, knockback:0, heavyBonus:0, invulnTimer:0, weaponId:'greatsword', rangeBonus:0, arcBonus:1, attackSpeedMult:1, flameFuel:70, flameMaxFuel:70, isFlaming:false, flameTick:0, immortalActive:false, immortalTimer:0, immortalCooldown:0, immortalTick:0, flameEnchant:0, thrustCooldown:0, thrustActive:false, thrustTimer:0, thrustDir:{x:1,y:0}, thrustHitEnemies:null, whirlwindCooldown:0, whirlwindActive:false, whirlwindTimer:0, blinkCooldown:0, shieldCooldown:0, shieldActive:false, shieldTimer:0, slowCooldown:0, slowActive:false, slowTimer:0, armor:0, regenRate:0, regenTimer:0, coinBonus:1, dodgeChance:0, thorns:0, chainKill:0, chillAura:0, burnAura:0, burnAuraTimer:0, killBlast:0, immortalCdMult:1, extraLives:0, damageTakenMult:1 };
         const diff = Settings.get('difficulty');
         if(diff === 'easy'){ player.health = 10; player.maxHealth = 10; }
         else if(diff === 'hard'){ player.health = 4; player.maxHealth = 4; }
@@ -6455,6 +6582,8 @@ window.addEventListener('unhandledrejection', function(e){
         challengeFinished = false;
         challengeElapsed = 0;
         challengeDamageTaken = 0;
+        upgradePickCount = 0;
+        upgradeCommonStreak = 0;
         challengeKillGoal = 0;
         challengeBossIndex = 0;
         challengeBossActive = false;
@@ -7229,6 +7358,8 @@ window.addEventListener('unhandledrejection', function(e){
         challengeFinished = false;
         challengeElapsed = 0;
         challengeDamageTaken = 0;
+        upgradePickCount = 0;
+        upgradeCommonStreak = 0;
         challengeBossIndex = 0;
         challengeBossActive = false;
         challengeBossPending = false;
@@ -8645,7 +8776,7 @@ window.addEventListener('unhandledrejection', function(e){
     function targetRenderDpr(){
         const quality = Settings.get('quality');
         const base = Math.min(window.devicePixelRatio || 1, quality === 'low' ? 1 : (quality === 'medium' ? 1.5 : 2));
-        const pixelBudget = quality === 'low' ? 1100000 : (quality === 'medium' ? 2000000 : 3400000);
+        const pixelBudget = quality === 'low' ? 1100000 : (quality === 'medium' ? 2400000 : 4200000);
         const area = Math.max(1, window.innerWidth * window.innerHeight);
         const budgetDpr = Math.sqrt(pixelBudget / area);
         // 4K / 5K 屏允许低画质适度降采样（CSS 拉伸回全屏），避免仍按 1:1 渲染 800 万像素
@@ -9516,14 +9647,9 @@ window.addEventListener('unhandledrejection', function(e){
             if(dp<r && player.health>0 && !gameOver && player.invulnTimer<=0){
                 let edmg = type.explosionDamage;
                 if(storyMode) edmg = Math.max(1, Math.ceil(edmg * storyEnemyDmgScale));
-                if(player.immortalActive) edmg = Math.max(0, Math.floor(edmg * 0.1));
+                edmg = applyPlayerDamage(edmg);
                 if(storyMode) storyDamageTaken += edmg;
-                player.health -= edmg;
-                noHitTimer = 0;
-                player.invulnTimer = PLAYER_INVULN_FRAMES;
-                updateHUD();
-                if(edmg > 0){ if(!isDemoMode) AudioEngine.play('player_hurt'); hapticHurt(); spawnFloatText(player.x, player.y-30, '-'+edmg, 255, 50, 50, 24); triggerShake(15,15); }
-                if(player.health<=0){ player.health = 0; gameOver = true; updateHUD(); spawnParticles(player.x, player.y, 25, 255, 120, 120, 5, 6, 50, 0); spawnShockRing(player.x, player.y, 200, 255, 60, 60, 30, 5); showDeathScreen(); }
+                resolvePlayerHurt(edmg);
             }
             for(let j=enemies.length-1;j>=0;j--){
                 const other = enemies[j];
@@ -9541,10 +9667,161 @@ window.addEventListener('unhandledrejection', function(e){
         }
     }
 
+    // ========== 光环 / 再生 ==========
+    // 霜寒领域每帧刷新标记，离开范围自然恢复；灼热光环每 0.5 秒烧一次。
+    function updatePlayerAuras(){
+        if(player.chillAura > 0){
+            for(const e of enemies){
+                if(Math.hypot(e.x - player.x, e.y - player.y) < 150) e.chillFrames = 8;
+            }
+        }
+        if(player.burnAura > 0){
+            player.burnAuraTimer = (player.burnAuraTimer || 0) + 1;
+            if(player.burnAuraTimer >= 30){
+                player.burnAuraTimer = 0;
+                const bdmg = player.burnAura * 0.5;
+                for(let i=enemies.length-1;i>=0;i--){
+                    const e = enemies[i];
+                    if(Math.hypot(e.x - player.x, e.y - player.y) < 130){
+                        e.health -= bdmg;
+                        e.hitFlash = 6;
+                        if(e.health <= 0){
+                            const ev = e.type.expValue || 1;
+                            enemyDeathExplosion(e);
+                            enemies.splice(i, 1);
+                            onEnemyKilled(e);
+                            player.exp += Math.floor(ev * player.expMultiplier);
+                            checkLevelUp();
+                        }
+                    }
+                }
+            }
+        }
+        if(player.regenRate > 0 && player.health > 0 && player.health < player.maxHealth){
+            player.regenTimer = (player.regenTimer || 0) + 1;
+            if(player.regenTimer >= 60){
+                player.regenTimer = 0;
+                player.health = Math.min(player.maxHealth, player.health + player.regenRate);
+                updateHUD();
+                spawnFloatText(player.x, player.y - 34, '+' + player.regenRate, 130, 240, 150, 16);
+            }
+        }
+    }
+
+    // ========== 受伤 / 死亡统一入口 ==========
+    // 所有对玩家扣血的路径都走这里：护甲 → 闪避 → 受伤倍率 → 扣血 → 是否致死。
+    function applyPlayerDamage(raw){
+        if(player.health <= 0 || gameOver) return 0;
+        let dmg = Number(raw) || 0;
+        if(dmg <= 0) return 0;
+        if(player.immortalActive) dmg = dmg * 0.1;
+        if(player.armor > 0) dmg = Math.max(1, dmg - player.armor);
+        if(player.dodgeChance > 0 && Math.random() < player.dodgeChance){
+            spawnFloatText(player.x, player.y - 30, 'DODGE', 160, 240, 255, 20);
+            player.invulnTimer = Math.max(player.invulnTimer, 12);
+            return 0;
+        }
+        if(player.damageTakenMult && player.damageTakenMult !== 1){
+            dmg = dmg * player.damageTakenMult;
+        }
+        dmg = Math.round(dmg * 10) / 10;
+        if(dmg <= 0) return 0;
+        player.health -= dmg;
+        return dmg;
+    }
+    // 扣血之后统一收尾：还有血就继续，血空了先看替身符，再判死亡。
+    function resolvePlayerHurt(dmg){
+        if(dmg > 0){
+            noHitTimer = 0;
+            player.invulnTimer = PLAYER_INVULN_FRAMES;
+            updateHUD();
+            if(!isDemoMode) AudioEngine.play('player_hurt');
+            hapticHurt();
+            spawnFloatText(player.x, player.y - 30, '-' + (Number.isInteger(dmg) ? dmg : dmg.toFixed(1)), 255, 50, 50, 24);
+            triggerShake(15, 15);
+        }
+        if(player.health > 0) return false;
+        if(player.extraLives > 0){
+            player.extraLives--;
+            player.health = Math.max(1, Math.round(player.maxHealth * 0.4));
+            player.invulnTimer = Math.max(player.invulnTimer, 90);
+            spawnShockRing(player.x, player.y, 260, 120, 220, 255, 30, 5);
+            spawnParticles(player.x, player.y, 30, 140, 220, 255, 6, 6, 50, 0);
+            spawnFloatText(player.x, player.y - 44, xt('extraLifeSave'), 140, 220, 255, 26);
+            triggerShake(18, 20);
+            updateHUD();
+            return false;
+        }
+        player.health = 0;
+        gameOver = true;
+        updateHUD();
+        spawnParticles(player.x, player.y, 25, 255, 120, 120, 5, 6, 50, 0);
+        spawnShockRing(player.x, player.y, 200, 255, 60, 60, 30, 5);
+        showDeathScreen();
+        return true;
+    }
+
+    // ========== 击杀联动（连锁 / 爆裂） ==========
+    // 只在击杀点附近做二次伤害，递归深度限制 3 层，避免成片连锁时爆栈。
+    let killNovaDepth = 0;
+    function upgradeKillNova(src){
+        if(!src || killNovaDepth >= 3) return;
+        const cx = src.x, cy = src.y;
+        if(typeof cx !== 'number' || typeof cy !== 'number') return;
+        killNovaDepth++;
+        if(player.killBlast > 0){
+            const r = 52 + Math.min(48, (player.killBlast - 1) * 12);
+            const bdmg = 1 + player.killBlast;
+            spawnShockRing(cx, cy, r, 255, 180, 90, 20, 3);
+            spawnParticles(cx, cy, 10, 255, 170, 80, 4, 4, 26, 0);
+            // 用快照遍历：连锁/爆裂会在遍历中触发二次击杀，直接按索引走会取到已被移除的敌人
+            const targets = enemies.slice();
+            for(const o of targets){
+                if(!o || enemies.indexOf(o) < 0) continue;
+                if(Math.hypot(o.x-cx, o.y-cy) < r){
+                    o.health -= bdmg;
+                    o.hitFlash = 8;
+                    if(o.health <= 0){
+                        enemyDeathExplosion(o);
+                        const oi = enemies.indexOf(o);
+                        if(oi >= 0) enemies.splice(oi, 1);
+                        onEnemyKilled(o);
+                        player.exp += Math.floor((o.type.expValue || 1) * player.expMultiplier);
+                        checkLevelUp();
+                    }
+                }
+            }
+        }
+        if(player.chainKill > 0){
+            let target = null, bestD = 1e9;
+            for(const o of enemies){
+                const d = Math.hypot(o.x-cx, o.y-cy);
+                if(d < 240 && d < bestD){ bestD = d; target = o; }
+            }
+            if(target){
+                const cdmg = 2 * player.chainKill;
+                target.health -= cdmg;
+                target.hitFlash = 8;
+                spawnShockRing(target.x, target.y, 40, 150, 220, 255, 12, 2);
+                spawnFloatText(target.x, target.y - 24, '-' + cdmg, 150, 220, 255, 18);
+                if(target.health <= 0){
+                    const tx = target.x, ty = target.y, tv = target.type.expValue || 1;
+                    enemyDeathExplosion(target);
+                    const ti = enemies.indexOf(target);
+                    if(ti >= 0) enemies.splice(ti, 1);
+                    onEnemyKilled(target);
+                    player.exp += Math.floor(tv * player.expMultiplier);
+                    checkLevelUp();
+                }
+            }
+        }
+        killNovaDepth--;
+    }
+
     // ========== 升级 ==========
     // AI 托管时自动选择升级，避免升级面板暂停并把 AI 卡死
     function autoPickAIUpgrade(){
-        const normalPool = UPGRADE_POOL.filter(u => !u.isRare && !u.isWeaponSwap);
+        const normalPool = UPGRADE_POOL.filter(u => !u.isWeaponSwap && u.rarity !== 'myth');
         if(!normalPool.length) return null;
         const hpPct = player.health / Math.max(1, player.maxHealth);
         const weaponId = player.weaponId;
@@ -9564,9 +9841,10 @@ window.addEventListener('unhandledrejection', function(e){
         } else {
             order = ['sword_damage','attack_speed','sword_range','sword_arc','move_speed','max_health','lifesteal','exp_boost','knockback','heavy_bane'];
         }
+        order = order.concat(['armor','regen','extra_life','dodge','thorns','chain_kill','explode_kill','aura_slow','aura_burn','coin_bonus','immortal_cd','overload']);
         const candidates = [...normalPool].sort(()=>Math.random()-0.5).slice(0, 3);
         if(player.flameEnchant < 2 && Math.random() < (isRanged ? 0.2 : 0.12)){
-            const rare = UPGRADE_POOL.find(u => u.isRare);
+            const rare = UPGRADE_POOL.find(u => u.rarity === 'epic' || u.rarity === 'legend');
             if(rare) candidates.push(rare);
         }
         let best = candidates[0], bestScore = -Infinity;
@@ -9611,8 +9889,8 @@ window.addEventListener('unhandledrejection', function(e){
         triggerShake(10,20);
         updateExpBar();
         if(isDemoMode){
-            const normalPool = UPGRADE_POOL.filter(u => !u.isRare && !u.isWeaponSwap);
-            const rarePool = UPGRADE_POOL.filter(u => u.isRare);
+            const normalPool = UPGRADE_POOL.filter(u => !u.isWeaponSwap && u.rarity !== 'myth');
+            const rarePool = UPGRADE_POOL.filter(u => u.rarity === 'rare');
             let choices = [...normalPool].sort(()=>Math.random()-0.5).slice(0,2);
             if (rarePool.length > 0 && Math.random() < 0.15) {
                 choices.push(rarePool[Math.floor(Math.random() * rarePool.length)]);
@@ -9642,12 +9920,12 @@ window.addEventListener('unhandledrejection', function(e){
     }
     function showUpgradeSelection(){
         isPaused = true;
-        const rarePool = UPGRADE_POOL.filter(u => u.isRare);
         const choices = pickRouteUpgrades(3);
-        if (rarePool.length > 0 && Math.random() < 0.15) {
-            choices[2] = rarePool[Math.floor(Math.random() * rarePool.length)];
-        }
-        choices.sort(()=>Math.random()-0.5);
+        choices.sort((a,b)=>{
+            const oa = (UPGRADE_RARITY[a.rarity]||UPGRADE_RARITY.common).order;
+            const ob = (UPGRADE_RARITY[b.rarity]||UPGRADE_RARITY.common).order;
+            return ob - oa;   // 稀有度高的一律靠前，避免神话卡被塞在角落
+        });
         if(upgradeRouteHint){
             upgradeRouteHint.innerHTML = `${xt('routeLabel')} · <b>${routeLabelText()}</b>`;
         }
@@ -9655,11 +9933,15 @@ window.addEventListener('unhandledrejection', function(e){
         upgradeCards.innerHTML = '';
         choices.forEach(choice=>{
             const card = document.createElement('div');
-            card.className = 'upgrade-card'+(choice.isHeavy?' heavy-upgrade':'')+(choice.isWeaponSwap?' weapon-swap':'')+(choice.isRare?' rare-upgrade':'');
-            const recTag = (!choice.isRare && routeWeightFor(choice.id) >= 1.8) ? `<span class="route-tag">${xt('routeRec')}</span>` : '';
-            card.innerHTML = `<div class="upgrade-icon">${choice.icon}</div>
-                <div class="upgrade-info"><div class="upgrade-name">${I18N.t('u_'+choice.id)}${recTag}</div>
-                <div class="upgrade-desc">${I18N.t('ud_'+choice.id)}</div></div>`;
+            const rar = UPGRADE_RARITY[choice.rarity] || UPGRADE_RARITY.common;
+            card.className = 'upgrade-card r-' + choice.rarity + (choice.isWeaponSwap ? ' weapon-swap' : '');
+            card.dataset.upgrade = choice.id;
+            const recTag = (!choice.isWeaponSwap && routeWeightFor(choice.id) >= 1.8) ? `<span class="route-tag">${xt('routeRec')}</span>` : '';
+            card.innerHTML = `<div class="upgrade-rarity">${I18N.t(rar.key)}</div>
+                <div class="upgrade-icon">${choice.icon}</div>
+                <div class="upgrade-info"><div class="upgrade-name">${I18N.t('u_'+choice.id)}</div>
+                <div class="upgrade-desc">${I18N.t('ud_'+choice.id)}</div></div>
+                <div class="upgrade-foot">${recTag}</div>`;
             const handler = (ev)=>{ ev.preventDefault(); ev.stopPropagation();
                 AudioEngine.play('button_click');
                 if(choice.isWeaponSwap){ if(upgradePanel) upgradePanel.classList.remove('show'); showWeaponSelection(true); return; }
@@ -9685,7 +9967,7 @@ window.addEventListener('unhandledrejection', function(e){
         if(!isDemoMode) AudioEngine.play('immortal_start');
         player.immortalActive = true;
         player.immortalTimer = IMMORTAL_DURATION;
-        player.immortalCooldown = IMMORTAL_COOLDOWN;
+        player.immortalCooldown = Math.round(IMMORTAL_COOLDOWN * (player.immortalCdMult || 1));
         player.immortalTick = 0;
         player.invulnTimer = Math.max(player.invulnTimer, 60);
         if(immortalBtn){ immortalBtn.classList.add('active'); immortalBtn.classList.remove('ready'); }
@@ -10701,21 +10983,13 @@ window.addEventListener('unhandledrejection', function(e){
                     if(e.burnTimer<=0){
                         e.burnTimer = type.burnInterval;
                         if(player.invulnTimer<=0){
-                            let bdmg = type.burnDamage;
-                            if(player.immortalActive) bdmg = Math.max(0, Math.floor(bdmg * 0.1));
+                            const bdmg = applyPlayerDamage(type.burnDamage);
                             if(storyMode) storyDamageTaken += bdmg;
-                            player.health -= bdmg;
                             player.invulnTimer = 20;
                             tookDamageThisFrame = true;
                             updateHUD();
                             if(bdmg > 0){ if(!isDemoMode) AudioEngine.play('player_hurt'); hapticHurt(); spawnFloatText(player.x, player.y-25, '-'+bdmg.toFixed(1), 255, 160, 60, 18); }
-                            if(player.health<=0){
-                                player.health = 0; gameOver = true; updateHUD();
-                                triggerShake(20,30);
-                                spawnParticles(player.x, player.y, 25, 255, 120, 120, 5, 6, 50, 0);
-                                spawnShockRing(player.x, player.y, 200, 255, 60, 60, 30, 5);
-                                showDeathScreen();
-                            }
+                            resolvePlayerHurt(bdmg);
                         }
                     }
                 }
@@ -10854,6 +11128,10 @@ window.addEventListener('unhandledrejection', function(e){
                     if(e.stunTimer % 6 === 0) spawnParticles(e.x, e.y, 2, 255, 255, 150, 2, 2, 15, 0);
                 } else if(dist>1){
                     let speed = type.speed * (storyMode ? storyEnemySpeedScale : 1) * (window._timeSlowActive ? window._timeSlowFactor : 1);
+                    if(e.chillFrames > 0){
+                        e.chillFrames--;
+                        speed *= Math.max(0.35, 1 - (player.chillAura || 0));
+                    }
                     let moveX = dx/dist, moveY = dy/dist;
                     if(type.phase && e.phaseActive) speed *= 1.3;
                     if(e.typeKey==='swift'){
@@ -10924,9 +11202,8 @@ window.addEventListener('unhandledrejection', function(e){
                             }
                             let dmg = e.isBoss ? (e.bossDamage || 4) : type.damage;
                             if(storyMode && !e.isBoss) dmg = Math.max(1, Math.ceil(dmg * storyEnemyDmgScale));
-                            if(player.immortalActive) dmg = Math.max(0, Math.floor(dmg * 0.1));
+                            dmg = applyPlayerDamage(dmg);
                             if(storyMode) storyDamageTaken += dmg;
-                            player.health -= dmg;
                             player.invulnTimer = PLAYER_INVULN_FRAMES;
                             tookDamageThisFrame = true;
                             if(aiMode) aiState.panicTimer = 30;
@@ -10937,22 +11214,30 @@ window.addEventListener('unhandledrejection', function(e){
                                 triggerShake(8,12);
                                 spawnParticles(player.x, player.y, 6, 255, 60, 60, 3, 4, 25, 0);
                                 spawnFloatText(player.x, player.y-30, '-'+dmg, 255, 80, 80, 22);
+                                // 荆棘：近身挨打就把伤害反弹回去
+                                if(player.thorns > 0){
+                                    e.health -= player.thorns;
+                                    e.hitFlash = 8;
+                                    spawnParticles(e.x, e.y, 4, 200, 255, 160, 3, 3, 20, 0);
+                                    spawnFloatText(e.x, e.y - 24, '-' + player.thorns, 200, 255, 160, 18);
+                                    if(e.health <= 0){
+                                        enemyDeathExplosion(e);
+                                        enemies.splice(i, 1);
+                                        onEnemyKilled(e);
+                                        player.exp += Math.floor((e.type.expValue || 1) * player.expMultiplier);
+                                        checkLevelUp();
+                                    }
+                                }
                             } else if (player.immortalActive) {
                                 spawnFloatText(player.x, player.y-30, I18N.t('floatImmune'), 200, 160, 255, 20);
                             }
-                            if(player.health<=0){
-                                player.health = 0; gameOver = true; updateHUD();
-                                triggerShake(20,30);
-                                spawnParticles(player.x, player.y, 25, 255, 120, 120, 5, 6, 50, 0);
-                                spawnShockRing(player.x, player.y, 200, 255, 60, 60, 30, 5);
-                                showDeathScreen();
-                                break;
-                            }
+                            if(resolvePlayerHurt(dmg)) break;
                         }
                     }
                 }
             }
         }
+        updatePlayerAuras();
         if(player.invulnTimer>0) player.invulnTimer--;
         if(!gameOver && !isPaused){
             gameTime += 1/60;
@@ -10980,22 +11265,13 @@ window.addEventListener('unhandledrejection', function(e){
             const dist = Math.hypot(dx,dy);
             if(dist<PLAYER_RADIUS+p.radius){
                 if(player.invulnTimer<=0){
-                    let pdmg = p.damage;
-                    if(player.immortalActive) pdmg = Math.max(0, Math.floor(pdmg * 0.1));
+                    const pdmg = applyPlayerDamage(p.damage);
                     if(storyMode) storyDamageTaken += pdmg;
-                    player.health -= pdmg;
-                    noHitTimer = 0;
                     player.invulnTimer = PLAYER_INVULN_FRAMES;
                     if(aiMode) aiState.panicTimer = 30;
                     updateHUD();
                     if(pdmg > 0){ if(!isDemoMode) AudioEngine.play('player_hurt'); hapticHurt(); triggerShake(6,10); spawnParticles(player.x, player.y, 8, 255, 80, 80, 3, 4, 25, 0); spawnFloatText(player.x, player.y-30, '-'+pdmg, 255, 80, 80, 22); }
-                    if(player.health<=0){
-                        player.health = 0; gameOver = true; updateHUD();
-                        triggerShake(20,30);
-                        spawnParticles(player.x, player.y, 25, 255, 120, 120, 5, 6, 50, 0);
-                        spawnShockRing(player.x, player.y, 200, 255, 60, 60, 30, 5);
-                        showDeathScreen();
-                    }
+                    resolvePlayerHurt(pdmg);
                 }
                 projectiles.splice(i,1);
             }
@@ -11695,7 +11971,7 @@ window.addEventListener('unhandledrejection', function(e){
             } else if(player.immortalCooldown > 0){
                 immortalBtn.classList.remove('ready','active');
                 immortalBtn.classList.add('cooldown');
-                const pct = 1 - player.immortalCooldown / IMMORTAL_COOLDOWN;
+                const pct = 1 - player.immortalCooldown / Math.max(1, IMMORTAL_COOLDOWN * (player.immortalCdMult || 1));
                 immortalBtn.style.background = `conic-gradient(#8050c0 ${pct*360}deg, rgba(40,40,40,0.7) ${pct*360}deg)`;
             } else {
                 immortalBtn.classList.remove('cooldown','active');
@@ -12927,6 +13203,12 @@ window.addEventListener('unhandledrejection', function(e){
                 if(e.spawnTimer>0) sc = 0.5+0.5*(1-e.spawnTimer/25);
                 if(e.spawnPulse > 0) sc *= 1 + e.spawnPulse * 0.3;
                 const r = type.radius*sc*pulse;
+                if(Settings.get('quality') !== 'low' && !flash){
+                    ctx.fillStyle = 'rgba(0,0,0,0.20)';
+                    ctx.beginPath();
+                    ctx.ellipse(sx, sy + type.radius * 0.8, type.radius * 0.95, type.radius * 0.36, 0, 0, Math.PI*2);
+                    ctx.fill();
+                }
                 ctx.save(); ctx.globalAlpha = pa;
                 if(flash){
                     ctx.fillStyle = 'rgba(255,255,255,0.9)';
@@ -13206,6 +13488,33 @@ window.addEventListener('unhandledrejection', function(e){
             const off = Math.sin(t*Math.PI)*4;
             boX = Math.cos(swingAnim.baseFacing)*off;
             boY = Math.sin(swingAnim.baseFacing)*off;
+        }
+
+        // 地面投影 + 环境光：medium 以上才画，low 档完全跳过以省绘制开销
+        const qLevel = Settings.get('quality');
+        if(qLevel !== 'low'){
+            ctx.save();
+            ctx.fillStyle = 'rgba(0,0,0,0.26)';
+            ctx.beginPath();
+            ctx.ellipse(psx, psy + PLAYER_RADIUS * 0.78, PLAYER_RADIUS * 1.05, PLAYER_RADIUS * 0.40, 0, 0, Math.PI * 2);
+            ctx.fill();
+            if(qLevel === 'high'){
+                const glowR = PLAYER_RADIUS * 6.5;
+                const tint = player.immortalActive ? '200,160,255' : (player.flameEnchant > 0 ? '255,150,60' : '126,214,223');
+                const cache = render._glowCache || (render._glowCache = { key:'', grad:null });
+                if(cache.key !== tint){
+                    const lg = ctx.createRadialGradient(0, 0, PLAYER_RADIUS * 0.4, 0, 0, glowR);
+                    lg.addColorStop(0, 'rgba(' + tint + ',0.11)');
+                    lg.addColorStop(0.55, 'rgba(' + tint + ',0.04)');
+                    lg.addColorStop(1, 'rgba(' + tint + ',0)');
+                    cache.key = tint;
+                    cache.grad = lg;
+                }
+                ctx.translate(psx, psy);
+                ctx.fillStyle = cache.grad;
+                ctx.beginPath(); ctx.arc(0, 0, glowR, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
         }
 
         ctx.save();
@@ -15005,6 +15314,31 @@ window.addEventListener('unhandledrejection', function(e){
         };
     })();
     window.RankBoard = RankBoard;
+
+    // 调试入口：仅 ?debug=1 时挂出，正式游戏不会暴露内部对象
+    if(location.search.indexOf('debug=1') >= 0){
+        window.__dbg = {
+            getPlayer: ()=>player,
+            getEnemies: ()=>enemies,
+            upgrades: ()=>UPGRADE_POOL.map(u=>({id:u.id, rarity:u.rarity})),
+            roll: (n)=>pickRouteUpgrades(n).map(u=>u.id),
+            openUpgrade: ()=>{ showUpgradeSelection(); },
+            hurt: (n)=>applyPlayerDamage(n),
+            hurtResolve: (n)=>{ const d = applyPlayerDamage(n); resolvePlayerHurt(d); return d; },
+            tick: ()=>updatePlayerAuras(),
+            applyUpgrade: (id)=>{ const u = UPGRADE_POOL.find(x=>x.id===id); if(u && u.apply){ u.apply(); return true; } return false; },
+            quality: ()=>Settings.get('quality'),
+            levelUp: ()=>checkLevelUp(),
+            spawn: (type)=>spawnEnemy(false, type),
+            nova: (x,y)=>upgradeKillNova({x:x, y:y}),
+            killAll: ()=>{
+                const n = enemies.length;
+                while(enemies.length) onEnemyKilled(enemies.pop());
+                return n;
+            },
+            state: ()=>({isPaused:isPaused, aiMode:aiMode, gameStarted:gameStarted, gameOver:gameOver})
+        };
+    }
 
     if(menuRankBtn){
         menuRankBtn.addEventListener('click', (e)=>{
