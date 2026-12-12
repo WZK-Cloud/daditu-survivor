@@ -1354,6 +1354,21 @@ body.modal-open { overflow:hidden; }
 .shop-tab { flex:1; padding:9px 6px; border-radius:10px; border:1px solid transparent; background:transparent; color:#9fc8c8; font-family:inherit; font-weight:bold; font-size:clamp(0.7rem,2.4vw,0.86rem); letter-spacing:1px; cursor:pointer; transition:background 0.18s, color 0.18s, box-shadow 0.18s; }
 .shop-tab:hover { color:#e0f2e9; background:rgba(56,92,98,0.35); }
 .shop-tab.active { border-color:#c090ff; color:#f0d8ff; background:linear-gradient(135deg,rgba(80,52,104,0.95),rgba(40,26,54,0.95)); box-shadow:0 0 18px rgba(192,144,255,0.35), 0 0 0 1px rgba(255,255,255,0.05) inset; }
+/* 皮肤分类下的二级页签：玩家 / 武器 / 挂件 */
+.shop-subtabs { display:none; gap:6px; width:100%; max-width:860px; margin:-2px 0 8px; padding:5px; border-radius:12px; border:1px solid rgba(59,107,107,0.35); background:rgba(10,24,28,0.55); }
+.shop-subtabs.show { display:flex; }
+.shop-subtab { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:6px 4px; border-radius:9px; border:1px solid transparent; background:transparent; color:#8fb8b8; font-family:inherit; font-weight:bold; font-size:clamp(0.58rem,2vw,0.7rem); letter-spacing:0.5px; cursor:pointer; transition:background 0.16s, color 0.16s, border-color 0.16s; white-space:nowrap; }
+.shop-subtab:hover { color:#e0f8f0; background:rgba(56,92,98,0.35); }
+.shop-subtab.active { border-color:#7ed6df; color:#e8ffff; background:linear-gradient(135deg,rgba(30,74,82,0.95),rgba(16,38,44,0.95)); box-shadow:0 0 12px rgba(126,214,223,0.22); }
+.shop-subtab .sub-icon { font-size:0.95rem; line-height:1; }
+.shop-companion-note { display:none; width:100%; max-width:860px; margin:-2px 0 8px; padding:7px 10px; border-radius:10px; border:1px dashed rgba(245,229,107,0.3); background:rgba(28,24,10,0.45); color:#d8c98a; font-size:clamp(0.58rem,2vw,0.7rem); line-height:1.4; text-align:center; letter-spacing:0.5px; }
+.shop-companion-note.show { display:block; }
+/* 伙伴卡片：环形元素核 + 旋转符文 */
+.comp-orb { position:relative; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.35rem; line-height:1; background:radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), transparent 55%), var(--comp-bg, #14282e); border:2px solid var(--comp-color, #7ed6df); box-shadow:0 0 16px var(--comp-glow, rgba(126,214,223,0.5)), 0 0 0 4px rgba(255,255,255,0.04) inset; }
+.comp-orb::before { content:''; position:absolute; inset:-6px; border-radius:50%; border:1px dashed var(--comp-color, #7ed6df); opacity:0.55; animation:compOrbSpin 6s linear infinite; }
+.comp-orb::after { content:''; position:absolute; inset:4px; border-radius:50%; border:1px solid rgba(255,255,255,0.18); }
+@keyframes compOrbSpin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce){ .comp-orb::before { animation:none; } }
 .shop-weapon-strip { display:none; width:100%; max-width:860px; flex-direction:column; align-items:stretch; gap:6px; margin:-2px 0 8px; padding:7px 10px 6px; border-radius:12px; border:1px dashed rgba(126,214,223,0.3); background:rgba(10,24,28,0.6); }
 .shop-weapon-strip.show { display:flex; }
 .shop-weapon-strip-head { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; }
@@ -1761,6 +1776,23 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
         .rank-foot { gap:6px; }
         .rank-foot button { flex:1 1 auto; }
         .rank-name-wrap { flex:1 1 100%; }
+    }
+/* ===== 商城：二级页签与伙伴说明（覆盖默认宽度，跟随改版后的内边距） ===== */
+    .shop-subtabs { width:calc(100% - 44px); max-width:none; margin:8px 22px 0; padding:5px; }
+    .shop-companion-note { width:calc(100% - 44px); max-width:none; margin:8px 22px 0; }
+    @media (max-width:820px){
+        .shop-subtabs, .shop-companion-note { width:calc(100% - 28px); margin:7px 14px 0; }
+        .comp-orb { width:40px; height:40px; font-size:1.2rem; }
+    }
+    @media (max-width:560px){
+        .shop-subtabs, .shop-companion-note { width:calc(100% - 20px); margin:6px 10px 0; padding:4px; }
+        .shop-subtab { font-size:0.58rem; padding:5px 3px; gap:3px; }
+        .shop-subtab .sub-icon { font-size:0.82rem; }
+        .shop-companion-note { font-size:0.54rem; padding:6px 8px; line-height:1.35; }
+        .comp-orb { width:36px; height:36px; font-size:1.05rem; }
+    }
+    @media (max-height:520px){
+        .shop-subtabs, .shop-companion-note { margin:4px 16px 0; padding:3px; }
     }
 </style>
 </head>
@@ -2177,8 +2209,8 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
         <div class="shop-shell">
             <div class="shop-header">
                 <div class="shop-header-main">
-                    <div class="shop-title" data-i18n="shopTitle">🛍️ 皮肤商城</div>
-                    <div class="shop-sub" data-i18n="shopSubtitle">用金币购买玩家皮肤、武器外观与挂件</div>
+                    <div class="shop-title" data-i18n="shopTitle">🛍️ 商城</div>
+                    <div class="shop-sub" data-i18n="shopSubtitle">皮肤与伙伴，都用击杀换来的金币购买</div>
                 </div>
                 <div class="shop-header-side">
                     <div class="shop-look">
@@ -2189,10 +2221,15 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
                 </div>
             </div>
             <div class="shop-tabs">
-                <button class="shop-tab active" data-cat="player"><span class="tab-icon">🧑‍🚀</span><span class="tab-label" data-i18n="shopTabPlayer">玩家皮肤</span></button>
-                <button class="shop-tab" data-cat="weapon"><span class="tab-icon">⚔️</span><span class="tab-label" data-i18n="shopTabWeapon">武器皮肤</span></button>
-                <button class="shop-tab" data-cat="charm"><span class="tab-icon">🧿</span><span class="tab-label" data-i18n="shopTabCharm">玩家挂件</span></button>
+                <button class="shop-tab active" data-cat="skins"><span class="tab-icon">🎨</span><span class="tab-label" data-i18n="shopTabSkins">皮肤</span></button>
+                <button class="shop-tab" data-cat="companion"><span class="tab-icon">🐾</span><span class="tab-label" data-i18n="shopTabCompanion">伙伴</span></button>
             </div>
+            <div class="shop-subtabs" id="shopSubtabs">
+                <button class="shop-subtab active" data-sub="player"><span class="sub-icon">🧑‍🚀</span><span data-i18n="shopTabPlayer">玩家皮肤</span></button>
+                <button class="shop-subtab" data-sub="weapon"><span class="sub-icon">⚔️</span><span data-i18n="shopTabWeapon">武器皮肤</span></button>
+                <button class="shop-subtab" data-sub="charm"><span class="sub-icon">🧿</span><span data-i18n="shopTabCharm">玩家挂件</span></button>
+            </div>
+            <div class="shop-companion-note" id="shopCompanionNote" data-i18n="shopCompanionHint">伙伴会跟在身边自动攻击，同一时间只能带一位</div>
             <div class="shop-weapon-strip" id="shopWeaponStrip">
                 <div class="shop-weapon-strip-head">
                     <div class="shop-weapon-strip-label" data-i18n="shopAllWeapons">选择武器分类</div>
@@ -3048,12 +3085,22 @@ const I18N = (function(){
             coinLabel:'金币',
             shopAllWeapons:'选择武器分类',
             shopPerWeaponHint:'每把武器 25 款皮肤，单独购买、单独装备',
-            shopTitle:'🛍️ 皮肤商城',
-            shopSubtitle:'用金币购买玩家皮肤、武器外观与挂件',
+            shopTitle:'🛍️ 商城',
+            shopSubtitle:'皮肤与伙伴，都用击杀换来的金币购买',
             shopLookPreview:'造型预览',
+            shopTabSkins:'皮肤',
+            shopTabCompanion:'伙伴',
             shopTabPlayer:'玩家皮肤',
             shopTabWeapon:'武器皮肤',
             shopTabCharm:'玩家挂件',
+            shopCompanionHint:'伙伴会跟在你身边自动攻击，同一时间只能带一位；它打死的敌人照样算你的战绩',
+            cpElem_none:'空位', cpElem_fire:'火', cpElem_water:'水', cpElem_volt:'电', cpElem_earth:'土', cpElem_prism:'全能',
+            shopItem_p_none:'独自作战|不带伙伴，把金币留给别的',
+            shopItem_cp_tide:'汐灵·水|发射水弹并溅射减速，稳住包围圈',
+            shopItem_cp_ember:'烬灵·火|单体高伤火球，命中后持续点燃',
+            shopItem_cp_stone:'磐灵·土|岩刺砸地，小范围击退成群的敌人',
+            shopItem_cp_volt:'霆灵·电|链电一次跳 3 个目标，克制密集队形',
+            shopItem_cp_prism:'棱灵·全能|火水雷轮换出手，什么场面都能接一手',
             shopCoinHint:'击杀 +1 · 每生存 30 秒 +5 · 通关剧情关卡 +30，章节全清额外 +50',
             shopConfirmTitle:'确认购买',
             shopConfirmYes:'确认购买',
@@ -3065,10 +3112,10 @@ const I18N = (function(){
             shopNotEnough:'金币不足，再去打几局吧',
             shopConfirmBuy:'花费 {p} 金币购买「{n}」？',
             shopPurchased:'购买成功：{n}',
-            glShop:'皮肤商城',
-            glShopDesc:'用金币购买皮肤与挂件',
-            menuShop:'皮肤商城',
-            menuShopSub:'SKIN SHOP',
+            glShop:'商城',
+            glShopDesc:'用金币购买皮肤、挂件与伙伴',
+            menuShop:'商城',
+            menuShopSub:'SHOP',
             shopItem_p_default:'默认幸存者|青绿原色，最熟悉的战场姿态',
             shopItem_p_neon:'霓虹突击|青蓝流光，像夜里的信号灯',
             shopItem_p_ember:'余烬斗士|橙红熔火，越打越热',
@@ -3283,12 +3330,22 @@ const I18N = (function(){
             coinLabel:'Coins',
             shopAllWeapons:'Choose a weapon',
             shopPerWeaponHint:'25 skins per weapon, bought and equipped separately',
-            shopTitle:'🛍️ Skin Shop',
-            shopSubtitle:'Spend coins on survivor skins, weapon skins and charms',
+            shopTitle:'🛍️ Shop',
+            shopSubtitle:'Skins and companions, bought with coins earned from kills',
             shopLookPreview:'Look Preview',
+            shopTabSkins:'Skins',
+            shopTabCompanion:'Companions',
             shopTabPlayer:'Survivor Skins',
             shopTabWeapon:'Weapon Skins',
             shopTabCharm:'Charms',
+            shopCompanionHint:'Your companion follows you and attacks on its own. One at a time; its kills still count for you.',
+            cpElem_none:'Empty', cpElem_fire:'Fire', cpElem_water:'Water', cpElem_volt:'Volt', cpElem_earth:'Earth', cpElem_prism:'All-round',
+            shopItem_p_none:'No Companion|Fight alone and save the coins',
+            shopItem_cp_tide:'Tide Spirit · Water|Water bolts that splash and slow, holding the swarm back',
+            shopItem_cp_ember:'Ember Spirit · Fire|A heavy fireball that keeps burning after impact',
+            shopItem_cp_stone:'Stone Spirit · Earth|Shatters the ground, knocking back a small crowd',
+            shopItem_cp_volt:'Volt Spirit · Volt|Chain lightning hits 3 targets, great against tight packs',
+            shopItem_cp_prism:'Prism Spirit · All-round|Cycles fire, water and volt — answers every situation',
             shopCoinHint:'Kill +1 · Survive 30s +5 · Story level clear +30, full chapter +50',
             shopConfirmTitle:'Confirm Purchase',
             shopConfirmYes:'Buy Now',
@@ -3300,10 +3357,10 @@ const I18N = (function(){
             shopNotEnough:'Not enough coins — play another round',
             shopConfirmBuy:'Buy “{n}” for {p} coins?',
             shopPurchased:'Purchased: {n}',
-            glShop:'Skin Shop',
-            glShopDesc:'Buy skins and charms with coins',
-            menuShop:'Skin Shop',
-            menuShopSub:'SKIN SHOP',
+            glShop:'Shop',
+            glShopDesc:'Buy skins, charms and companions with coins',
+            menuShop:'Shop',
+            menuShopSub:'SHOP',
             shopItem_p_default:'Default Survivor|The familiar teal look of the battlefield',
             shopItem_p_neon:'Neon Raider|Cyan-blue glow, like a signal light at night',
             shopItem_p_ember:'Ember Fighter|Molten orange-red, hotter with every swing',
@@ -3474,12 +3531,15 @@ const I18N = (function(){
             coinLabel:'コイン',
             shopAllWeapons:'武器を選択',
             shopPerWeaponHint:'各武器 25 種のスキン、個別購入・個別装備',
-            shopTitle:'🛍️ スキンショップ',
-            shopSubtitle:'コインでプレイヤースキン・武器スキン・チャームを購入',
+            shopTitle:'🛍️ ショップ',
+            shopSubtitle:'スキンと相棒、倒して稼いだコインで購入',
             shopLookPreview:'見た目プレビュー',
+            shopTabSkins:'スキン',
+            shopTabCompanion:'相棒',
             shopTabPlayer:'プレイヤースキン',
             shopTabWeapon:'武器スキン',
             shopTabCharm:'プレイヤーチャーム',
+            shopCompanionHint:'相棒は隣を追従して自動攻撃。同時に連れられるのは1体だけ。相棒の撃破もあなたの戦績に加算。',
             shopCoinHint:'撃破 +1 · 30秒生存ごと +5 · ストーリークリア +30、チャプター全クリア +50',
             shopConfirmTitle:'購入確認',
             shopConfirmYes:'購入する',
@@ -3491,10 +3551,10 @@ const I18N = (function(){
             shopNotEnough:'コインが足りません。もう一戦どうぞ',
             shopConfirmBuy:'{p} コインで「{n}」を購入しますか？',
             shopPurchased:'購入完了：{n}',
-            glShop:'スキンショップ',
-            glShopDesc:'コインでスキンとチャームを購入',
-            menuShop:'スキンショップ',
-            menuShopSub:'SKIN SHOP',
+            glShop:'ショップ',
+            glShopDesc:'コインでスキン・チャーム・相棒を購入',
+            menuShop:'ショップ',
+            menuShopSub:'SHOP',
             shopItem_p_default:'初期サバイバー|見慣れた青緑の戦場スタイル',
             shopItem_p_neon:'ネオン・レイダー|青い流光、夜の信号灯のよう',
             shopItem_p_ember:'エンバー・ファイター|赤橙の溶岩色、打つほど熱くなる',
@@ -3665,12 +3725,15 @@ const I18N = (function(){
             coinLabel:'코인',
             shopAllWeapons:'무기 선택',
             shopPerWeaponHint:'무기마다 25개 스킨, 개별 구매·장착',
-            shopTitle:'🛍️ 스킨 상점',
-            shopSubtitle:'코인으로 플레이어 스킨, 무기 스킨, 참을 구매하세요',
+            shopTitle:'🛍️ 상점',
+            shopSubtitle:'스킨과 동료, 처치로 모은 코인으로 구매',
             shopLookPreview:'모습 미리보기',
+            shopTabSkins:'스킨',
+            shopTabCompanion:'동료',
             shopTabPlayer:'플레이어 스킨',
             shopTabWeapon:'무기 스킨',
             shopTabCharm:'플레이어 참',
+            shopCompanionHint:'동료는 옆을 따라다니며 자동 공격합니다. 한 번에 한 명만 데려갈 수 있고, 동료의 처치도 전적으로 당신의 기록입니다.',
             shopCoinHint:'처치 +1 · 30초 생존마다 +5 · 스토리 클리어 +30, 챕터 올클리어 +50',
             shopConfirmTitle:'구매 확인',
             shopConfirmYes:'구매하기',
@@ -3682,10 +3745,10 @@ const I18N = (function(){
             shopNotEnough:'코인이 부족합니다. 한 판 더!',
             shopConfirmBuy:'{p} 코인으로 「{n}」을(를) 구매할까요?',
             shopPurchased:'구매 완료: {n}',
-            glShop:'스킨 상점',
-            glShopDesc:'코인으로 스킨과 참을 구매',
-            menuShop:'스킨 상점',
-            menuShopSub:'SKIN SHOP',
+            glShop:'상점',
+            glShopDesc:'코인으로 스킨, 참, 동료를 구매',
+            menuShop:'상점',
+            menuShopSub:'SHOP',
             shopItem_p_default:'기본 생존자|익숙한 청록색 전장 스타일',
             shopItem_p_neon:'네온 레이더|청록빛 광채, 밤의 신호등처럼',
             shopItem_p_ember:'엠버 파이터|주황빛 용암, 칠수록 뜨거워짐',
@@ -3856,12 +3919,15 @@ const I18N = (function(){
             coinLabel:'Monedas',
             shopAllWeapons:'Elige un arma',
             shopPerWeaponHint:'25 skins por arma, compra y equipo por separado',
-            shopTitle:'🛍️ Tienda de skins',
-            shopSubtitle:'Compra skins de superviviente, de armas y accesorios con monedas',
+            shopTitle:'🛍️ Tienda',
+            shopSubtitle:'Skins y compañeros, con monedas ganadas matando',
             shopLookPreview:'Vista previa',
+            shopTabSkins:'Skins',
+            shopTabCompanion:'Compañeros',
             shopTabPlayer:'Skins de superviviente',
             shopTabWeapon:'Skins de armas',
             shopTabCharm:'Accesorios',
+            shopCompanionHint:'El compañero te sigue y ataca solo. Solo uno a la vez; sus bajas cuentan para ti.',
             shopCoinHint:'Baja +1 · Cada 30 s de supervivencia +5 · Nivel de historia +30, capítulo completo +50',
             shopConfirmTitle:'Confirmar compra',
             shopConfirmYes:'Comprar',
@@ -3873,10 +3939,10 @@ const I18N = (function(){
             shopNotEnough:'Monedas insuficientes, juega otra ronda',
             shopConfirmBuy:'¿Comprar «{n}» por {p} monedas?',
             shopPurchased:'Compra completada: {n}',
-            glShop:'Tienda de skins',
-            glShopDesc:'Compra skins y accesorios con monedas',
-            menuShop:'Tienda de skins',
-            menuShopSub:'SKIN SHOP',
+            glShop:'Tienda',
+            glShopDesc:'Compra skins, accesorios y compañeros con monedas',
+            menuShop:'Tienda',
+            menuShopSub:'SHOP',
             shopItem_p_default:'Superviviente básico|El familiar estilo verde azulado del campo de batalla',
             shopItem_p_neon:'Asaltante neón|Brillo cian, como una señal de noche',
             shopItem_p_ember:'Luchador de brasas|Naranja incandescente, más caliente con cada golpe',
@@ -4047,12 +4113,15 @@ const I18N = (function(){
             coinLabel:'Pièces',
             shopAllWeapons:'Choisir une arme',
             shopPerWeaponHint:'25 skins par arme, achat et équipement séparés',
-            shopTitle:'🛍️ Boutique de skins',
-            shopSubtitle:'Achetez skins de survivant, d’armes et accessoires avec des pièces',
+            shopTitle:'🛍️ Boutique',
+            shopSubtitle:'Skins et compagnons, achetés avec les pièces gagnées en tuant',
             shopLookPreview:'Aperçu du look',
+            shopTabSkins:'Skins',
+            shopTabCompanion:'Compagnons',
             shopTabPlayer:'Skins de survivant',
             shopTabWeapon:'Skins d’armes',
             shopTabCharm:'Accessoires',
+            shopCompanionHint:'Le compagnon vous suit et attaque seul. Un seul à la fois ; ses éliminations comptent pour vous.',
             shopCoinHint:'Élimination +1 · Toutes les 30 s de survie +5 · Niveau d’histoire +30, chapitre complet +50',
             shopConfirmTitle:'Confirmer l’achat',
             shopConfirmYes:'Acheter',
@@ -4064,10 +4133,10 @@ const I18N = (function(){
             shopNotEnough:'Pas assez de pièces, rejouez une partie',
             shopConfirmBuy:'Acheter « {n} » pour {p} pièces ?',
             shopPurchased:'Achat effectué : {n}',
-            glShop:'Boutique de skins',
-            glShopDesc:'Achetez skins et accessoires avec des pièces',
-            menuShop:'Boutique de skins',
-            menuShopSub:'SKIN SHOP',
+            glShop:'Boutique',
+            glShopDesc:'Achetez skins, accessoires et compagnons avec des pièces',
+            menuShop:'Boutique',
+            menuShopSub:'SHOP',
             shopItem_p_default:'Survivant par défaut|Le style vert-bleu familier du champ de bataille',
             shopItem_p_neon:'Raider néon|Lueur cyan, comme un signal dans la nuit',
             shopItem_p_ember:'Combattant braise|Orange incandescent, plus chaud à chaque coup',
@@ -4238,12 +4307,15 @@ const I18N = (function(){
             coinLabel:'Münzen',
             shopAllWeapons:'Waffe wählen',
             shopPerWeaponHint:'25 Skins pro Waffe, separat kaufen und ausrüsten',
-            shopTitle:'🛍️ Skin-Shop',
-            shopSubtitle:'Kaufe Survivor-Skins, Waffen-Skins und Anhänger mit Münzen',
+            shopTitle:'🛍️ Shop',
+            shopSubtitle:'Skins und Begleiter, gekauft mit Münzen aus Kills',
             shopLookPreview:'Look-Vorschau',
+            shopTabSkins:'Skins',
+            shopTabCompanion:'Begleiter',
             shopTabPlayer:'Survivor-Skins',
             shopTabWeapon:'Waffen-Skins',
             shopTabCharm:'Anhänger',
+            shopCompanionHint:'Der Begleiter folgt dir und greift selbst an. Nur einer gleichzeitig; seine Kills zählen für dich.',
             shopCoinHint:'Kill +1 · Alle 30 s Überleben +5 · Story-Level +30, Kapitel komplett +50',
             shopConfirmTitle:'Kauf bestätigen',
             shopConfirmYes:'Kaufen',
@@ -4255,10 +4327,10 @@ const I18N = (function(){
             shopNotEnough:'Nicht genug Münzen – spiel noch eine Runde',
             shopConfirmBuy:'„{n}“ für {p} Münzen kaufen?',
             shopPurchased:'Kauf abgeschlossen: {n}',
-            glShop:'Skin-Shop',
-            glShopDesc:'Skins und Anhänger mit Münzen kaufen',
-            menuShop:'Skin-Shop',
-            menuShopSub:'SKIN SHOP',
+            glShop:'Shop',
+            glShopDesc:'Skins, Anhänger und Begleiter mit Münzen kaufen',
+            menuShop:'Shop',
+            menuShopSub:'SHOP',
             shopItem_p_default:'Standard-Survivor|Der vertraute türkisfarbene Schlachtfeld-Look',
             shopItem_p_neon:'Neon-Raider|Cyanfarbener Schein wie ein Signallicht bei Nacht',
             shopItem_p_ember:'Glutkämpfer|Glühendes Orange-Rot, heißer mit jedem Hieb',
@@ -4429,12 +4501,15 @@ const I18N = (function(){
             coinLabel:'Монет',
             shopAllWeapons:'Выбери оружие',
             shopPerWeaponHint:'25 скинов на оружие, покупка и установка отдельно',
-            shopTitle:'🛍️ Магазин скинов',
-            shopSubtitle:'Покупайте скины выжившего, оружия и талисманы за монеты',
+            shopTitle:'🛍️ Магазин',
+            shopSubtitle:'Скины и спутники за монеты, заработанные убийствами',
             shopLookPreview:'Предпросмотр',
+            shopTabSkins:'Скины',
+            shopTabCompanion:'Спутники',
             shopTabPlayer:'Скины выжившего',
             shopTabWeapon:'Скины оружия',
             shopTabCharm:'Талисманы',
+            shopCompanionHint:'Спутник идёт рядом и атакует сам. Одновременно только один; его убийства идут в ваш счёт.',
             shopCoinHint:'Убийство +1 · Каждые 30 с выживания +5 · Уровень истории +30, глава полностью +50',
             shopConfirmTitle:'Подтвердить покупку',
             shopConfirmYes:'Купить',
@@ -4446,10 +4521,10 @@ const I18N = (function(){
             shopNotEnough:'Не хватает монет — сыграйте ещё',
             shopConfirmBuy:'Купить «{n}» за {p} монет?',
             shopPurchased:'Покупка завершена: {n}',
-            glShop:'Магазин скинов',
-            glShopDesc:'Покупайте скины и талисманы за монеты',
-            menuShop:'Магазин скинов',
-            menuShopSub:'SKIN SHOP',
+            glShop:'Магазин',
+            glShopDesc:'Покупайте скины, талисманы и спутников за монеты',
+            menuShop:'Магазин',
+            menuShopSub:'SHOP',
             shopItem_p_default:'Базовый выживший|Знакомый бирюзовый стиль поля боя',
             shopItem_p_neon:'Неоновый рейдер|Голубое свечение, как ночной сигнал',
             shopItem_p_ember:'Боец углей|Оранжевый жар, горячее с каждым ударом',
@@ -4909,6 +4984,8 @@ window.addEventListener('unhandledrejection', function(e){
     const shopGrid = document.getElementById('shopGrid');
     const shopWeaponStrip = document.getElementById('shopWeaponStrip');
     const shopWeaponIcons = document.getElementById('shopWeaponIcons');
+    const shopSubtabs = document.getElementById('shopSubtabs');
+    const shopCompanionNote = document.getElementById('shopCompanionNote');
     const closeShopBtn = document.getElementById('closeShopBtn');
     const shopToast = document.getElementById('shopToast');
     const shopDialog = document.getElementById('shopDialog');
@@ -5894,6 +5971,16 @@ window.addEventListener('unhandledrejection', function(e){
             { id:'c_star',   price:140, emoji:'⭐' }, // 星星挂件
             { id:'c_skull',  price:200, emoji:'💀' }, // 骷髅挂件
             { id:'c_clover', price:160, emoji:'🍀' }  // 四叶草挂件
+        ],
+        // 伙伴：跟随玩家自动作战的小单位。element 决定攻击方式与特效，
+        // dmg/interval/range 为 1 级基准值，伤害随玩家等级小幅成长。
+        companion: [
+            { id:'p_none',   price:0,   element:'none',   glyph:'∅',  color:'#7ed6df', glow:'#3a7a80', bg:'#102226', dmg:0, interval:99, range:0,  radius:0,  textKey:'p_none' },
+            { id:'cp_tide',  price:420, element:'water',  glyph:'💧', color:'#5ad0ff', glow:'#1a7ccc', bg:'#0c2230', dmg:3, interval:44, range:350, radius:0,  textKey:'cp_tide' },
+            { id:'cp_ember', price:480, element:'fire',   glyph:'🔥', color:'#ff9a4a', glow:'#c03a00', bg:'#2a1008', dmg:4, interval:50, range:380, radius:0,  textKey:'cp_ember' },
+            { id:'cp_stone', price:520, element:'earth',  glyph:'🪨', color:'#d0a86a', glow:'#7a5220', bg:'#241a0c', dmg:4, interval:72, range:300, radius:70, textKey:'cp_stone' },
+            { id:'cp_volt',  price:620, element:'volt',   glyph:'⚡', color:'#ffe86a', glow:'#c09000', bg:'#282008', dmg:3, interval:62, range:400, radius:0,  textKey:'cp_volt',  chain:3 },
+            { id:'cp_prism', price:880, element:'prism',  glyph:'🔮', color:'#c8a0ff', glow:'#6a3ad0', bg:'#1c1230', dmg:3, interval:54, range:380, radius:0,  textKey:'cp_prism' }
         ]
     };
     const SHOP_SAVE_KEY = 'survivor_shop_v1';
@@ -5908,8 +5995,8 @@ window.addEventListener('unhandledrejection', function(e){
         const weaponOwned = WEAPON_LIST.map(wid => wid + '__default');
         return {
             coins: SHOP_STARTER_COINS,
-            owned: { player:['p_default'], weapon: weaponOwned, charm:['c_none'] },
-            equipped: { player:'p_default', weapon:'greatsword__default', weaponByWeapon: defaultWeaponEquipMap(), charm:'c_none' }
+            owned: { player:['p_default'], weapon: weaponOwned, charm:['c_none'], companion:['p_none'] },
+            equipped: { player:'p_default', weapon:'greatsword__default', weaponByWeapon: defaultWeaponEquipMap(), charm:'c_none', companion:'p_none' }
         };
     }
     const LEGACY_WEAPON_SKINS = ['w_default','w_frost','w_ember','w_toxic','w_void'];
@@ -5922,7 +6009,7 @@ window.addEventListener('unhandledrejection', function(e){
             if(!data || typeof data !== 'object') return def;
             const st = defaultShopState();
             st.coins = Math.max(0, Math.floor(Number(data.coins) || 0));
-            ['player','charm'].forEach(cat=>{
+            ['player','charm','companion'].forEach(cat=>{
                 const ids = SHOP_ITEMS[cat].map(it=>it.id);
                 const owned = Array.isArray(data.owned && data.owned[cat]) ? data.owned[cat] : [];
                 st.owned[cat] = ids.filter(id => id === SHOP_ITEMS[cat][0].id || owned.indexOf(id) >= 0);
@@ -6003,6 +6090,11 @@ window.addEventListener('unhandledrejection', function(e){
         return getWeaponSkinFor(wid);
     }
     function equippedCharm(){ return getShopItem('charm', shopState.equipped.charm); }
+    // 当前出战的伙伴：返回 null 表示独自作战
+    function equippedCompanion(){
+        const item = getShopItem('companion', shopState.equipped.companion);
+        return (item && item.id !== 'p_none') ? item : null;
+    }
     function effectiveWeaponColor(base){
         const skin = equippedWeaponSkin();
         return (skin && skin.id !== 'w_default' && skin.color) ? skin.color : base;
@@ -6620,6 +6712,7 @@ window.addEventListener('unhandledrejection', function(e){
         else if(diff === 'hard'){ player.health = 4; player.maxHealth = 4; }
         enemies = [];
         kills=0; gameOver=false; isPaused=false;
+        resetCompanionState();
         storyBossActive = false;
         storyBossDefeated = false;
         storyElapsed = 0;
@@ -8185,7 +8278,8 @@ window.addEventListener('unhandledrejection', function(e){
 
     // ========== 皮肤商城 ==========
     let shopOpen = false;
-    let shopTab = 'player';
+    let shopTab = 'skins';          // 一级分类：skins（皮肤） / companion（伙伴）
+    let shopSkinSub = 'player';     // 皮肤下的二级分类：player / weapon / charm
     let shopWeaponFilter = 'greatsword';
     let pendingShopBuy = null;
     let shopToastTimer = null;
@@ -8242,6 +8336,9 @@ window.addEventListener('unhandledrejection', function(e){
     }
 
     function shopPreviewHTML(cat, item){
+        if(cat === 'companion'){
+            return '<div class="shop-preview"><div class="comp-orb" style="--comp-color:' + item.color + ';--comp-glow:' + item.glow + '99;--comp-bg:' + item.bg + '">' + item.glyph + '</div></div>';
+        }
         if(cat === 'player'){
             return '<div class="shop-preview"><div class="skin-orb" style="background:' + item.core + ';border-color:' + item.ring + ';box-shadow:0 0 14px ' + item.ring + '"></div></div>';
         }
@@ -8395,15 +8492,27 @@ window.addEventListener('unhandledrejection', function(e){
         if(shopLookRaf){ cancelAnimationFrame(shopLookRaf); shopLookRaf = null; }
     }
 
+    // 当前实际生效的商品分类：伙伴单独一类，皮肤下再分玩家/武器/挂件
+    function shopActiveCat(){
+        return shopTab === 'companion' ? 'companion' : shopSkinSub;
+    }
+
     function renderShop(){
         if(!shopGrid) return;
         document.querySelectorAll('.shop-tab').forEach(tab=>{
             tab.classList.toggle('active', tab.getAttribute('data-cat') === shopTab);
         });
+        document.querySelectorAll('.shop-subtab').forEach(tab=>{
+            tab.classList.toggle('active', tab.getAttribute('data-sub') === shopSkinSub);
+        });
+        if(shopSubtabs) shopSubtabs.classList.toggle('show', shopTab === 'skins');
+        if(shopCompanionNote) shopCompanionNote.classList.toggle('show', shopTab === 'companion');
         if(shopCoins) shopCoins.textContent = shopState.coins;
-        if(shopWeaponStrip) shopWeaponStrip.classList.toggle('show', shopTab === 'weapon');
+        const cat = shopActiveCat();
+        const showWeaponStrip = cat === 'weapon';
+        if(shopWeaponStrip) shopWeaponStrip.classList.toggle('show', showWeaponStrip);
         if(shopWeaponIcons){
-            if(shopTab === 'weapon'){
+            if(showWeaponStrip){
                 if(WEAPON_LIST.indexOf(shopWeaponFilter) < 0) shopWeaponFilter = 'greatsword';
                 shopWeaponIcons.innerHTML = WEAPON_LIST.map(id=>{
                     const skin = getWeaponSkinFor(id);
@@ -8426,15 +8535,15 @@ window.addEventListener('unhandledrejection', function(e){
             }
         }
         shopGrid.innerHTML = '';
-        const list = shopTab === 'weapon'
+        const list = cat === 'weapon'
             ? shopItems('weapon').filter(it=>it.weapon === shopWeaponFilter)
-            : shopItems(shopTab);
+            : shopItems(cat);
         list.forEach(item=>{
             const txt = shopItemText(item);
-            const owned = isShopOwned(shopTab, item.id);
-            const active = shopTab === 'weapon'
+            const owned = isShopOwned(cat, item.id);
+            const active = cat === 'weapon'
                 ? (shopState.equipped.weaponByWeapon[item.weapon] === item.id)
-                : (shopState.equipped[shopTab] === item.id);
+                : (shopState.equipped[cat] === item.id);
             const card = document.createElement('button');
             card.type = 'button';
             card.className = 'shop-card' + (owned ? ' owned' : ' locked') + (active ? ' equipped' : '');
@@ -8442,24 +8551,30 @@ window.addEventListener('unhandledrejection', function(e){
             if(!owned) footer = '🪙 ' + item.price;
             else if(active) footer = I18N.t('shopEquipped');
             else footer = I18N.t('shopUse');
-            const tag = shopTab === 'weapon'
-                ? '<div class="shop-card-tag">' + WEAPONS[item.weapon].icon + ' ' + I18N.t('w_' + item.weapon) + '</div>'
-                : '';
-            card.innerHTML = tag + shopPreviewHTML(shopTab, item)
+            let tag = '';
+            if(cat === 'weapon'){
+                tag = '<div class="shop-card-tag">' + WEAPONS[item.weapon].icon + ' ' + I18N.t('w_' + item.weapon) + '</div>';
+            } else if(cat === 'companion' && item.id !== 'p_none'){
+                tag = '<div class="shop-card-tag">' + item.glyph + ' ' + I18N.t('cpElem_' + item.element) + '</div>';
+            }
+            card.innerHTML = tag + shopPreviewHTML(cat, item)
                 + '<div class="shop-item-info"><div class="shop-item-name">' + txt.name + '</div>'
                 + '<div class="shop-item-desc">' + txt.desc + '</div></div>'
                 + '<div class="shop-price">' + footer + '</div>';
             card.addEventListener('click', (e)=>{
                 e.preventDefault(); e.stopPropagation();
-                if(!isShopOwned(shopTab, item.id)){
-                    requestShopBuy(shopTab, item.id);
+                if(!isShopOwned(cat, item.id)){
+                    requestShopBuy(cat, item.id);
                 } else if(active){
-                    if(shopTab === 'charm' && item.id !== 'c_none'){
+                    if(cat === 'charm' && item.id !== 'c_none'){
                         equipShopItem('charm', 'c_none');
+                        shopToastMsg(I18N.t('shopUnequippedToast'));
+                    } else if(cat === 'companion' && item.id !== 'p_none'){
+                        equipShopItem('companion', 'p_none');
                         shopToastMsg(I18N.t('shopUnequippedToast'));
                     }
                 } else {
-                    equipShopItem(shopTab, item.id);
+                    equipShopItem(cat, item.id);
                     shopToastMsg(I18N.t('shopEquippedToast', { n: shopItemDisplayName(item) }));
                 }
             });
@@ -8491,6 +8606,7 @@ window.addEventListener('unhandledrejection', function(e){
             shopState.equipped[cat] = id;
         }
         saveShopState(true);
+        if(cat === 'companion' && typeof resetCompanionState === 'function') resetCompanionState();
         renderShop();
         updateCoinUI(false);
     }
@@ -8526,6 +8642,7 @@ window.addEventListener('unhandledrejection', function(e){
             shopState.equipped[cat] = id;
         }
         saveShopState(true);
+        if(cat === 'companion' && typeof resetCompanionState === 'function') resetCompanionState();
         pendingShopBuy = null;
         if(shopDialog) shopDialog.classList.remove('show');
         renderShop();
@@ -8575,8 +8692,19 @@ window.addEventListener('unhandledrejection', function(e){
     document.querySelectorAll('.shop-tab').forEach(tab=>{
         tab.addEventListener('click', (e)=>{
             e.preventDefault(); e.stopPropagation();
-            shopTab = tab.getAttribute('data-cat') || 'player';
-            if(shopTab === 'weapon' && player && WEAPON_LIST.indexOf(player.weaponId) >= 0){
+            shopTab = tab.getAttribute('data-cat') || 'skins';
+            if(shopTab !== 'skins' && shopTab !== 'companion') shopTab = 'skins';
+            if(shopTab === 'skins' && shopSkinSub === 'weapon' && player && WEAPON_LIST.indexOf(player.weaponId) >= 0){
+                shopWeaponFilter = player.weaponId;
+            }
+            renderShop();
+        });
+    });
+    document.querySelectorAll('.shop-subtab').forEach(tab=>{
+        tab.addEventListener('click', (e)=>{
+            e.preventDefault(); e.stopPropagation();
+            shopSkinSub = tab.getAttribute('data-sub') || 'player';
+            if(shopSkinSub === 'weapon' && player && WEAPON_LIST.indexOf(player.weaponId) >= 0){
                 shopWeaponFilter = player.weaponId;
             }
             renderShop();
@@ -9766,6 +9894,163 @@ window.addEventListener('unhandledrejection', function(e){
         }
     }
 
+    // ========== 伙伴（跟随出战） ==========
+    // 伙伴是跟随玩家的自动支援单位：不参与受击，只在玩家存活时行动。
+    // 伤害统一走 companionHurtEnemy，击杀同样计入战绩、经验与金币。
+    let companionState = null;
+    const companionBeams = [];
+    const COMPANION_RGB = {
+        fire:[255,140,60], water:[90,200,255], volt:[255,230,90], earth:[210,170,110], prism:[200,150,255]
+    };
+    function resetCompanionState(){
+        companionBeams.length = 0;
+        const def = (typeof equippedCompanion === 'function') ? equippedCompanion() : null;
+        if(!def || typeof player === 'undefined' || !player || !player.x){
+            companionState = null;
+            return;
+        }
+        companionState = {
+            x: player.x, y: player.y,
+            angle: player.facing || 0,
+            atkCd: 45,
+            phase: Math.random()*Math.PI*2,
+            elementIndex: 0,
+            flash: 0
+        };
+    }
+    // 伙伴造成伤害唯一入口：护盾吸收 → 扣血 → 死亡结算（含经验/金币/连锁）
+    function companionHurtEnemy(e, dmg, rgb){
+        if(!e || e.health <= 0) return false;
+        let d = Math.max(1, Math.round(dmg));
+        if(e.shield > 0){
+            const absorbed = Math.min(e.shield, d);
+            e.shield -= absorbed;
+            d -= absorbed;
+            if(absorbed > 0){
+                spawnParticles(e.x, e.y, 4, 150, 220, 255, 3, 3, 16, 1);
+                spawnFloatText(e.x, e.y - 22, I18N.t('floatShieldBlock', { n: absorbed }), 150, 220, 255, 16);
+            }
+        }
+        if(d > 0){
+            e.health -= d;
+            e.hitFlash = 6;
+        }
+        spawnParticles(e.x, e.y, 5, rgb[0], rgb[1], rgb[2], 3, 3, 18, 0);
+        if(Settings.get('damageNumbers')){
+            spawnFloatText(e.x, e.y - 24, '-' + Math.max(1, Math.round(dmg)), rgb[0], rgb[1], rgb[2], 16);
+        }
+        if(e.health <= 0){
+            const idx = enemies.indexOf(e);
+            if(idx >= 0) enemies.splice(idx, 1);
+            enemyDeathExplosion(e);
+            onEnemyKilled(e);
+            if(!isDemoMode) AudioEngine.play('kill_enemy');
+            player.exp += Math.floor((e.type.expValue || 1) * player.expMultiplier);
+            checkLevelUp();
+            return true;
+        }
+        return false;
+    }
+    function companionPushBeam(x1, y1, x2, y2, rgb, decay){
+        companionBeams.push({ x1:x1, y1:y1, x2:x2, y2:y2, life:1, decay:decay||0.11, r:rgb[0], g:rgb[1], b:rgb[2] });
+        if(companionBeams.length > 40) companionBeams.shift();
+    }
+    // 按元素结算一次攻击；element 已把「全能」轮换解析成具体元素
+    function companionStrike(st, target, element, baseDmg){
+        const rgb = COMPANION_RGB[element] || COMPANION_RGB.fire;
+        if(element === 'earth'){
+            companionPushBeam(st.x, st.y, target.x, target.y, rgb, 0.08);
+            spawnShockRing(target.x, target.y, 92, rgb[0], rgb[1], rgb[2], 16, 4);
+            spawnParticles(target.x, target.y, 10, rgb[0], rgb[1], rgb[2], 3, 4, 22, 1);
+            const hitList = enemies.filter(e=>e.health > 0 && Math.hypot(e.x-target.x, e.y-target.y) <= 70);
+            hitList.forEach(e=>{
+                companionHurtEnemy(e, baseDmg, rgb);
+                const a = Math.atan2(e.y - target.y, e.x - target.x) || 0;
+                e.knockbackVX = (e.knockbackVX || 0) + Math.cos(a)*3.4;
+                e.knockbackVY = (e.knockbackVY || 0) + Math.sin(a)*3.4;
+            });
+            triggerShake(5, 6);
+            return;
+        }
+        if(element === 'volt'){
+            const chainN = 3;
+            const hitList = [target];
+            const others = enemies
+                .filter(e=>e !== target && e.health > 0)
+                .sort((a,b)=>Math.hypot(a.x-target.x, a.y-target.y) - Math.hypot(b.x-target.x, b.y-target.y));
+            for(let i=0; i<others.length && hitList.length < chainN; i++) hitList.push(others[i]);
+            let px = st.x, py = st.y;
+            hitList.forEach(e=>{
+                companionPushBeam(px, py, e.x, e.y, rgb, 0.13);
+                px = e.x; py = e.y;
+                e.stunTimer = Math.max(e.stunTimer || 0, 8);
+                companionHurtEnemy(e, baseDmg, rgb);
+            });
+            return;
+        }
+        if(element === 'water'){
+            companionPushBeam(st.x, st.y, target.x, target.y, rgb, 0.10);
+            spawnShockRing(target.x, target.y, 46, rgb[0], rgb[1], rgb[2], 14, 3);
+            const splash = enemies.filter(e=>e.health > 0 && Math.hypot(e.x-target.x, e.y-target.y) <= 42);
+            splash.forEach(e=>{
+                e.chillFrames = Math.max(e.chillFrames || 0, 90);
+                companionHurtEnemy(e, e === target ? baseDmg : baseDmg*0.6, rgb);
+            });
+            return;
+        }
+        // 火：单体高伤 + 点燃
+        companionPushBeam(st.x, st.y, target.x, target.y, rgb, 0.12);
+        spawnShockRing(target.x, target.y, 34, rgb[0], rgb[1], rgb[2], 12, 3);
+        spawnParticles(target.x, target.y, 8, 255, 150, 50, 3, 3, 20, 0);
+        target.burnTimer2 = Math.max(target.burnTimer2 || 0, 150);
+        target.burnDamage2 = Math.max(target.burnDamage2 || 0, 2);
+        target.burnTick = target.burnTick || 0;
+        companionHurtEnemy(target, baseDmg, rgb);
+    }
+    function updateCompanions(){
+        for(let i=companionBeams.length-1; i>=0; i--){
+            companionBeams[i].life -= companionBeams[i].decay;
+            if(companionBeams[i].life <= 0) companionBeams.splice(i, 1);
+        }
+        if(!gameStarted || gameOver) return;
+        const def = equippedCompanion();
+        if(!def){
+            companionState = null;
+            return;
+        }
+        if(!companionState) resetCompanionState();
+        const st = companionState;
+        if(!st) return;
+        // 站位：玩家斜后方，跟随带一点缓动；闪现等位移过大时直接归位
+        const backX = player.x - Math.cos(player.facing)*44 - Math.sin(player.facing)*24;
+        const backY = player.y - Math.sin(player.facing)*44 + Math.cos(player.facing)*24;
+        const dx = backX - st.x, dy = backY - st.y;
+        if(Math.hypot(dx, dy) > 340){ st.x = backX; st.y = backY; }
+        else { st.x += dx*0.10; st.y += dy*0.10; }
+        st.phase += 0.08;
+        if(st.flash > 0) st.flash--;
+        if(st.atkCd > 0) st.atkCd--;
+        // 索敌：射程内最近的敌人
+        let target = null, bestD2 = def.range * def.range;
+        for(const e of enemies){
+            if(e.health <= 0) continue;
+            const d2 = (e.x-st.x)*(e.x-st.x) + (e.y-st.y)*(e.y-st.y);
+            if(d2 < bestD2){ bestD2 = d2; target = e; }
+        }
+        if(!target){ st.angle += 0.02; return; }
+        st.angle = Math.atan2(target.y - st.y, target.x - st.x);
+        if(st.atkCd > 0) return;
+        st.atkCd = Math.round(def.interval * (1 + Math.min(0.3, (player.level - 1) * 0.008)));
+        st.flash = 6;
+        let element = def.element;
+        if(element === 'prism'){
+            element = ['fire','water','volt'][st.elementIndex % 3];
+            st.elementIndex++;
+        }
+        const scale = 1 + Math.max(0, player.level - 1) * 0.06;
+        companionStrike(st, target, element, def.dmg * scale);
+    }
+
     // ========== 受伤 / 死亡统一入口 ==========
     // 所有对玩家扣血的路径都走这里：护甲 → 闪避 → 受伤倍率 → 扣血 → 是否致死。
     function applyPlayerDamage(raw){
@@ -10520,7 +10805,7 @@ window.addEventListener('unhandledrejection', function(e){
             { id:'shopDialog', sel:'.shop-dialog-actions button', back:'shopDialogNo', prefer:'#shopDialogNo' },
             { id:'helpPanel', sel:'#closeHelpBtn', back:'closeHelpBtn' },
             { id:'settingsPanel', sel:'#settingsContainer .settings-row, #closeSettingsBtn', back:'closeSettingsBtn' },
-            { id:'shopPanel', sel:'.shop-tab, .shop-weapon-cat, .shop-card, #closeShopBtn', back:'closeShopBtn' },
+            { id:'shopPanel', sel:'.shop-tab, .shop-subtab, .shop-weapon-cat, .shop-card, #closeShopBtn', back:'closeShopBtn' },
             { id:'achievementPanel', sel:'#codexTabs .codex-tab, .codex-pane.active .codex-card, #achievementList .achievement-item, #closeAchievementBtn', back:'closeAchievementBtn', prefer:'.codex-tab.active' },
             { id:'storyResultOverlay', sel:'.story-actions button', back:'storyBackChaptersBtn', prefer:'.story-actions button.primary' },
             { id:'challengeResultOverlay', sel:'.story-actions button', back:'challengeHomeBtn', prefer:'.story-actions button.primary' },
@@ -11302,6 +11587,7 @@ window.addEventListener('unhandledrejection', function(e){
             }
         }
         updatePlayerAuras();
+        updateCompanions();
         if(player.invulnTimer>0) player.invulnTimer--;
         if(!gameOver && !isPaused){
             gameTime += 1/60;
@@ -13063,6 +13349,77 @@ window.addEventListener('unhandledrejection', function(e){
             }
         }
     }
+    // ========== 伙伴绘制 ==========
+    function drawCompanions(){
+        for(const b of companionBeams){
+            const x1 = b.x1 - camera.x, y1 = b.y1 - camera.y;
+            const x2 = b.x2 - camera.x, y2 = b.y2 - camera.y;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(' + b.r + ',' + b.g + ',' + b.b + ',' + (0.8*b.life) + ')';
+            ctx.lineWidth = 1.4 + 3.2*b.life;
+            ctx.shadowColor = 'rgb(' + b.r + ',' + b.g + ',' + b.b + ')';
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.restore();
+        }
+        const st = companionState;
+        const def = equippedCompanion();
+        if(!st || !def) return;
+        const sx = st.x - camera.x;
+        const sy = st.y - camera.y + Math.sin(st.phase)*3.5;
+        const bob = 1 + 0.05*Math.sin(st.phase*1.6);
+        const rgb = COMPANION_RGB[def.element] || COMPANION_RGB.fire;
+        ctx.save();
+        // 地面投影（低画质省略）
+        if(Settings.get('quality') !== 'low'){
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath();
+            ctx.ellipse(sx, st.y - camera.y + 12, 10, 4, 0, 0, Math.PI*2);
+            ctx.fill();
+        }
+        ctx.translate(sx, sy);
+        // 外圈：呼吸 + 慢转虚线
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = def.color;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 20 + Math.sin(st.phase)*1.8, st.phase*0.6, Math.PI*2 + st.phase*0.6);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+        // 元素核
+        ctx.shadowColor = def.color;
+        ctx.shadowBlur = st.flash > 0 ? 26 : 16;
+        const grd = ctx.createRadialGradient(-3, -5, 1, 0, 0, 15*bob);
+        grd.addColorStop(0, '#ffffff');
+        grd.addColorStop(0.35, def.color);
+        grd.addColorStop(1, def.bg);
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14*bob, 0, Math.PI*2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        // 元素符号
+        ctx.font = '16px "Segoe UI Emoji", serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(def.glyph, 0, 0.5);
+        ctx.textBaseline = 'alphabetic';
+        // 蓄力光点：攻击前会亮一下
+        if(st.flash > 0){
+            ctx.globalAlpha = st.flash/6;
+            ctx.fillStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.9)';
+            ctx.beginPath();
+            ctx.arc(Math.cos(st.angle)*18, Math.sin(st.angle)*18, 2.6, 0, Math.PI*2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
     function render(){
         const {w,h} = getLogicalSize();
         let shX = 0, shY = 0;
@@ -13772,6 +14129,8 @@ window.addEventListener('unhandledrejection', function(e){
 
         drawSword(0,0);
         ctx.restore();
+
+        drawCompanions();
 
         const charm = equippedCharm();
         if(charm && charm.emoji){
@@ -15397,6 +15756,11 @@ window.addEventListener('unhandledrejection', function(e){
             nova: (x,y)=>upgradeKillNova({x:x, y:y}),
             skillCd: (base)=>skillCdFrames(base),
             invuln: ()=>invulnFrames(),
+            companion: ()=>({ def: equippedCompanion(), state: companionState, beams: companionBeams.length }),
+            companionTick: ()=>updateCompanions(),
+            equipCompanion: (id)=>{ equipShopItem('companion', id); return shopState.equipped.companion; },
+            addCoins: (n)=>addCoins(n),
+            shopState: ()=>shopState,
             killAll: ()=>{
                 const n = enemies.length;
                 while(enemies.length) onEnemyKilled(enemies.pop());
