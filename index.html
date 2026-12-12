@@ -2738,6 +2738,48 @@ var Bgm = (function(){
         if(enabled() && !activated && audio.paused) play();
     });
 
+    // ===== 自检：把「到底卡在哪一步」变成看得懂的几行字 =====
+    function diagnose(){
+        const err = audio.error;
+        return {
+            enabled: enabled(),
+            activated: activated,
+            muted: audio.muted,
+            paused: audio.paused,
+            volume: clampVolume(Settings.get('bgmVolume')),
+            currentTime: Math.round(audio.currentTime * 10) / 10,
+            duration: Number.isFinite(audio.duration) ? Math.round(audio.duration * 10) / 10 : 0,
+            readyState: audio.readyState,      // 0 没信息 / 1 元数据 / 2 有当前帧 / 3 可播几帧 / 4 足够
+            networkState: audio.networkState,  // 1 空闲 / 2 加载中 / 3 没有源
+            mediaError: err ? ('code-' + err.code) : '',
+            lastError: lastError,
+            srcOk: /music\.mp3(\?|$)/.test(audio.src)
+        };
+    }
+
+    // 独立于 mp3 的提示音：能响说明浏览器和系统都没静音，问题只在 mp3
+    function probeBeep(){
+        try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if(!Ctx) return 'unsupported';
+            const ctx = new Ctx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 880;
+            gain.gain.value = 0.15;
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            const now = ctx.currentTime;
+            osc.start(now);
+            osc.stop(now + 0.45);
+            setTimeout(()=>{ try { ctx.close(); } catch(e){} }, 900);
+            return ctx.state;
+        } catch(e){
+            return 'failed:' + (e && e.name);
+        }
+    }
+
     return {
         play: play,
         pause: pause,
@@ -2746,7 +2788,9 @@ var Bgm = (function(){
         applyVolume: applyVolume,
         setEnabled: setEnabled,
         setVolume: setVolume,
-        status: status
+        status: status,
+        diagnose: diagnose,
+        probeBeep: probeBeep
     };
 })();
 Bgm.play();
@@ -4476,7 +4520,7 @@ const EXTRA_I18N = {
         chlBountyName:'猎杀名单', chlBountyDesc:'120 秒内猎杀 5 名悬赏精英。每击杀 1 名 +10 秒；超时或倒下即失败。', chlBountyStartHint:'120s · 5 名悬赏 · 每杀 +10s', chlBountyTag:'悬赏', chlBountySpawn:'悬赏目标出现', chlBountySpawnHint:'第 {i}/{n} 名悬赏进入战场', chlWinBounty:'5 名悬赏全部猎杀', chlFailBounty:'时间耗尽，悬赏名单未完成', chlFailBountyDeath:'在悬赏围剿中倒下了', chlStatBounties:'悬赏',
         chlChaosName:'混沌试炼', chlChaosDesc:'120 秒生存。每局随机 3 个变异因子，组合每局不同。', chlChaosStartHint:'120s · 3 个随机变异 · 活下去', chlChaosMods:'变异: {m}', chlWinChaos:'你在混沌中存活了 120 秒', chlFailChaos:'混沌试炼失败', chlStatMods:'变异',
         chlModSwarm:'狂潮', chlModTank:'巨兽', chlModFrail:'脆弱', chlModSlow:'迟缓', chlModGlass:'玻璃', chlModGreed:'贪婪', chlModRange:'长臂',
-        glBgm:'背景音乐', glBgmDesc:'三首可选：两首原声 + 一首合成星脉；热异常默认第二首', optBgm:'背景音乐', optBgmVol:'音乐音量', tipBgmOn:'背景音乐已开启', tipBgmOff:'背景音乐已关闭',
+        glBgm:'背景音乐', glBgmDesc:'三首可选：两首原声 + 一首合成星脉；热异常默认第二首', optBgm:'背景音乐', optBgmVol:'音乐音量', tipBgmOn:'背景音乐已开启', tipBgmOff:'背景音乐已关闭', optBgmCheck:'声音自检', optBgmCheckBtn:'点我检查',
         glMusic:'音乐', glMusicDesc:'打开音乐面板：贴 B 站 BV 号，用官方播放器整首放',
         musicOpenLabel:'在线音乐', musicOpenBtn:'打开音乐面板',
         musicTitle:'🎧 音乐', musicSubtitle:'搜索在线曲库，边打边听',
@@ -4533,7 +4577,7 @@ const EXTRA_I18N = {
         chlBountyName:'Bounty List', chlBountyDesc:'Hunt 5 bounty elites in 120s. Each bounty kill +10s; timeout or death fails.', chlBountyStartHint:'120s · 5 bounties · +10s each', chlBountyTag:'BOUNTY', chlBountySpawn:'BOUNTY TARGET', chlBountySpawnHint:'Bounty {i}/{n} entered the arena', chlWinBounty:'All 5 bounties hunted', chlFailBounty:'Time ran out — bounty list incomplete', chlFailBountyDeath:'You fell during the bounty hunt', chlStatBounties:'Bounties',
         chlChaosName:'Chaos Trial', chlChaosDesc:'Survive 120s. Each run rolls 3 random mutations; every combo plays differently.', chlChaosStartHint:'120s · 3 random mutations · survive', chlChaosMods:'Mutations: {m}', chlWinChaos:'You survived 120s of chaos', chlFailChaos:'Chaos Trial failed', chlStatMods:'Mutations',
         chlModSwarm:'Swarm', chlModTank:'Tank', chlModFrail:'Frail', chlModSlow:'Slow', chlModGlass:'Glass', chlModGreed:'Greed', chlModRange:'Long Arm',
-        glBgm:'Background Music', glBgmDesc:'Three tracks: two originals + one synth Starpulse; Heatwave defaults to track 2', optBgm:'Background Music', optBgmVol:'Music Volume', tipBgmOn:'Music on', tipBgmOff:'Music off',
+        glBgm:'Background Music', glBgmDesc:'Three tracks: two originals + one synth Starpulse; Heatwave defaults to track 2', optBgm:'Background Music', optBgmVol:'Music Volume', tipBgmOn:'Music on', tipBgmOff:'Music off', optBgmCheck:'Sound check', optBgmCheckBtn:'Check now',
         glMusic:'Music', glMusicDesc:'Open the music panel: paste a Bilibili BV id and play it in the official player',
         musicOpenLabel:'Online Music', musicOpenBtn:'Open music panel',
         musicTitle:'🎧 Music', musicSubtitle:'Search the online catalog and keep playing',
@@ -14766,6 +14810,44 @@ window.addEventListener('unhandledrejection', function(e){
             ctrl.appendChild(slider); ctrl.appendChild(val);
             row.appendChild(ctrl);
             audioGroup.appendChild(row);
+        }
+        {
+            // 声音自检：点一下会重试播放并弹一声提示音，结果单独占一行
+            const row = document.createElement('div');
+            row.className = 'settings-row';
+            row.innerHTML = `<div class="settings-label">${xt('optBgmCheck')}</div>`;
+            const ctrl = document.createElement('div');
+            ctrl.className = 'settings-control';
+            const btn = document.createElement('button');
+            btn.className = 'music-open-btn';
+            btn.textContent = xt('optBgmCheckBtn');
+            ctrl.appendChild(btn);
+            row.appendChild(ctrl);
+            audioGroup.appendChild(row);
+
+            const out = document.createElement('div');
+            out.style.cssText = 'padding:0 14px 12px;font-size:0.7rem;line-height:1.65;color:#9cc4ce;white-space:pre-line;';
+            btn.addEventListener('click', ()=>{
+                AudioEngine.play('button_click');
+                const beep = Bgm.probeBeep();
+                Bgm.setEnabled(true);
+                out.textContent = '正在检查…';
+                setTimeout(()=>{
+                    const d = Bgm.diagnose();
+                    const lines = [];
+                    lines.push('音乐：' + (d.paused ? '未在播放' : (d.muted ? '在播但静音' : '播放中')) +
+                        ' ' + d.currentTime + '/' + d.duration + ' 秒 · 音量 ' + Math.round(d.volume * 100) + '%');
+                    lines.push('就绪 ' + d.readyState + '/4 · 网络 ' + d.networkState + ' · 提示音 ' + beep);
+                    if(d.mediaError) lines.push('解码错误：' + d.mediaError+'（mp3 可能损坏或格式不支持）');
+                    else if(!d.srcOk) lines.push('路径不对：' + d.src);
+                    else if(d.lastError === 'NotAllowedError') lines.push('浏览器不让出声：点页面任意处；或者打开地址栏左侧图标 → 网站设置 → 声音 → 允许，再刷新');
+                    else if(d.readyState <= 1 && d.paused) lines.push('还在加载 music.mp3（7 MB，网速慢要几秒）');
+                    else if(d.volume === 0) lines.push('音量是 0%，把上面的滑条拉大');
+                    else if(!d.paused && !d.muted) lines.push('播放器正常；如果还听不见，检查标签是否被静音、系统输出设备是否切到耳机');
+                    out.textContent = lines.join('\n');
+                }, 700);
+            });
+            audioGroup.appendChild(out);
         }
         settingsContainer.appendChild(audioGroup);
 
