@@ -1794,6 +1794,132 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
     @media (max-height:520px){
         .shop-subtabs, .shop-companion-note { margin:4px 16px 0; padding:3px; }
     }
+/* ===== 音乐面板（在线搜索 / 直链 / 本地文件） ===== */
+    #musicPanel {
+        position:fixed; inset:0; z-index:940; display:none; align-items:center; justify-content:center;
+        padding:16px; overflow:hidden; pointer-events:auto;
+        background:radial-gradient(ellipse 90% 60% at 50% -10%, rgba(40,92,110,0.5), transparent 62%),
+                   radial-gradient(ellipse 60% 50% at 88% 108%, rgba(86,58,140,0.35), transparent 65%),
+                   rgba(5,8,13,0.97);
+    }
+    #musicPanel.show { display:flex; }
+    .music-shell {
+        width:min(96vw, 760px); max-height:92vh; display:flex; flex-direction:column;
+        padding:20px 22px 16px; border:1px solid rgba(126,214,223,0.32); border-radius:22px;
+        background:linear-gradient(165deg, rgba(18,34,42,0.97), rgba(12,16,24,0.98) 60%, rgba(20,16,30,0.98));
+        box-shadow:0 0 0 1px rgba(255,255,255,0.04) inset, 0 0 48px rgba(90,200,220,0.16), 0 26px 64px rgba(0,0,0,0.7);
+        overflow:hidden;
+    }
+    .music-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .music-title { font-size:1.24rem; font-weight:800; letter-spacing:1px; color:#d8f6ff; text-shadow:0 0 14px rgba(126,214,223,0.5); }
+    .music-sub { margin-top:4px; font-size:0.68rem; color:#8fb3bd; }
+    .music-close {
+        flex:0 0 auto; padding:7px 14px; border-radius:10px; cursor:pointer;
+        border:1px solid rgba(126,214,223,0.4); background:rgba(12,26,32,0.8); color:#bfe9f0;
+        font-size:0.72rem; font-weight:700;
+    }
+    .music-close:hover { background:rgba(126,214,223,0.16); }
+    .music-search { display:flex; gap:8px; margin-top:14px; }
+    .music-search input, .music-url-row input {
+        flex:1 1 auto; min-width:0; padding:9px 12px; border-radius:10px;
+        border:1px solid rgba(126,214,223,0.28); background:rgba(6,16,20,0.9); color:#e6fbff;
+        font-size:0.78rem; outline:none;
+    }
+    .music-search input:focus, .music-url-row input:focus { border-color:rgba(126,214,223,0.7); box-shadow:0 0 0 2px rgba(126,214,223,0.14); }
+    .music-btn {
+        flex:0 0 auto; padding:9px 16px; border-radius:10px; cursor:pointer;
+        border:1px solid rgba(126,214,223,0.34); background:rgba(14,32,38,0.9); color:#c9eef5;
+        font-size:0.74rem; font-weight:700;
+    }
+    .music-btn:hover { background:rgba(126,214,223,0.16); }
+    .music-btn.primary { border-color:rgba(126,214,223,0.7); background:linear-gradient(180deg, rgba(126,214,223,0.32), rgba(50,140,160,0.28)); color:#eafcff; }
+    .music-btn:disabled { opacity:0.5; cursor:default; }
+    .music-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .music-chips button {
+        padding:5px 11px; border-radius:999px; cursor:pointer; font-size:0.66rem;
+        border:1px solid rgba(126,214,223,0.22); background:rgba(10,24,30,0.8); color:#9dc7d1;
+    }
+    .music-chips button:hover { border-color:rgba(126,214,223,0.6); color:#d8f6ff; }
+    .music-status { margin-top:10px; min-height:16px; font-size:0.64rem; color:#87a9b3; }
+    .music-status.error { color:#ff9a9a; }
+    .music-results {
+        margin-top:8px; flex:1 1 auto; min-height:120px; max-height:38vh; overflow-y:auto;
+        display:flex; flex-direction:column; gap:6px; padding-right:4px;
+    }
+    .music-results::-webkit-scrollbar { width:6px; }
+    .music-results::-webkit-scrollbar-thumb { background:rgba(126,214,223,0.28); border-radius:3px; }
+    .music-results[data-empty="1"] {
+        min-height:0; padding:16px 12px; align-items:center; justify-content:center;
+        border:1px dashed rgba(126,214,223,0.18); border-radius:12px; background:rgba(8,18,24,0.45);
+    }
+    .music-empty { font-size:13px; line-height:1.7; color:#8fa8c8; text-align:center; }
+    .music-item {
+        display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:12px; cursor:pointer;
+        border:1px solid rgba(126,214,223,0.14); background:rgba(10,22,28,0.7);
+    }
+    .music-item:hover { border-color:rgba(126,214,223,0.45); background:rgba(18,40,48,0.8); }
+    .music-item.active { border-color:rgba(255,216,106,0.7); box-shadow:0 0 0 1px rgba(255,216,106,0.2) inset; }
+    .music-item-cover {
+        flex:0 0 auto; width:38px; height:38px; border-radius:8px; overflow:hidden;
+        display:flex; align-items:center; justify-content:center; font-size:1rem;
+        background:linear-gradient(150deg, rgba(126,214,223,0.22), rgba(120,90,200,0.25)); color:#d8f6ff;
+    }
+    .music-item-cover img { width:100%; height:100%; object-fit:cover; }
+    .music-item-text { flex:1 1 auto; min-width:0; }
+    .music-item-title { font-size:0.76rem; font-weight:700; color:#e6fbff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .music-item-artist { margin-top:2px; font-size:0.62rem; color:#8fb3bd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .music-item-play { flex:0 0 auto; font-size:0.9rem; color:#9fd8e4; }
+    .music-extra { margin-top:10px; display:flex; flex-direction:column; gap:6px; }
+    .music-url-row { display:flex; gap:8px; }
+    .music-local-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .music-btn.file { display:inline-block; }
+    .music-local-tip { font-size:0.6rem; color:#7f9ea8; }
+    .music-now {
+        margin-top:12px; padding:10px 12px; border-radius:14px;
+        border:1px solid rgba(126,214,223,0.2); background:rgba(8,18,24,0.86);
+        display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:"cover text ctrl" "bar bar bar" "vol vol vol";
+        gap:8px 12px; align-items:center;
+    }
+    .music-cover {
+        grid-area:cover; width:44px; height:44px; border-radius:10px; overflow:hidden;
+        display:flex; align-items:center; justify-content:center; font-size:1.2rem;
+        background:linear-gradient(150deg, rgba(126,214,223,0.25), rgba(120,90,200,0.3)); color:#e6fbff;
+    }
+    .music-cover img { width:100%; height:100%; object-fit:cover; }
+    .music-now-text { grid-area:text; min-width:0; }
+    .music-now-title { font-size:0.78rem; font-weight:700; color:#eafcff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .music-now-artist { margin-top:2px; font-size:0.62rem; color:#8fb3bd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .music-controls { grid-area:ctrl; display:flex; align-items:center; gap:6px; }
+    .music-ctrl {
+        width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:0.82rem;
+        border:1px solid rgba(126,214,223,0.34); background:rgba(14,32,38,0.9); color:#c9eef5;
+        display:flex; align-items:center; justify-content:center;
+    }
+    .music-ctrl.primary { width:38px; height:38px; font-size:0.94rem; border-color:rgba(126,214,223,0.75); background:linear-gradient(180deg, rgba(126,214,223,0.35), rgba(50,140,160,0.3)); }
+    .music-ctrl:hover { background:rgba(126,214,223,0.2); }
+    .music-progress { grid-area:bar; height:5px; border-radius:3px; background:rgba(126,214,223,0.16); cursor:pointer; overflow:hidden; }
+    .music-progress-fill { width:0%; height:100%; background:linear-gradient(90deg, #7ed6df, #ffd86a); }
+    .music-vol { grid-area:vol; display:flex; align-items:center; gap:8px; }
+    .music-vol-icon { font-size:0.72rem; color:#9dc7d1; }
+    .music-vol input { flex:1 1 auto; accent-color:#7ed6df; }
+    .music-foot { margin-top:10px; font-size:0.58rem; line-height:1.5; color:#75939d; }
+    .music-open-btn {
+        padding:7px 14px; border-radius:10px; cursor:pointer; font-size:0.7rem; font-weight:700;
+        border:1px solid rgba(126,214,223,0.45); background:rgba(14,32,38,0.9); color:#c9eef5;
+    }
+    .music-open-btn:hover { background:rgba(126,214,223,0.18); }
+    @media (max-width:560px){
+        #musicPanel { padding:8px; }
+        .music-shell { width:100%; max-height:96vh; padding:14px 14px 12px; border-radius:16px; }
+        .music-title { font-size:1.02rem; }
+        .music-sub { font-size:0.6rem; }
+        .music-results { max-height:34vh; }
+        .music-item { padding:7px 8px; }
+        .music-item-cover { width:32px; height:32px; }
+        .music-now { grid-template-columns:auto 1fr; grid-template-areas:"cover text" "ctrl ctrl" "bar bar" "vol vol"; }
+        .music-controls { justify-content:center; }
+        .music-close { padding:6px 10px; font-size:0.66rem; }
+    }
 </style>
 </head>
 <body>
@@ -2256,6 +2382,61 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
         </div>
     </div>
 
+    <div id="musicPanel">
+        <div class="music-shell">
+            <div class="music-head">
+                <div class="music-head-main">
+                    <div class="music-title" data-i18n="musicTitle">🎧 音乐</div>
+                    <div class="music-sub" data-i18n="musicSubtitle">搜索在线曲库，边打边听</div>
+                </div>
+                <button id="closeMusicBtn" class="music-close" data-i18n="close">关闭</button>
+            </div>
+            <div class="music-search">
+                <input id="musicSearchInput" type="search" autocomplete="off" data-i18n-ph="musicSearchPh">
+                <button id="musicSearchBtn" class="music-btn primary" data-i18n="musicSearchBtn">搜索</button>
+            </div>
+            <div class="music-chips" id="musicChips">
+                <button data-term="lofi">Lo-fi</button>
+                <button data-term="piano" data-i18n="musicTagPiano">钢琴</button>
+                <button data-term="electronic" data-i18n="musicTagElectronic">电子</button>
+                <button data-term="rock" data-i18n="musicTagRock">摇滚</button>
+                <button data-term="anime" data-i18n="musicTagAnime">动漫</button>
+                <button data-term="game soundtrack" data-i18n="musicTagGame">游戏</button>
+            </div>
+            <div class="music-status" id="musicStatus" data-i18n="musicIdle">输入关键词搜索，或直接粘贴音频链接</div>
+            <div class="music-results" id="musicResults"></div>
+            <div class="music-extra">
+                <div class="music-url-row">
+                    <input id="musicUrlInput" type="url" autocomplete="off" data-i18n-ph="musicUrlPh">
+                    <button id="musicUrlPlay" class="music-btn" data-i18n="musicPlayNow">播放</button>
+                </div>
+                <div class="music-local-row">
+                    <label class="music-btn file" for="musicFileInput" data-i18n="musicLocalPick">选本地文件</label>
+                    <input id="musicFileInput" type="file" accept="audio/*" multiple hidden>
+                    <span class="music-local-tip" data-i18n="musicLocalTip">本地文件只在你这台设备播放</span>
+                </div>
+            </div>
+            <div class="music-now" id="musicNow">
+                <div class="music-cover" id="musicCover">🎵</div>
+                <div class="music-now-text">
+                    <div class="music-now-title" id="musicNowTitle" data-i18n="musicNoTrack">还没有选歌</div>
+                    <div class="music-now-artist" id="musicNowArtist" data-i18n="musicNoTrackSub">在搜索结果里点一首就开始</div>
+                </div>
+                <div class="music-controls">
+                    <button id="musicPrev" class="music-ctrl" data-i18n-title="musicPrevTip">⏮</button>
+                    <button id="musicToggle" class="music-ctrl primary">▶</button>
+                    <button id="musicNext" class="music-ctrl" data-i18n-title="musicNextTip">⏭</button>
+                </div>
+                <div class="music-progress" id="musicProgress"><div class="music-progress-fill" id="musicProgressFill"></div></div>
+                <div class="music-vol">
+                    <span class="music-vol-icon">🔊</span>
+                    <input id="musicVolume" type="range" min="0" max="100" step="1">
+                </div>
+            </div>
+            <div class="music-foot" data-i18n="musicSourceNote">在线试听由 Apple iTunes 提供，每首约 30 秒；想听整首请用直链或本地文件</div>
+        </div>
+    </div>
+
     <div class="achievement-toast" id="achievementToast">
         <div class="achievement-toast-icon" id="achievementToastIcon">🏆</div>
         <div class="achievement-toast-text">
@@ -2298,7 +2479,6 @@ const Settings = (function(){
         stickDeadzone: 0.22,
         gamepadRumble: true,
         touchAim: true,
-        bgmTrack: 'music.m4a',
         gamepadEnabled: true,
         upgradeRoute: 'free'
     };
@@ -2327,7 +2507,6 @@ const Settings = (function(){
         next.stickDeadzone = Math.max(0.05, Math.min(0.5, next.stickDeadzone));
         next.quality = ['low','medium','high'].includes(next.quality) ? next.quality : 'high';
         next.difficulty = ['easy','normal','hard'].includes(next.difficulty) ? next.difficulty : 'normal';
-        next.bgmTrack = ['music.m4a','music2.mp3','procedural'].includes(next.bgmTrack) ? next.bgmTrack : 'music.m4a';
         next.upgradeRoute = ['free','burst','survive','speed'].includes(next.upgradeRoute) ? next.upgradeRoute : 'free';
         if(!['zh','en','ja','ko','es','fr','de','ru'].includes(next.language)) next.language = 'zh';
         return next;
@@ -2374,8 +2553,8 @@ const Settings = (function(){
             AudioEngine.setEnabled(current.soundEnabled && current.masterVolume > 0);
             AudioEngine.setVolume(current.masterVolume);
         }
-        if(typeof BGM !== 'undefined' && BGM){
-            BGM.applySettings();
+        if(typeof MusicPlayer !== 'undefined' && MusicPlayer){
+            MusicPlayer.applyVolume();
         }
         const fpsEl = document.getElementById('fpsDisplay');
         if(fpsEl) fpsEl.classList.toggle('show', current.showFPS);
@@ -2528,11 +2707,6 @@ const AudioEngine = (function(){
         resume: function(){
             ensureContext();
             if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-        },
-        getMusicBus: function(){
-            ensureContext();
-            if(!audioCtx) return null;
-            return { ctx: audioCtx, dest: audioCtx.destination };
         }
     };
 })();
@@ -2540,369 +2714,217 @@ const AudioEngine = (function(){
 Settings.load();
 
 // ============================================================
-// ========== 背景音乐（music.m4a / music2.mp3） ===============================
-// ============================================================
-// 第三首 BGM「星脉 / Starpulse」：WebAudio 程序化合成循环（无需外部音频文件）
-// 8 小节和弦进行 + 低音线 + 琶音 + 主旋律 + 底鼓/踩镲，约 25.6 秒一轮，可与前两首原声互为风格补充。
-var ProceduralMusic = (function(){
-    let bus = null, gain = null, timer = null, nextBar = 0, barIdx = 0, running = false, noiseBuf = null;
-    let wanted = false;          // 逻辑上是否需要播放（音频上下文未就绪时先记住，恢复后自动接上）
-    let resumeHooked = false;
-    const BAR = 3.2;
-    const BEAT = BAR / 4;
-    // 8 小节：Am - F - C - G - Am - F - Dm - G
-    const CHORDS = [
-        [110.00, 164.81, 220.00, 261.63],
-        [87.31, 130.81, 174.61, 220.00],
-        [130.81, 196.00, 261.63, 329.63],
-        [98.00, 146.83, 196.00, 246.94],
-        [110.00, 164.81, 220.00, 261.63],
-        [87.31, 130.81, 174.61, 220.00],
-        [146.83, 220.00, 293.66, 349.23],
-        [98.00, 146.83, 196.00, 246.94]
-    ];
-    const ARP = [0, 2, 1, 3, 2, 3, 1, 2, 0, 2, 3, 1, 2, 1, 3, 2];
-    // 主旋律动机（相对和弦音的序号，-1 表示休止），每小节 4 个音
-    const LEAD_A = [3, 2, 1, 2];
-    const LEAD_B = [3, 3, 2, 1];
-    function ensure(){
-        if(bus) return true;
-        if(typeof AudioEngine === 'undefined' || !AudioEngine.getMusicBus) return false;
-        bus = AudioEngine.getMusicBus();
-        if(!bus) return false;
-        gain = bus.ctx.createGain();
-        gain.gain.value = 0;
-        gain.connect(bus.dest);
-        return true;
-    }
-    function tone(freq, t, dur, type, vol, attack){
-        const o = bus.ctx.createOscillator();
-        const g = bus.ctx.createGain();
-        o.type = type; o.frequency.setValueAtTime(freq, t);
-        const at = attack === undefined ? 0.06 : attack;
-        g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(vol, t + at);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(g); g.connect(gain);
-        o.start(t); o.stop(t + dur + 0.05);
-    }
-    function noise(){
-        if(noiseBuf) return noiseBuf;
-        const ctx = bus.ctx;
-        const len = Math.floor(ctx.sampleRate * 0.35);
-        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for(let i=0;i<len;i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-        noiseBuf = buf;
-        return buf;
-    }
-    function hat(t, vol){
-        const src = bus.ctx.createBufferSource();
-        src.buffer = noise();
-        const hp = bus.ctx.createBiquadFilter();
-        hp.type = 'highpass'; hp.frequency.value = 7000;
-        const g = bus.ctx.createGain();
-        g.gain.setValueAtTime(vol, t);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
-        src.connect(hp); hp.connect(g); g.connect(gain);
-        src.start(t); src.stop(t + 0.08);
-    }
-    function kick(t, vol){
-        const o = bus.ctx.createOscillator();
-        const g = bus.ctx.createGain();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(130, t);
-        o.frequency.exponentialRampToValueAtTime(44, t + 0.15);
-        g.gain.setValueAtTime(vol, t);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
-        o.connect(g); g.connect(gain);
-        o.start(t); o.stop(t + 0.3);
-    }
-    function scheduleBar(t, idx){
-        const ch = CHORDS[idx % CHORDS.length];
-        // 和声垫：长音 + 轻微错位
-        tone(ch[0], t, BAR * 0.98, 'sine', 0.15, 0.35);
-        tone(ch[1], t + 0.02, BAR * 0.96, 'triangle', 0.055, 0.45);
-        tone(ch[2], t + 0.05, BAR * 0.94, 'triangle', 0.042, 0.5);
-        // 低音线：每拍一次，八度跳进
-        for(let b=0;b<4;b++){
-            const f = (b % 2 === 0) ? ch[0] * 0.5 : ch[0];
-            tone(f, t + b * BEAT, BEAT * 0.85, 'sine', 0.13, 0.02);
-        }
-        // 琶音：十六分音，重音落在 1、3 拍
-        for(let i=0;i<16;i++){
-            const accent = (i % 4 === 0) ? 1.35 : (i % 2 === 0 ? 0.9 : 0.62);
-            const f = ch[ARP[i]] * 2;
-            tone(f, t + i * (BAR / 16), 0.26, 'sine', 0.05 * accent, 0.012);
-        }
-        // 主旋律：单数小节 A 动机，双数小节 B 动机
-        const motif = (idx % 2 === 0) ? LEAD_A : LEAD_B;
-        for(let i=0;i<motif.length;i++){
-            const f = ch[motif[i]] * 4;
-            tone(f, t + i * BEAT, BEAT * 0.78, 'triangle', 0.038, 0.06);
-        }
-        // 节奏组
-        kick(t, 0.22);
-        kick(t + BEAT * 2, 0.18);
-        for(let h=0;h<8;h++) hat(t + h * (BAR / 8), h % 2 === 0 ? 0.028 : 0.016);
-        // 小节尾：高八度点缀
-        tone(ch[3] * 4, t + BAR * 0.75, 0.7, 'sine', 0.028, 0.05);
-    }
-    function tick(){
-        if(!running || !bus) return;
-        const ct = bus.ctx.currentTime;
-        if(nextBar < ct) nextBar = ct + 0.05;
-        while(nextBar < ct + 0.8){
-            scheduleBar(nextBar, barIdx);
-            barIdx = (barIdx + 1) % CHORDS.length;
-            nextBar += BAR;
+// ========== 网络音乐播放器 ======================================
+// 内置 BGM 已移除：音乐由玩家自己在面板里找——在线搜索（iTunes 30 秒试听）、
+// 粘贴音频直链、或者选本地文件。播放器只管播放与音量，不与菜单/战斗场景绑定。
+var MusicPlayer = (function(){
+    const audio = new Audio();
+    audio.preload = 'none';
+    audio.loop = false;
+
+    let queue = [];          // 当前播放列表
+    let index = -1;          // 当前曲目在列表中的位置
+    let localUrls = [];      // 本地文件生成的 blob URL，统一回收
+    let wantPlay = false;
+    let lastError = '';
+    let fadeTimer = null;
+    let onChange = null;
+
+    function notify(){
+        if(typeof onChange === 'function'){
+            try { onChange(status()); } catch(e) {}
         }
     }
-    function hookResume(){
-        if(resumeHooked || !bus) return;
-        resumeHooked = true;
-        const onState = ()=>{
-            if(!bus || bus.ctx.state !== 'running') return;
-            bus.ctx.removeEventListener('statechange', onState);
-            resumeHooked = false;
-            // 上下文恢复：如果仍然需要播放，就真正开始调度
-            if(wanted && !running) start();
-        };
-        try{ bus.ctx.addEventListener('statechange', onState); }catch(e){ resumeHooked = false; }
-    }
-    function start(){
-        wanted = true;
-        if(!ensure()) return false;
-        // 浏览器策略：AudioContext 可能仍是 suspended，先尝试恢复，恢复不了就等 statechange 再自动接上
-        try{ AudioEngine.resume(); }catch(e){}
-        if(bus.ctx.state !== 'running'){
-            hookResume();
-            return false;
-        }
-        if(running) return true;
-        running = true;
-        nextBar = bus.ctx.currentTime + 0.08;
-        barIdx = 0;
-        gain.gain.cancelScheduledValues(bus.ctx.currentTime);
-        gain.gain.setValueAtTime(gain.gain.value, bus.ctx.currentTime);
-        gain.gain.setTargetAtTime(vol(), bus.ctx.currentTime, 0.4);
-        tick();
-        timer = setInterval(tick, 200);
-        return true;
-    }
-    function stop(){
-        wanted = false;
-        running = false;
-        if(timer){ clearInterval(timer); timer = null; }
-        if(bus && gain) gain.gain.setTargetAtTime(0, bus.ctx.currentTime, 0.18);
-    }
-    function vol(){
-        const v = Number(Settings.get('bgmVolume')) || 0;
-        return Settings.get('bgmEnabled') ? Math.max(0, Math.min(1, v)) * 0.9 : 0;
+    function favoriteVolume(){
+        const v = Number(Settings.get('bgmVolume'));
+        const base = Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5;
+        return Settings.get('bgmEnabled') ? base : 0;
     }
     function applyVolume(){
-        if(bus && gain && running) gain.gain.setTargetAtTime(vol(), bus.ctx.currentTime, 0.2);
-    }
-    return { start: start, stop: stop, applyVolume: applyVolume, isRunning: function(){ return running; } };
-})();
-
-var BGM = (function(){
-    const DEFAULT_TRACK = 'music.m4a';
-    // 音频文件按版本号取 URL：_headers 里给 *.mp3 设了 immutable 缓存，
-    // 曲目重新编码后必须换 URL，否则老玩家会一直听到缓存里的旧文件。
-    const TRACK_VERSION = { 'music2.mp3':'2' };
-    function trackUrl(name){ return name + (TRACK_VERSION[name] ? '?v=' + TRACK_VERSION[name] : ''); }
-    const FADE_STEP = 40;              // 音量渐变刷新间隔（毫秒）
-    const audio = new Audio();
-    let currentTrack = DEFAULT_TRACK;
-    let loadError = false;
-    let wantPlay = false;              // 场景是否需要音乐（菜单/战斗由调用方决定）
-    let hiddenPause = false;           // 页面切到后台时临时静音
-    let fadeTimer = null;
-    let watchdogTimer = null;
-
-    audio.loop = true;
-    audio.preload = 'metadata';
-    audio.volume = 0;
-    audio.src = trackUrl(currentTrack);
-
-    function isProc(){ return currentTrack === 'procedural'; }
-    function userVolume(){
-        const v = Number(Settings.get('bgmVolume'));
-        if(!Number.isFinite(v)) return 0.5;
-        return Math.max(0, Math.min(1, v));
-    }
-    // 真正应该出声的三个条件：场景要播、开关开着、音量不为 0（后台时额外静音）
-    function shouldPlay(){
-        return wantPlay && !!Settings.get('bgmEnabled') && userVolume() > 0 && !hiddenPause;
+        audio.volume = favoriteVolume();
     }
     function clearFade(){
         if(fadeTimer){ clearInterval(fadeTimer); fadeTimer = null; }
     }
-    // 用定时器做短渐变，避免切换曲目/开关音乐时的突兀爆音
-    function fadeTo(target, ms, onDone){
+    // 短渐变：开始/暂停/切歌时不至于“啪”一声
+    function fadeTo(target, ms, done){
         clearFade();
-        target = Math.max(0, Math.min(1, target));
-        if(ms <= 0){ audio.volume = target; if(onDone) onDone(); return; }
+        if(!(ms > 0)){ audio.volume = target; if(done) done(); return; }
         const from = audio.volume;
         const t0 = performance.now();
-        fadeTimer = setInterval(()=>{
+        fadeTimer = setInterval(function(){
             const k = Math.min(1, (performance.now() - t0) / ms);
             audio.volume = Math.max(0, Math.min(1, from + (target - from) * k));
-            if(k >= 1){ clearFade(); if(onDone) onDone(); }
-        }, FADE_STEP);
+            if(k >= 1){ clearFade(); if(done) done(); }
+        }, 40);
     }
     let gestureArmed = false;
-    // 自动播放被拦截时，挂一次性手势监听补播，避免从后台回来后再也听不到音乐
+    // 浏览器可能拦下自动播放，用户下一次点击时补上
     function armGestureRetry(){
         if(gestureArmed) return;
         gestureArmed = true;
-        const once = ()=>{
+        const once = function(){
             gestureArmed = false;
             document.removeEventListener('pointerdown', once);
             document.removeEventListener('keydown', once);
             document.removeEventListener('touchstart', once);
-            try{ AudioEngine.resume(); }catch(e){}
-            sync(false);
+            if(wantPlay) tryPlay();
         };
         document.addEventListener('pointerdown', once);
         document.addEventListener('keydown', once);
         document.addEventListener('touchstart', once);
     }
-    function tryPlayAudio(){
-        try {
-            const p = audio.play();
-            if(p && typeof p.catch === 'function') p.catch(()=>{ armGestureRetry(); });
-        } catch(e) { armGestureRetry(); }
-    }
-    // 单一状态同步入口：所有 play/pause/切曲/改音量/切后台都收敛到这里
-    function sync(hard){
-        const play = shouldPlay();
-        if(isProc()){
-            if(!audio.paused) audio.pause();
-            audio.volume = 0;
-            if(play){
-                if(!ProceduralMusic.isRunning()) ProceduralMusic.start();
-            } else {
-                if(ProceduralMusic.isRunning()) ProceduralMusic.stop();
-            }
-            return;
+    function tryPlay(){
+        let p = null;
+        try { p = audio.play(); } catch(e) { armGestureRetry(); return; }
+        if(p && typeof p.catch === 'function'){
+            p.catch(function(){ armGestureRetry(); });
         }
-        ProceduralMusic.stop();
-        if(play){
-            if(audio.paused){
-                audio.volume = 0;
-                tryPlayAudio();
-                fadeTo(userVolume(), hard ? 0 : 420);
-            } else {
-                fadeTo(userVolume(), hard ? 0 : 240);
-            }
+    }
+    function current(){
+        return (index >= 0 && queue[index]) ? queue[index] : null;
+    }
+    function playAt(i, autoplay){
+        if(i < 0 || i >= queue.length) return false;
+        index = i;
+        const track = queue[i];
+        lastError = '';
+        audio.src = track.url;
+        audio.volume = 0;
+        try { audio.load(); } catch(e) {}
+        if(autoplay !== false){
+            wantPlay = true;
+            tryPlay();
+            fadeTo(favoriteVolume(), 380);
+        }
+        notify();
+        return true;
+    }
+    function next(){
+        if(!queue.length) return false;
+        return playAt((index + 1 + queue.length) % queue.length);
+    }
+    function prev(){
+        if(!queue.length) return false;
+        if(audio.currentTime > 3){ audio.currentTime = 0; return true; }
+        return playAt((index - 1 + queue.length) % queue.length);
+    }
+    function toggle(){
+        if(!current()){
+            if(queue.length) return playAt(0);
+            return false;
+        }
+        if(audio.paused){
+            wantPlay = true;
+            tryPlay();
+            fadeTo(favoriteVolume(), 260);
         } else {
-            if(audio.paused){
-                audio.volume = 0;
-            } else {
-                fadeTo(0, hard ? 0 : 220, ()=>{ if(!shouldPlay() && !audio.paused) audio.pause(); });
-            }
+            wantPlay = false;
+            fadeTo(0, 180, function(){ audio.pause(); });
         }
-    }
-    function applySettings(){ sync(false); }
-    function play(){
-        wantPlay = true;
-        // 用户点了界面就说明有手势，顺手恢复被浏览器挂起的音频上下文
-        try{ AudioEngine.resume(); }catch(e){}
-        sync(false);
+        notify();
+        return true;
     }
     function pause(){
         wantPlay = false;
-        sync(false);
+        fadeTo(0, 160, function(){ audio.pause(); });
+        notify();
     }
-    function setTrack(src){
-        if(!src || src === currentTrack) return;
-        const wasAudible = !audio.paused && audio.volume > 0.01;
-        currentTrack = src;
-        loadError = false;
-        if(src === 'procedural'){
-            // 文件曲目淡出后再交给合成器
-            if(!audio.paused) fadeTo(0, 240, ()=>{ audio.pause(); });
-            else audio.volume = 0;
-            sync(false);
-            return;
+    function seek(ratio){
+        const d = audio.duration;
+        if(!Number.isFinite(d) || d <= 0) return;
+        audio.currentTime = Math.max(0, Math.min(d - 0.2, d * Math.max(0, Math.min(1, ratio))));
+        notify();
+    }
+    function setQueue(list, startIndex){
+        queue = Array.isArray(list) ? list.slice() : [];
+        index = -1;
+        if(typeof startIndex === 'number' && startIndex >= 0) playAt(startIndex);
+        else notify();
+        return queue.length;
+    }
+    function addLocalFiles(files){
+        const added = [];
+        for(const f of files){
+            if(!f || !/^audio\//.test(f.type || '')) continue;
+            const url = URL.createObjectURL(f);
+            localUrls.push(url);
+            added.push({
+                id: 'local-' + localUrls.length,
+                title: f.name.replace(/\.[^.]+$/, ''),
+                artist: '本地文件',
+                cover: '',
+                url: url,
+                local: true
+            });
         }
-        ProceduralMusic.stop();
-        const applySrc = ()=>{
-            audio.src = trackUrl(src);
-            audio.volume = 0;
-            try{ audio.load(); }catch(e){}
-            sync(false);
-        };
-        if(wasAudible) fadeTo(0, 240, applySrc); else applySrc();
-    }
-    audio.addEventListener('error', ()=>{
-        loadError = true;
-        // 音源加载失败时退回默认曲目，避免整局静音
-        if(currentTrack !== DEFAULT_TRACK){
-            currentTrack = DEFAULT_TRACK;
-            audio.src = trackUrl(DEFAULT_TRACK);
-            try{ audio.load(); }catch(e){}
-            sync(false);
-        }
-    });
-    function toggle(){
-        const v = !Settings.get('bgmEnabled');
-        Settings.set('bgmEnabled', v);
-        if(v){ wantPlay = true; sync(false); }
-        else { sync(false); }
-        return v;
-    }
-    function isPlaying(){
-        if(isProc()) return ProceduralMusic.isRunning() && shouldPlay();
-        return !audio.paused && !audio.ended && audio.volume > 0.01;
+        return added;
     }
     function setVolume(v){
-        Settings.set('bgmVolume', Math.max(0, Math.min(1, v)));
-        ProceduralMusic.applyVolume();
-        sync(false);
+        Settings.set('bgmVolume', Math.max(0, Math.min(1, Number(v) || 0)));
+        if(!fadeTimer) applyVolume();
+        notify();
     }
     function status(){
+        const track = current();
         return {
-            src:currentTrack, error:loadError, readyState:audio.readyState,
-            paused:audio.paused, volume:Math.round(audio.volume*100)/100,
-            wantPlay:wantPlay, shouldPlay:shouldPlay(), hiddenPause:hiddenPause,
-            procRunning:ProceduralMusic.isRunning(),
-            ctx:(typeof AudioEngine !== 'undefined' && AudioEngine.getMusicBus) ? AudioEngine.getMusicBus().ctx.state : 'none',
-            duration:Number.isFinite(audio.duration) ? Math.round(audio.duration*10)/10 : null
+            hasTrack: !!track,
+            title: track ? track.title : '',
+            artist: track ? track.artist : '',
+            cover: track ? track.cover : '',
+            src: track ? track.url : '',
+            index: index,
+            count: queue.length,
+            paused: audio.paused,
+            currentTime: Number.isFinite(audio.currentTime) ? audio.currentTime : 0,
+            duration: Number.isFinite(audio.duration) ? audio.duration : 0,
+            volume: Math.round(audio.volume * 100) / 100,
+            error: lastError
         };
     }
-    // 看门狗：修正"该出声却没声"的情况（浏览器挂起、后台回来、自动播放被拦截后补播）
-    function watchdog(){
-        if(shouldPlay()){
-            if(isProc()){
-                if(!ProceduralMusic.isRunning()){
-                    try{ AudioEngine.resume(); }catch(e){}
-                    ProceduralMusic.start();
-                }
-            } else if(audio.paused){
-                audio.volume = 0;
-                tryPlayAudio();
-                fadeTo(userVolume(), 500);
-            } else if(audio.volume < 0.01 && userVolume() > 0 && !fadeTimer){
-                fadeTo(userVolume(), 300);
-            }
-        } else if(!audio.paused || ProceduralMusic.isRunning()){
-            sync(true);
-        }
-    }
-    document.addEventListener('visibilitychange', ()=>{
-        hiddenPause = !!document.hidden;
-        if(!document.hidden){ try{ AudioEngine.resume(); }catch(e){} }
-        sync(false);
+    audio.addEventListener('loadedmetadata', notify);
+    audio.addEventListener('timeupdate', notify);
+    audio.addEventListener('play', notify);
+    audio.addEventListener('pause', notify);
+    audio.addEventListener('ended', function(){
+        if(queue.length > 1) next();
+        else notify();
     });
-    window.addEventListener('pagehide', ()=>{ try{ audio.pause(); }catch(e){} });
-    watchdogTimer = setInterval(watchdog, 1500);
-    return { play, pause, applySettings, toggle, isPlaying, setVolume, setTrack, status };
+    audio.addEventListener('error', function(){
+        if(!audio.src) return;
+        lastError = '播放失败：链接可能失效，或浏览器不支持这个音频格式';
+        wantPlay = false;
+        notify();
+    });
+    document.addEventListener('visibilitychange', function(){
+        if(document.hidden) return;
+        if(wantPlay && audio.paused) tryPlay();
+    });
+    window.addEventListener('pagehide', function(){
+        try { audio.pause(); } catch(e) {}
+        localUrls.forEach(function(u){ try { URL.revokeObjectURL(u); } catch(e) {} });
+        localUrls = [];
+    });
+
+    return {
+        playAt: playAt,
+        next: next,
+        prev: prev,
+        toggle: toggle,
+        pause: pause,
+        seek: seek,
+        setQueue: setQueue,
+        getQueue: function(){ return queue.slice(); },
+        addLocalFiles: addLocalFiles,
+        setVolume: setVolume,
+        applyVolume: applyVolume,
+        current: current,
+        status: status,
+        isPlaying: function(){ return !audio.paused && !audio.ended && !!audio.src; },
+        setOnChange: function(fn){ onChange = fn; }
+    };
 })();
 
-// ============================================================
 // ========== 多语言系统 =========================================
 // ============================================================
 const I18N = (function(){
@@ -4583,6 +4605,7 @@ const I18N = (function(){
         document.querySelectorAll('[data-i18n-html]').forEach(el=>{ el.innerHTML = t(el.getAttribute('data-i18n-html')); });
         document.querySelectorAll('[data-i18n-key]').forEach(el=>{ el.setAttribute('data-key', t(el.getAttribute('data-i18n-key'))); });
         document.querySelectorAll('[data-i18n-title]').forEach(el=>{ el.title = t(el.getAttribute('data-i18n-title')); });
+        document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
         const db = document.getElementById('difficultyBadge');
         if(db){ const d = Settings.get('difficulty'); db.textContent = t(d==='easy'?'diffEasy':(d==='hard'?'diffHard':'diffNormal')); }
         const ab = document.getElementById('aiPowerBadge'); if(ab) ab.textContent = t('aiBadge');
@@ -4593,7 +4616,15 @@ const I18N = (function(){
     function getLangName(){ return LANG_NAMES[lang] || lang; }
     function langName(code){ return LANG_NAMES[code] || code; }
     function langList(){ return LANG_ORDER.map(code => ({ code, name: LANG_NAMES[code] || code })); }
-    return { t, apply, setLang, getLang: ()=>lang, getLangName, langName, langList };
+    // 追加表的文案也并进主语言包，这样 data-i18n 与 I18N.t 都能直接用（xt 仍然可用）
+    function extend(table){
+        if(!table) return;
+        Object.keys(table).forEach(code=>{
+            if(!dict[code]) dict[code] = {};
+            Object.assign(dict[code], table[code]);
+        });
+    }
+    return { t, apply, setLang, getLang: ()=>lang, getLangName, langName, langList, extend };
 })();
 
 // 挑战模式与背景音乐等新增文案，统一放在独立表里，避免改动原语言包结构
@@ -4620,7 +4651,23 @@ const EXTRA_I18N = {
         chlChaosName:'混沌试炼', chlChaosDesc:'120 秒生存。每局随机 3 个变异因子，组合每局不同。', chlChaosStartHint:'120s · 3 个随机变异 · 活下去', chlChaosMods:'变异: {m}', chlWinChaos:'你在混沌中存活了 120 秒', chlFailChaos:'混沌试炼失败', chlStatMods:'变异',
         chlModSwarm:'狂潮', chlModTank:'巨兽', chlModFrail:'脆弱', chlModSlow:'迟缓', chlModGlass:'玻璃', chlModGreed:'贪婪', chlModRange:'长臂',
         glBgm:'背景音乐', glBgmDesc:'三首可选：两首原声 + 一首合成星脉；热异常默认第二首', optBgm:'背景音乐', optBgmVol:'音乐音量',
-        optBgmTrack:'音乐曲目', bgmTrack1:'原声一', bgmTrack2:'原声二', bgmTrack3:'星脉合成',
+        glMusic:'音乐', glMusicDesc:'打开音乐面板：在线搜歌试听，也可以粘直链或选本地文件',
+        musicOpenLabel:'在线音乐', musicOpenBtn:'打开音乐面板',
+        musicTitle:'🎧 音乐', musicSubtitle:'搜索在线曲库，边打边听',
+        musicSearchPh:'搜歌名或歌手，例如 lofi、周杰伦、piano',
+        musicSearchBtn:'搜索', musicSearching:'搜索中…', musicIdle:'输入关键词搜索，或直接粘贴音频链接',
+        musicFound:'找到 {n} 首可试听的歌，点一下就开始', musicNoResult:'没搜到可试听的歌，换个关键词（英文更容易搜到）',
+        musicEmptyList:'还没有搜索结果。点上面的标签，或敲个关键词搜一下；每首可以试听约 30 秒。',
+        musicSearchFail:'搜索失败：网络不通，或接口暂时不可用；也可以直接用直链或本地文件',
+        musicEmptyTerm:'先输入关键词再搜索',
+        musicUrlPh:'粘贴 mp3 / m4a 音频直链', musicPlayNow:'播放', musicUrlInvalid:'链接看起来不对，需要 http(s) 开头的音频地址',
+        musicDirectName:'直链音乐',
+        musicLocalPick:'选本地文件', musicLocalTip:'本地文件只在你这台设备播放', musicFileBad:'这些文件不是音频，换 mp3 / m4a / wav 试试',
+        musicFileAdded:'已加入 {n} 个本地文件，正在播放第一首',
+        musicSourceNote:'在线试听由 Apple iTunes 提供，每首约 30 秒；想听整首请用直链或本地文件',
+        musicNoTrack:'还没有选歌', musicNoTrackSub:'在搜索结果里点一首就开始',
+        musicPrevTip:'上一首', musicNextTip:'下一首',
+        musicTagPiano:'钢琴', musicTagElectronic:'电子', musicTagRock:'摇滚', musicTagAnime:'动漫', musicTagGame:'游戏',
         optGamepad:'手柄支持', glGamepad:'手柄', glGamepadDesc:'连接手柄：左摇杆移动 / 右摇杆瞄准 / A 攻击 / B 突刺 / X 旋风 / Y 闪现 / LB 护盾 / RB 减速 / LT 仙人 / L3 瞄准辅助 / R3 自动攻击 / Start 暂停菜单 / Back 图鉴',
         gpOn:'已连接', gpOff:'未连接', tipGamepadOn:'手柄已连接', tipGamepadOff:'手柄已断开',
         optStickDeadzone:'摇杆死区', optAimAssist:'瞄准辅助', optRumble:'手柄震动', optJoystick:'显示虚拟摇杆', optFixedStick:'固定摇杆', optTouchHaptics:'触屏震动', optTouchAim:'触屏拖动瞄准',
@@ -4649,7 +4696,23 @@ const EXTRA_I18N = {
         chlChaosName:'Chaos Trial', chlChaosDesc:'Survive 120s. Each run rolls 3 random mutations; every combo plays differently.', chlChaosStartHint:'120s · 3 random mutations · survive', chlChaosMods:'Mutations: {m}', chlWinChaos:'You survived 120s of chaos', chlFailChaos:'Chaos Trial failed', chlStatMods:'Mutations',
         chlModSwarm:'Swarm', chlModTank:'Tank', chlModFrail:'Frail', chlModSlow:'Slow', chlModGlass:'Glass', chlModGreed:'Greed', chlModRange:'Long Arm',
         glBgm:'Background Music', glBgmDesc:'Three tracks: two originals + one synth Starpulse; Heatwave defaults to track 2', optBgm:'Background Music', optBgmVol:'Music Volume',
-        optBgmTrack:'Music Track', bgmTrack1:'Original 1', bgmTrack2:'Original 2', bgmTrack3:'Starpulse Synth',
+        glMusic:'Music', glMusicDesc:'Open the music panel: search online previews, paste a direct link, or pick a local file',
+        musicOpenLabel:'Online Music', musicOpenBtn:'Open music panel',
+        musicTitle:'🎧 Music', musicSubtitle:'Search the online catalog and keep playing',
+        musicSearchPh:'Search a song or artist, e.g. lofi, piano, Jay Chou',
+        musicSearchBtn:'Search', musicSearching:'Searching…', musicIdle:'Type a keyword, or paste an audio link',
+        musicFound:'{n} playable previews — tap one to start', musicNoResult:'No playable preview found; try another keyword (English works best)',
+        musicEmptyList:'No results yet. Tap a tag above or search a keyword — each preview plays about 30 seconds.',
+        musicSearchFail:'Search failed: network or API unavailable. You can still paste a direct link or use a local file',
+        musicEmptyTerm:'Type a keyword first',
+        musicUrlPh:'Paste a direct mp3 / m4a audio link', musicPlayNow:'Play', musicUrlInvalid:'That does not look like an http(s) audio link',
+        musicDirectName:'Direct link',
+        musicLocalPick:'Local file', musicLocalTip:'Local files only play on this device', musicFileBad:'Those files are not audio — try mp3 / m4a / wav',
+        musicFileAdded:'Added {n} local file(s), playing the first one',
+        musicSourceNote:'Online previews come from Apple iTunes and last about 30 seconds; use a direct link or a local file for full tracks',
+        musicNoTrack:'Nothing playing yet', musicNoTrackSub:'Tap a search result to start',
+        musicPrevTip:'Previous', musicNextTip:'Next',
+        musicTagPiano:'Piano', musicTagElectronic:'Electronic', musicTagRock:'Rock', musicTagAnime:'Anime', musicTagGame:'Game',
         optGamepad:'Gamepad Support', glGamepad:'Gamepad', glGamepadDesc:'Gamepad: left stick move / right stick aim / A attack / B thrust / X whirlwind / Y blink / LB shield / RB slow / LT immortal / L3 aim assist / R3 auto attack / Start pause menu / Back codex',
         gpOn:'Connected', gpOff:'Not connected', tipGamepadOn:'Gamepad connected', tipGamepadOff:'Gamepad disconnected',
         optStickDeadzone:'Stick Deadzone', optAimAssist:'Aim Assist', optRumble:'Gamepad Rumble', optJoystick:'Show Virtual Stick', optFixedStick:'Fixed Stick', optTouchHaptics:'Touch Haptics', optTouchAim:'Touch Drag Aim',
@@ -4677,7 +4740,6 @@ const EXTRA_I18N = {
         chlChaosName:'混沌の試練', chlChaosDesc:'120秒生存。毎回ランダムな変異3つ、組み合わせは毎回異なる。', chlChaosStartHint:'120s · ランダム変異3 · 生き残れ', chlChaosMods:'変異: {m}', chlWinChaos:'混沌を120秒生き抜いた', chlFailChaos:'混沌の試練に失敗', chlStatMods:'変異',
         chlModSwarm:'狂潮', chlModTank:'巨獣', chlModFrail:'脆弱', chlModSlow:'鈍足', chlModGlass:'ガラス', chlModGreed:'強欲', chlModRange:'長腕',
         glBgm:'BGM', glBgmDesc:'3曲選択可：オリジナル2曲＋合成スターパルス。熱異常は既定で2曲目', optBgm:'BGM', optBgmVol:'BGM音量',
-        optBgmTrack:'BGMトラック', bgmTrack1:'オリジナル1', bgmTrack2:'オリジナル2', bgmTrack3:'スターパルス合成',
         optGamepad:'ゲームパッド対応', glGamepad:'ゲームパッド', glGamepadDesc:'パッド接続：左スティック移動／右スティック照準／A攻撃／Startメニュー',
         gpOn:'接続中', gpOff:'未接続', tipGamepadOn:'パッドを接続しました', tipGamepadOff:'パッドが切断されました',
         routeLabel:'ルート', routeFree:'自由', routeBurst:'爆発', routeSurvive:'生存', routeSpeed:'疾風', routeRec:'推奨'
@@ -4703,7 +4765,6 @@ const EXTRA_I18N = {
         chlChaosName:'카오스 시련', chlChaosDesc:'120초 생존. 매판 무작위 변이 3개, 조합이 매번 다름.', chlChaosStartHint:'120s · 무작위 변이 3 · 생존', chlChaosMods:'변이: {m}', chlWinChaos:'카오스에서 120초 생존', chlFailChaos:'카오스 시련 실패', chlStatMods:'변이',
         chlModSwarm:'광란', chlModTank:'거수', chlModFrail:'취약', chlModSlow:'둔화', chlModGlass:'유리', chlModGreed:'탐욕', chlModRange:'장완',
         glBgm:'배경 음악', glBgmDesc:'3곡 선택: 오리지널 2곡 + 합성 스타펄스. 열 이상은 기본 2곡', optBgm:'배경 음악', optBgmVol:'음악 볼륨',
-        optBgmTrack:'음악 트랙', bgmTrack1:'오리지널 1', bgmTrack2:'오리지널 2', bgmTrack3:'스타펄스 합성',
         optGamepad:'게임패드 지원', glGamepad:'게임패드', glGamepadDesc:'패드 연결: 왼쪽 스틱 이동 / 오른쪽 스틱 조준 / A 공격 / Start 메뉴',
         gpOn:'연결됨', gpOff:'미연결', tipGamepadOn:'패드 연결됨', tipGamepadOff:'패드 연결 해제',
         routeLabel:'루트', routeFree:'자유', routeBurst:'폭발', routeSurvive:'생존', routeSpeed:'질풍', routeRec:'추천'
@@ -4729,7 +4790,6 @@ const EXTRA_I18N = {
         chlChaosName:'Prueba del caos', chlChaosDesc:'Sobrevive 120 s. Cada partida sortea 3 mutaciones; cada combo es distinto.', chlChaosStartHint:'120s · 3 mutaciones · sobrevive', chlChaosMods:'Mutaciones: {m}', chlWinChaos:'Sobreviviste 120 s al caos', chlFailChaos:'Prueba del caos fallida', chlStatMods:'Mutaciones',
         chlModSwarm:'Marea', chlModTank:'Coloso', chlModFrail:'Frágil', chlModSlow:'Lento', chlModGlass:'Cristal', chlModGreed:'Codicia', chlModRange:'Brazo largo',
         glBgm:'Música de fondo', glBgmDesc:'Tres pistas: dos originales + sintetizador Starpulse; Heatwave usa la 2 por defecto', optBgm:'Música de fondo', optBgmVol:'Volumen de música',
-        optBgmTrack:'Pista de música', bgmTrack1:'Original 1', bgmTrack2:'Original 2', bgmTrack3:'Starpulse sint.',
         optGamepad:'Soporte de mando', glGamepad:'Mando', glGamepadDesc:'Conecta un mando: stick izq. mover / stick der. apuntar / A atacar / Start menú',
         gpOn:'Conectado', gpOff:'Sin conectar', tipGamepadOn:'Mando conectado', tipGamepadOff:'Mando desconectado',
         routeLabel:'Ruta', routeFree:'Libre', routeBurst:'Ráfaga', routeSurvive:'Supervivencia', routeSpeed:'Veloz', routeRec:'Sugerido'
@@ -4755,7 +4815,6 @@ const EXTRA_I18N = {
         chlChaosName:'Épreuve du chaos', chlChaosDesc:'Survivez 120 s. Chaque partie tire 3 mutations ; chaque combo diffère.', chlChaosStartHint:'120s · 3 mutations · survivez', chlChaosMods:'Mutations : {m}', chlWinChaos:'Vous avez survécu 120 s au chaos', chlFailChaos:'Épreuve du chaos échouée', chlStatMods:'Mutations',
         chlModSwarm:'Marée', chlModTank:'Colosse', chlModFrail:'Fragile', chlModSlow:'Lent', chlModGlass:'Verre', chlModGreed:'Cupidité', chlModRange:'Long bras',
         glBgm:'Musique de fond', glBgmDesc:'Trois pistes : deux originales + synthé Starpulse ; Heatwave utilise la 2 par défaut', optBgm:'Musique de fond', optBgmVol:'Volume musique',
-        optBgmTrack:'Piste musicale', bgmTrack1:'Originale 1', bgmTrack2:'Originale 2', bgmTrack3:'Starpulse synth.',
         optGamepad:'Support manette', glGamepad:'Manette', glGamepadDesc:'Branchez une manette : stick gauche déplacer / stick droit viser / A attaquer / Start menu',
         gpOn:'Connectée', gpOff:'Non connectée', tipGamepadOn:'Manette connectée', tipGamepadOff:'Manette déconnectée',
         routeLabel:'Route', routeFree:'Libre', routeBurst:'Rafale', routeSurvive:'Survie', routeSpeed:'Rapide', routeRec:'Conseillé'
@@ -4781,7 +4840,6 @@ const EXTRA_I18N = {
         chlChaosName:'Chaostest', chlChaosDesc:'Überlebe 120 s. Jeder Lauf zieht 3 Mutationen; jede Combo anders.', chlChaosStartHint:'120s · 3 Mutationen · überlebe', chlChaosMods:'Mutationen: {m}', chlWinChaos:'Du hast 120 s Chaos überlebt', chlFailChaos:'Chaostest gescheitert', chlStatMods:'Mutationen',
         chlModSwarm:'Flut', chlModTank:'Koloss', chlModFrail:'Zerbrechlich', chlModSlow:'Langsam', chlModGlass:'Glas', chlModGreed:'Gier', chlModRange:'Langer Arm',
         glBgm:'Hintergrundmusik', glBgmDesc:'Drei Titel: zwei Originale + Synth Starpulse; Heatwave nutzt standardmäßig Titel 2', optBgm:'Hintergrundmusik', optBgmVol:'Musiklautstärke',
-        optBgmTrack:'Musiktitel', bgmTrack1:'Original 1', bgmTrack2:'Original 2', bgmTrack3:'Starpulse-Synth',
         optGamepad:'Gamepad-Unterstützung', glGamepad:'Gamepad', glGamepadDesc:'Gamepad anschließen: linker Stick bewegen / rechter Stick zielen / A Angriff / Start Menü',
         gpOn:'Verbunden', gpOff:'Nicht verbunden', tipGamepadOn:'Gamepad verbunden', tipGamepadOff:'Gamepad getrennt',
         routeLabel:'Route', routeFree:'Frei', routeBurst:'Burst', routeSurvive:'Überleben', routeSpeed:'Flink', routeRec:'Empfohlen'
@@ -4807,7 +4865,6 @@ const EXTRA_I18N = {
         chlChaosName:'Испытание хаоса', chlChaosDesc:'Выживи 120 с. Каждый забег даёт 3 случайные мутации; комбинации разные.', chlChaosStartHint:'120с · 3 мутации · выживи', chlChaosMods:'Мутации: {m}', chlWinChaos:'Вы выжили 120 с в хаосе', chlFailChaos:'Испытание хаоса провалено', chlStatMods:'Мутации',
         chlModSwarm:'Волна', chlModTank:'Колосс', chlModFrail:'Хрупкий', chlModSlow:'Медленный', chlModGlass:'Стекло', chlModGreed:'Жадность', chlModRange:'Длинная рука',
         glBgm:'Фоновая музыка', glBgmDesc:'Три трека: два оригинала + синтез Starpulse; в «Тепловой аномалии» по умолчанию 2-й', optBgm:'Фоновая музыка', optBgmVol:'Громкость музыки',
-        optBgmTrack:'Трек музыки', bgmTrack1:'Оригинал 1', bgmTrack2:'Оригинал 2', bgmTrack3:'Starpulse-синтез',
         optGamepad:'Поддержка геймпада', glGamepad:'Геймпад', glGamepadDesc:'Подключите геймпад: левый стик движение / правый стик прицел / A атака / Start меню',
         gpOn:'Подключён', gpOff:'Не подключён', tipGamepadOn:'Геймпад подключён', tipGamepadOff:'Геймпад отключён',
         routeLabel:'Маршрут', routeFree:'Свободный', routeBurst:'Взрыв', routeSurvive:'Выживание', routeSpeed:'Вихрь', routeRec:'Совет'
@@ -4821,6 +4878,7 @@ function xt(key, params){
     if(params){ for(const k in params){ v = v.split('{'+k+'}').join(params[k]); } }
     return v;
 }
+I18N.extend(EXTRA_I18N);
 
 window.addEventListener('error', function(e){
     var box = document.getElementById('errorBox');
@@ -6832,7 +6890,6 @@ window.addEventListener('unhandledrejection', function(e){
     }
 
     function startDemoMode() {
-        BGM.setTrack(Settings.get('bgmTrack'));
         planBiome(pickRandomBiome(false));   // 主菜单演示每局换一种地面，顺便展示地形
         initGame();
         isDemoMode = true;
@@ -7475,8 +7532,6 @@ window.addEventListener('unhandledrejection', function(e){
         if(!cfg) return;
         planBiome(CHALLENGE_BIOMES[id] || 'base');
         if(typeof AudioEngine !== 'undefined') AudioEngine.play('button_click');
-        BGM.setTrack(id === 'heat' ? (Settings.get('bgmTrack') === 'music.m4a' ? 'music2.mp3' : Settings.get('bgmTrack')) : Settings.get('bgmTrack'));
-        BGM.play();
         if(challengePanel) challengePanel.classList.remove('show');
         if(challengeResultOverlay) challengeResultOverlay.classList.remove('show');
         if(shopPanel) shopPanel.classList.remove('show');
@@ -7936,8 +7991,6 @@ window.addEventListener('unhandledrejection', function(e){
         initGame();
         applyStoryBoons();
         // 剧情模式初始只解锁大剑，其余武器随章节通关获得
-        BGM.setTrack(Settings.get('bgmTrack'));
-        BGM.play();
         if(storyUnlockedWeapons().length > 1){
             showWeaponSelection(false);
         } else {
@@ -8684,6 +8737,301 @@ window.addEventListener('unhandledrejection', function(e){
         }
     }
 
+    // ========== 音乐面板 ==========
+    // 在线搜索走 iTunes Search API（JSONP，不依赖 CORS），拿到的是每首约 30 秒的试听片段。
+    // 想听整首就粘自己的直链，或者选本机文件——两条路都不经过服务器。
+    let musicPanelOpen = false;
+    let musicSearchBusy = false;
+    let musicSearchList = [];
+    let musicJsonpSeq = 0;
+
+    function musicEl(id){ return document.getElementById(id); }
+
+    function musicJsonp(url, timeout){
+        return new Promise((resolve, reject)=>{
+            const name = '__musicJsonp' + (++musicJsonpSeq);
+            const script = document.createElement('script');
+            let settled = false;
+            const timer = setTimeout(()=>{ finish(); reject(new Error('timeout')); }, timeout || 9000);
+            function finish(){
+                if(settled) return;
+                settled = true;
+                clearTimeout(timer);
+                try { delete window[name]; } catch(e) { window[name] = undefined; }
+                if(script.parentNode) script.parentNode.removeChild(script);
+            }
+            window[name] = function(data){ finish(); resolve(data); };
+            script.onerror = function(){ finish(); reject(new Error('network')); };
+            script.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'callback=' + name;
+            document.head.appendChild(script);
+        });
+    }
+
+    function musicSearchUrl(term, country){
+        let url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(term) + '&media=music&entity=song&limit=12';
+        if(country) url += '&country=' + country;
+        return url;
+    }
+
+    // 同时查台湾区和默认区：中文歌在台湾区有试听，英文歌在默认区更全
+    async function searchMusicOnline(term){
+        const packs = await Promise.allSettled([
+            musicJsonp(musicSearchUrl(term, 'tw')),
+            musicJsonp(musicSearchUrl(term, ''))
+        ]);
+        const out = [];
+        const seen = {};
+        packs.forEach(pack=>{
+            if(pack.status !== 'fulfilled' || !pack.value || !Array.isArray(pack.value.results)) return;
+            pack.value.results.forEach(it=>{
+                if(!it || !it.previewUrl) return;   // 没有试听片段的直接跳过，避免点了没声
+                const key = String(it.trackId || (it.trackName + '|' + it.artistName));
+                if(seen[key]) return;
+                seen[key] = 1;
+                out.push({
+                    id: 'it-' + key,
+                    title: it.trackName || '—',
+                    artist: it.artistName || '',
+                    cover: it.artworkUrl100 || '',
+                    url: it.previewUrl,
+                    preview: true
+                });
+            });
+        });
+        return out.slice(0, 16);
+    }
+
+    function setMusicStatus(text, isError){
+        const el = musicEl('musicStatus');
+        if(!el) return;
+        el.textContent = text;
+        el.classList.toggle('error', !!isError);
+    }
+
+    function renderMusicResults(){
+        const box = musicEl('musicResults');
+        if(!box) return;
+        box.innerHTML = '';
+        if(!musicSearchList.length){
+            // 空列表不要留一大块空白，直接给一行提示
+            box.dataset.empty = '1';
+            const hint = document.createElement('div');
+            hint.className = 'music-empty';
+            hint.textContent = I18N.t('musicEmptyList');
+            box.appendChild(hint);
+            return;
+        }
+        box.dataset.empty = '0';
+        musicSearchList.forEach((track, i)=>{
+            const item = document.createElement('div');
+            item.className = 'music-item';
+            item.dataset.index = String(i);
+            const cover = document.createElement('div');
+            cover.className = 'music-item-cover';
+            if(track.cover){
+                const img = document.createElement('img');
+                img.src = track.cover;
+                img.alt = '';
+                img.loading = 'lazy';
+                cover.appendChild(img);
+            } else {
+                cover.textContent = '🎵';
+            }
+            const text = document.createElement('div');
+            text.className = 'music-item-text';
+            const title = document.createElement('div');
+            title.className = 'music-item-title';
+            title.textContent = track.title;
+            const artist = document.createElement('div');
+            artist.className = 'music-item-artist';
+            artist.textContent = track.artist || '';
+            text.appendChild(title);
+            text.appendChild(artist);
+            const play = document.createElement('div');
+            play.className = 'music-item-play';
+            play.textContent = '▶';
+            item.appendChild(cover);
+            item.appendChild(text);
+            item.appendChild(play);
+            item.addEventListener('click', ()=>{
+                MusicPlayer.setQueue(musicSearchList, i);
+                highlightMusicItem();
+            });
+            box.appendChild(item);
+        });
+    }
+
+    function highlightMusicItem(){
+        const box = musicEl('musicResults');
+        if(!box) return;
+        const state = MusicPlayer.status();
+        Array.prototype.forEach.call(box.children, (node)=>{
+            node.classList.toggle('active', Number(node.dataset.index) === state.index);
+        });
+    }
+
+    function formatMusicTime(sec){
+        if(!Number.isFinite(sec) || sec <= 0) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    // 播放器状态 → 面板 UI，唯一入口，避免各处零散改 DOM
+    function updateMusicUI(state){
+        if(!state) return;
+        const cover = musicEl('musicCover');
+        const title = musicEl('musicNowTitle');
+        const artist = musicEl('musicNowArtist');
+        const toggle = musicEl('musicToggle');
+        const fill = musicEl('musicProgressFill');
+        const vol = musicEl('musicVolume');
+        if(cover){
+            cover.innerHTML = '';
+            if(state.cover){
+                const img = document.createElement('img');
+                img.src = state.cover;
+                img.alt = '';
+                cover.appendChild(img);
+            } else {
+                cover.textContent = '🎵';
+            }
+        }
+        if(title) title.textContent = state.hasTrack ? state.title : I18N.t('musicNoTrack');
+        if(artist){
+            const timeText = state.hasTrack && state.duration > 0
+                ? formatMusicTime(state.currentTime) + ' / ' + formatMusicTime(state.duration)
+                : '';
+            artist.textContent = state.hasTrack ? (state.artist || '') + (timeText ? ' · ' + timeText : '') : I18N.t('musicNoTrackSub');
+        }
+        if(toggle) toggle.textContent = (state.hasTrack && !state.paused) ? '⏸' : '▶';
+        if(fill){
+            const pct = state.duration > 0 ? Math.min(100, state.currentTime / state.duration * 100) : 0;
+            fill.style.width = pct.toFixed(1) + '%';
+        }
+        if(vol && document.activeElement !== vol){
+            vol.value = String(Math.round((Number(Settings.get('bgmVolume')) || 0) * 100));
+        }
+        if(state.error) setMusicStatus(state.error, true);
+        highlightMusicItem();
+    }
+
+    function openMusicPanel(){
+        const panel = musicEl('musicPanel');
+        if(!panel) return;
+        musicPanelOpen = true;
+        panel.classList.add('show');
+        if(!isPaused && !gameOver && !isDemoMode && gameStarted) isPaused = true;
+        renderMusicResults();
+        updateMusicUI(MusicPlayer.status());
+        if(!musicSearchList.length && !musicSearchBusy){
+            setMusicStatus(I18N.t('musicIdle'), false);
+        }
+    }
+
+    function closeMusicPanel(){
+        const panel = musicEl('musicPanel');
+        musicPanelOpen = false;
+        if(panel) panel.classList.remove('show');
+        const upgradeOpen = upgradePanel && upgradePanel.classList.contains('show');
+        const weaponOpen = weaponPanel && weaponPanel.classList.contains('show');
+        if(isPaused && !gameOver && !gameListOpen && !achievementPanelOpen && !upgradeOpen && !weaponOpen && !shopOpen) isPaused = false;
+    }
+
+    async function runMusicSearch(term){
+        term = (term || '').trim();
+        if(!term){
+            setMusicStatus(I18N.t('musicEmptyTerm'), true);
+            return;
+        }
+        if(musicSearchBusy) return;
+        musicSearchBusy = true;
+        const btn = musicEl('musicSearchBtn');
+        if(btn){ btn.disabled = true; btn.textContent = I18N.t('musicSearching'); }
+        setMusicStatus(I18N.t('musicSearching'), false);
+        try {
+            const list = await searchMusicOnline(term);
+            musicSearchList = list;
+            renderMusicResults();
+            if(!list.length){
+                setMusicStatus(I18N.t('musicNoResult'), true);
+            } else {
+                setMusicStatus(I18N.t('musicFound', { n: list.length }), false);
+            }
+        } catch(e) {
+            setMusicStatus(I18N.t('musicSearchFail'), true);
+        } finally {
+            musicSearchBusy = false;
+            if(btn){ btn.disabled = false; btn.textContent = I18N.t('musicSearchBtn'); }
+            highlightMusicItem();
+        }
+    }
+
+    function playMusicDirectUrl(rawUrl){
+        let url = (rawUrl || '').trim();
+        if(!url) return;
+        if(!/^(https?:|blob:|data:audio)/i.test(url)){
+            setMusicStatus(I18N.t('musicUrlInvalid'), true);
+            return;
+        }
+        let host = '';
+        try { host = new URL(url).host; } catch(e) { host = ''; }
+        const track = { id:'direct', title: I18N.t('musicDirectName'), artist: host || 'URL', cover:'', url: url };
+        // 保留已有搜索结果，直链曲目排在最后，避免直接清空列表让面板出现大片空白
+        musicSearchList = musicSearchList.filter(t => t.id !== 'direct');
+        const index = musicSearchList.length;
+        musicSearchList.push(track);
+        renderMusicResults();
+        MusicPlayer.setQueue(musicSearchList, index);
+    }
+
+    MusicPlayer.setOnChange(updateMusicUI);
+
+    if(musicEl('musicSearchBtn')){
+        musicEl('musicSearchBtn').addEventListener('click', ()=>runMusicSearch(musicEl('musicSearchInput').value));
+        musicEl('musicSearchInput').addEventListener('keydown', (e)=>{
+            if(e.key === 'Enter'){ e.preventDefault(); runMusicSearch(musicEl('musicSearchInput').value); }
+        });
+        musicEl('closeMusicBtn').addEventListener('click', closeMusicPanel);
+        musicEl('musicToggle').addEventListener('click', ()=>{ MusicPlayer.toggle(); updateMusicUI(MusicPlayer.status()); });
+        musicEl('musicPrev').addEventListener('click', ()=>{ MusicPlayer.prev(); });
+        musicEl('musicNext').addEventListener('click', ()=>{ MusicPlayer.next(); });
+        musicEl('musicUrlPlay').addEventListener('click', ()=>playMusicDirectUrl(musicEl('musicUrlInput').value));
+        musicEl('musicUrlInput').addEventListener('keydown', (e)=>{
+            if(e.key === 'Enter'){ e.preventDefault(); playMusicDirectUrl(musicEl('musicUrlInput').value); }
+        });
+        musicEl('musicFileInput').addEventListener('change', (e)=>{
+            const files = e.target.files;
+            if(!files || !files.length) return;
+            const added = MusicPlayer.addLocalFiles(files);
+            if(!added.length){ setMusicStatus(I18N.t('musicFileBad'), true); return; }
+            musicSearchList = added;
+            renderMusicResults();
+            MusicPlayer.setQueue(added, 0);
+            setMusicStatus(I18N.t('musicFileAdded', { n: added.length }), false);
+            e.target.value = '';
+        });
+        musicEl('musicVolume').value = String(Math.round((Number(Settings.get('bgmVolume')) || 0) * 100));
+        musicEl('musicVolume').addEventListener('input', (e)=>{
+            MusicPlayer.setVolume(parseInt(e.target.value, 10) / 100);
+        });
+        musicEl('musicProgress').addEventListener('click', (e)=>{
+            const rect = e.currentTarget.getBoundingClientRect();
+            if(!rect.width) return;
+            MusicPlayer.seek((e.clientX - rect.left) / rect.width);
+        });
+        musicEl('musicChips').addEventListener('click', (e)=>{
+            const btn = e.target.closest('button[data-term]');
+            if(!btn) return;
+            musicEl('musicSearchInput').value = btn.dataset.term;
+            runMusicSearch(btn.dataset.term);
+        });
+        document.addEventListener('keydown', (e)=>{
+            if(!musicPanelOpen) return;
+            if(e.key === 'Escape'){ e.preventDefault(); closeMusicPanel(); }
+        });
+    }
+
     if(menuShopBtn){
         menuShopBtn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); openShop(); });
         menuShopBtn.addEventListener('touchstart', (e)=>{ e.preventDefault(); openShop(); }, {passive:false});
@@ -8798,7 +9146,7 @@ window.addEventListener('unhandledrejection', function(e){
     function gameListStateText(id){
         switch(id){
             case 'sound': return I18N.t(Settings.get('soundEnabled') ? 'stateOn' : 'stateOff');
-            case 'bgm': return I18N.t(Settings.get('bgmEnabled') ? 'stateOn' : 'stateOff');
+            case 'music': return MusicPlayer.isPlaying() ? '▶' : '';
             case 'ai': return I18N.t(aiMode ? 'stateOn' : 'stateOff');
             case 'mj': return I18N.t(MJ_MODE.enabled ? 'stateOn' : 'stateOff');
             case 'immortal':
@@ -8835,7 +9183,7 @@ window.addEventListener('unhandledrejection', function(e){
                 handleRestart({ preventDefault(){}, stopPropagation(){} });
             }},
             { id:'sound', icon: Settings.get('soundEnabled') ? '🔊' : '🔇', name:'glSound', desc:'glSoundDesc', action:()=>{ toggleSound(); renderGameList(); }},
-            { id:'bgm', icon: Settings.get('bgmEnabled') ? '🎵' : '🔇', name:xt('glBgm'), desc:xt('glBgmDesc'), action:()=>{ BGM.toggle(); renderGameList(); }},
+            { id:'music', icon:'🎧', name:xt('glMusic'), desc:xt('glMusicDesc'), action:()=>{ closeGameListPanel(true); openMusicPanel(); }},
             { id:'ai', icon:'🤖', name:'glAI', desc:'glAIDesc', action:()=>{ toggleAI(); renderGameList(); }},
             { id:'mj', icon:'🕴️', name:'glMJ', desc:'glMJDesc', action:()=>{ toggleMJ(); renderGameList(); }},
             { id:'immortal', icon:'🧙', name:'glImmortal', desc:'glImmortalDesc', action:()=>{ closeGameListPanel(); activateImmortal(); }},
@@ -10941,6 +11289,7 @@ window.addEventListener('unhandledrejection', function(e){
             { id:'helpPanel', sel:'#closeHelpBtn', back:'closeHelpBtn' },
             { id:'settingsPanel', sel:'#settingsContainer .settings-row, #closeSettingsBtn', back:'closeSettingsBtn' },
             { id:'shopPanel', sel:'.shop-tab, .shop-subtab, .shop-weapon-cat, .shop-card, #closeShopBtn', back:'closeShopBtn' },
+            { id:'musicPanel', sel:'.music-item, .music-chips button, #musicSearchBtn, #musicSearchInput, #musicUrlPlay, #musicUrlInput, #musicToggle, #musicPrev, #musicNext, #musicVolume, .music-btn.file, #closeMusicBtn', back:'closeMusicBtn', prefer:'#musicSearchBtn' },
             { id:'achievementPanel', sel:'#codexTabs .codex-tab, .codex-pane.active .codex-card, #achievementList .achievement-item, #closeAchievementBtn', back:'closeAchievementBtn', prefer:'.codex-tab.active' },
             { id:'storyResultOverlay', sel:'.story-actions button', back:'storyBackChaptersBtn', prefer:'.story-actions button.primary' },
             { id:'challengeResultOverlay', sel:'.story-actions button', back:'challengeHomeBtn', prefer:'.story-actions button.primary' },
@@ -14827,8 +15176,11 @@ window.addEventListener('unhandledrejection', function(e){
             const sw = document.createElement('div');
             sw.className = 'switch' + (Settings.get('bgmEnabled') ? ' on' : '');
             sw.addEventListener('click', ()=>{
-                const v = BGM.toggle();
+                const v = !Settings.get('bgmEnabled');
+                Settings.set('bgmEnabled', v);
+                MusicPlayer.applyVolume();
                 sw.classList.toggle('on', v);
+                if(!v) MusicPlayer.pause();
                 showSavedTip();
             });
             const ctrl = document.createElement('div');
@@ -14853,8 +15205,7 @@ window.addEventListener('unhandledrejection', function(e){
             val.textContent = slider.value + '%';
             slider.addEventListener('input', ()=>{
                 const v = parseInt(slider.value) / 100;
-                Settings.set('bgmVolume', v);
-                BGM.setVolume(v);
+                MusicPlayer.setVolume(v);
                 val.textContent = slider.value + '%';
             });
             ctrl.appendChild(slider); ctrl.appendChild(val);
@@ -14862,29 +15213,20 @@ window.addEventListener('unhandledrejection', function(e){
             audioGroup.appendChild(row);
         }
         {
-            // 曲目切换：两首原声 + 程序化合成的第三首「星脉」
+            // 音乐面板入口：内置曲目已下线，改由玩家自己搜歌
             const row = document.createElement('div');
             row.className = 'settings-row';
-            row.innerHTML = `<div class="settings-label">${xt('optBgmTrack')}</div>`;
+            row.innerHTML = `<div class="settings-label">${xt('musicOpenLabel')}</div>`;
             const ctrl = document.createElement('div');
             ctrl.className = 'settings-control';
-            const seg = document.createElement('div');
-            seg.className = 'segmented';
-            [['music.m4a', xt('bgmTrack1')],['music2.mp3', xt('bgmTrack2')],['procedural', xt('bgmTrack3')]].forEach(([val, label])=>{
-                const btn = document.createElement('button');
-                btn.textContent = label;
-                if(val === Settings.get('bgmTrack')) btn.classList.add('active');
-                btn.addEventListener('click', ()=>{
-                    Settings.set('bgmTrack', val);
-                    BGM.setTrack(val);
-                    BGM.play();
-                    seg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
-                    btn.classList.add('active');
-                    showSavedTip();
-                });
-                seg.appendChild(btn);
+            const btn = document.createElement('button');
+            btn.className = 'music-open-btn';
+            btn.textContent = xt('musicOpenBtn');
+            btn.addEventListener('click', ()=>{
+                if(typeof closeSettingsPanel === 'function') closeSettingsPanel();
+                openMusicPanel();
             });
-            ctrl.appendChild(seg);
+            ctrl.appendChild(btn);
             row.appendChild(ctrl);
             audioGroup.appendChild(row);
         }
@@ -15332,8 +15674,7 @@ window.addEventListener('unhandledrejection', function(e){
             btn.textContent = I18N.t('resetBtn');
             btn.addEventListener('click', ()=>{
                 Settings.reset();
-                BGM.applySettings();
-                BGM.play();
+                MusicPlayer.applyVolume();
                 I18N.apply();
                 renderSettingsPanel();
                 showSavedTip(I18N.t('tipReset'));
@@ -15395,8 +15736,6 @@ window.addEventListener('unhandledrejection', function(e){
     // ========== 开始游戏 ==========
     function startRealGame() {
         AudioEngine.play('button_click');
-        BGM.setTrack(Settings.get('bgmTrack'));
-        BGM.play();
         isDemoMode = false;
         storyMode = false;
         storyFinished = false;
@@ -16050,6 +16389,18 @@ window.addEventListener('unhandledrejection', function(e){
             equipCompanion: (id)=>{ equipShopItem('companion', id); return shopState.equipped.companion; },
             addCoins: (n)=>addCoins(n),
             shopState: ()=>shopState,
+            music: ()=>({
+                ...MusicPlayer.status(),
+                panel: !!(document.getElementById('musicPanel') && document.getElementById('musicPanel').classList.contains('show')),
+                results: musicSearchList.length,
+                busy: musicSearchBusy
+            }),
+            openMusic: ()=>{ openMusicPanel(); return true; },
+            closeMusic: ()=>{ closeMusicPanel(); return true; },
+            searchMusic: (term)=>runMusicSearch(term),
+            musicList: ()=>musicSearchList.map(t=>({title:t.title, artist:t.artist, url:t.url})),
+            playMusicIndex: (i)=>{ MusicPlayer.setQueue(musicSearchList, i); return MusicPlayer.status(); },
+            setMusicUrl: (url)=>{ playMusicDirectUrl(url); return true; },
             killAll: ()=>{
                 const n = enemies.length;
                 while(enemies.length) onEnemyKilled(enemies.pop());
@@ -16129,6 +16480,12 @@ window.addEventListener('unhandledrejection', function(e){
         // 隐藏状态下也要重绘，否则切换语言后要手动重开面板才会更新
         renderChallengePanel();
         updateAchievementUI();
+        // 音乐面板的状态行 / 空列表提示 / 播放条都是 JS 生成的，切语言时同步重绘
+        if(typeof musicPanelOpen !== 'undefined' && musicPanelOpen){
+            renderMusicResults();
+            updateMusicUI(MusicPlayer.status());
+            setMusicStatus(musicSearchBusy ? I18N.t('musicSearching') : (musicSearchList.length ? I18N.t('musicFound', { n: musicSearchList.length }) : I18N.t('musicIdle')), false);
+        }
         if(typeof refreshCodexPanel === 'function' && achievementPanel && achievementPanel.classList.contains('show')) refreshCodexPanel();
         updateBiomeBadge(true);
         if(settingsPanel && settingsPanel.classList.contains('show')) renderSettingsPanel();
@@ -16152,7 +16509,6 @@ window.addEventListener('unhandledrejection', function(e){
         gameStarted = true;
         const unlockAudio = () => {
             AudioEngine.resume();
-            if(typeof BGM !== 'undefined' && BGM) BGM.play();
             document.removeEventListener('click', unlockAudio);
             document.removeEventListener('touchstart', unlockAudio);
             document.removeEventListener('keydown', unlockAudio);
