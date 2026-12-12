@@ -2439,7 +2439,7 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
                     <input id="musicVolume" type="range" min="0" max="100" step="1">
                 </div>
             </div>
-            <div class="music-foot" data-i18n="musicSourceNote">整首播放来自 Audius 免费开放曲库，30 秒试听来自 Apple iTunes；华语流行多数只有试听，可用直链或本地文件补足</div>
+            <div class="music-foot" data-i18n="musicSourceNote">整首播放来自 Jamendo、Audius 两个免费开放曲库，30 秒试听来自 Apple iTunes；华语流行多数只有试听，可用直链或本地文件补足</div>
         </div>
     </div>
 
@@ -4673,7 +4673,7 @@ const EXTRA_I18N = {
         musicDirectName:'直链音乐',
         musicLocalPick:'选本地文件', musicLocalTip:'本地文件只在你这台设备播放', musicFileBad:'这些文件不是音频，换 mp3 / m4a / wav 试试',
         musicFileAdded:'已加入 {n} 个本地文件，正在播放第一首',
-        musicSourceNote:'整首播放来自 Audius 免费开放曲库，30 秒试听来自 Apple iTunes；华语流行多数只有试听，可用直链或本地文件补足',
+        musicSourceNote:'整首播放来自 Jamendo、Audius 两个免费开放曲库，30 秒试听来自 Apple iTunes；华语流行多数只有试听，可用直链或本地文件补足',
         musicNoTrack:'还没有选歌', musicNoTrackSub:'在搜索结果里点一首就开始',
         musicPrevTip:'上一首', musicNextTip:'下一首',
         musicTagPiano:'钢琴', musicTagElectronic:'电子', musicTagRock:'摇滚', musicTagAnime:'动漫', musicTagGame:'游戏',
@@ -4721,7 +4721,7 @@ const EXTRA_I18N = {
         musicDirectName:'Direct link',
         musicLocalPick:'Local file', musicLocalTip:'Local files only play on this device', musicFileBad:'Those files are not audio — try mp3 / m4a / wav',
         musicFileAdded:'Added {n} local file(s), playing the first one',
-        musicSourceNote:'Full tracks come from the free Audius catalog; 30-second previews come from Apple iTunes. Most Chinese pop only has previews — use a direct link or local file instead',
+        musicSourceNote:'Full tracks come from the free Jamendo and Audius catalogs; 30-second previews come from Apple iTunes. Most Chinese pop only has previews — use a direct link or local file instead',
         musicNoTrack:'Nothing playing yet', musicNoTrackSub:'Tap a search result to start',
         musicPrevTip:'Previous', musicNextTip:'Next',
         musicTagPiano:'Piano', musicTagElectronic:'Electronic', musicTagRock:'Rock', musicTagAnime:'Anime', musicTagGame:'Game',
@@ -8835,9 +8835,11 @@ window.addEventListener('unhandledrejection', function(e){
 
     // 两个源一起查：Audius 给整首，iTunes 给 30 秒试听；同名的优先留整首那首
     async function searchAllMusic(term){
-        const packs = await Promise.allSettled([ searchAudiusOnline(term), searchMusicOnline(term) ]);
-        const full = packs[0].status === 'fulfilled' ? packs[0].value : [];
-        const preview = packs[1].status === 'fulfilled' ? packs[1].value : [];
+        const packs = await Promise.allSettled([ searchJamendoOnline(term), searchAudiusOnline(term), searchMusicOnline(term) ]);
+        const jamendo = packs[0].status === 'fulfilled' ? packs[0].value : [];
+        const audius = packs[1].status === 'fulfilled' ? packs[1].value : [];
+        const preview = packs[2].status === 'fulfilled' ? packs[2].value : [];
+        const full = jamendo.concat(audius);
         const seen = {};
         const merged = [];
         full.concat(preview).forEach(track=>{
@@ -8847,6 +8849,34 @@ window.addEventListener('unhandledrejection', function(e){
             merged.push(track);
         });
         return { full, preview, list: merged };
+    }
+
+    // Jamendo：CC 授权曲库，免费 Client ID（只读），全部整首；返回的是 mp3 流，支持 Range
+    const JAMENDO_CLIENT_ID = '2027ad96';
+
+    async function searchJamendoOnline(term){
+        const controller = new AbortController();
+        const timer = setTimeout(()=>controller.abort(), 8000);
+        const url = 'https://api.jamendo.com/v3.0/tracks/?client_id=' + JAMENDO_CLIENT_ID
+            + '&format=json&limit=10&audioformat=mp32&include=musicinfo&search=' + encodeURIComponent(term);
+        let data = null;
+        try {
+            const res = await fetch(url, { signal: controller.signal, mode: 'cors' });
+            if(!res.ok) throw new Error('http ' + res.status);
+            data = await res.json();
+        } finally {
+            clearTimeout(timer);
+        }
+        const rows = (data && Array.isArray(data.results)) ? data.results : [];
+        return rows.filter(t => t && t.audio).map(t=>({
+            id: 'jm-' + t.id,
+            title: t.name || '—',
+            artist: t.artist_name || '',
+            cover: t.image || '',
+            url: t.audio,
+            full: true,
+            duration: Number(t.duration) || 0
+        }));
     }
 
     // 同时查台湾区和默认区：中文歌在台湾区有试听，英文歌在默认区更全
