@@ -2536,7 +2536,9 @@ Settings.load();
 // ========== 背景音乐（本地 music.mp3，循环播放） =================
 // ============================================================
 // 只有一个音源：和 index.html 同目录的 music.mp3，整首循环，没有搜索框、没有播放列表。
-// 浏览器会拦截「用户没操作就自动出声」，所以第一次点击/按键时补一次 play()。
+// 浏览器规定「用户没操作过，页面不许出声」，所以这里准备了两道保险：
+//   1) 先静音起播，让时间轴先跑起来；
+//   2) 玩家第一次点击/按键立刻取消静音，屏幕底部再放一个「点一下开启」的按钮兜底。
 var Bgm = (function(){
     const TRACK_URL = 'music.mp3';
     const audio = new Audio();
@@ -2546,7 +2548,9 @@ var Bgm = (function(){
     audio.volume = 0.5;
 
     let gestureArmed = false;
+    let activated = false;      // 是否已经拿到过用户手势（拿到后就能出声）
     let lastError = '';
+    let hintEl = null;
 
     function clampVolume(v){
         const n = Number(v);
@@ -2562,42 +2566,130 @@ var Bgm = (function(){
         audio.volume = clampVolume(Settings.get('bgmVolume'));
     }
 
-    // 被自动播放策略拦下后，等玩家第一次交互再续播
-    function armGesture(){
-        if(gestureArmed) return;
-        gestureArmed = true;
-        const retry = ()=>{
-            document.removeEventListener('pointerdown', retry, true);
-            document.removeEventListener('keydown', retry, true);
-            document.removeEventListener('touchstart', retry, true);
-            gestureArmed = false;
-            if(enabled() && audio.paused) play();
-        };
-        document.addEventListener('pointerdown', retry, true);
-        document.addEventListener('keydown', retry, true);
-        document.addEventListener('touchstart', retry, true);
+    // ---------- 底部兜底按钮 ----------
+    function ensureHint(){
+        if(hintEl && document.body.contains(hintEl)) return hintEl;
+        if(!document.body) return null;
+        hintEl = document.createElement('button');
+        hintEl.id = 'bgmHint';
+        hintEl.type = 'button';
+        hintEl.style.cssText = [
+            'position:fixed',
+            'left:50%',
+            'bottom:18px',
+            'transform:translateX(-50%)',
+            'z-index:2100',
+            'padding:10px 18px',
+            'border-radius:999px',
+            'border:1px solid rgba(126,214,223,0.6)',
+            'background:rgba(8,18,24,0.94)',
+            'color:#c9eef5',
+            'font-size:0.74rem',
+            'font-weight:700',
+            'letter-spacing:0.02em',
+            'cursor:pointer',
+            'box-shadow:0 8px 24px rgba(0,0,0,0.5)',
+            'display:none'
+        ].join(';');
+        hintEl.addEventListener('click', (e)=>{
+            e.preventDefault();
+            e.stopPropagation();
+            AudioEngine.play('button_click');
+            startNow();
+        });
+        document.body.appendChild(hintEl);
+        return hintEl;
     }
 
-    function play(){
-        if(!enabled()) return false;
+    function syncHint(){
+        const need = enabled() && (!activated || audio.paused || audio.muted);
+        if(!need){
+            if(hintEl) hintEl.style.display = 'none';
+            return;
+        }
+        const el = ensureHint();
+        if(!el) return;
+        el.textContent = audio.muted || !activated ? '🔊 点一下开启背景音乐' : '▶ 点一下继续播放';
+        el.style.display = 'block';
+    }
+
+    // ---------- 真正出声 ----------
+    function startNow(){
+        activated = true;
+        audio.muted = false;
         applyVolume();
         const p = audio.play();
         if(p && typeof p.catch === 'function'){
             p.catch((err)=>{
                 lastError = (err && err.name) || 'play-failed';
                 armGesture();
+                syncHint();
             });
         }
+        setTimeout(syncHint, 350);
+    }
+
+    // 被拦截后，等下一次点击/按键再试一次
+    function armGesture(){
+        if(gestureArmed || activated) return;
+        gestureArmed = true;
+        const onGesture = ()=>{
+            document.removeEventListener('pointerdown', onGesture, true);
+            document.removeEventListener('mousedown', onGesture, true);
+            document.removeEventListener('touchstart', onGesture, true);
+            document.removeEventListener('keydown', onGesture, true);
+            gestureArmed = false;
+            if(enabled()) startNow();
+            else syncHint();
+        };
+        document.addEventListener('pointerdown', onGesture, true);
+        document.addEventListener('mousedown', onGesture, true);
+        document.addEventListener('touchstart', onGesture, true);
+        document.addEventListener('keydown', onGesture, true);
+    }
+
+    function play(){
+        if(!enabled()){
+            audio.pause();
+            syncHint();
+            return false;
+        }
+        if(activated){
+            startNow();
+            return true;
+        }
+        // 还没拿到手势：先静音试播，拦住了就等手势
+        applyVolume();
+        audio.muted = true;
+        const p = audio.play();
+        if(p && typeof p.catch === 'function'){
+            p.catch((err)=>{
+                lastError = (err && err.name) || 'play-failed';
+                armGesture();
+                syncHint();
+            });
+        }
+        armGesture();
+        setTimeout(syncHint, 350);
         return true;
     }
 
     function pause(){
         audio.pause();
+        syncHint();
     }
 
+    // 设置里的开关本身就是一次点击，可以放心出声
     function setEnabled(on){
         Settings.set('bgmEnabled', !!on);
-        if(on) play(); else pause();
+        if(on){
+            activated = true;
+            audio.muted = false;
+            startNow();
+        } else {
+            audio.pause();
+        }
+        setTimeout(syncHint, 200);
         return !!on;
     }
 
@@ -2612,14 +2704,17 @@ var Bgm = (function(){
         return vol;
     }
 
+    // 静音中的「在跑」不算在播，避免列表里显示 ▶ 却没声音
     function isPlaying(){
-        return !audio.paused && !audio.ended;
+        return !audio.paused && !audio.ended && !audio.muted;
     }
 
     function status(){
         return {
             enabled: enabled(),
             playing: isPlaying(),
+            muted: audio.muted,
+            activated: activated,
             volume: clampVolume(Settings.get('bgmVolume')),
             currentTime: Math.round(audio.currentTime * 10) / 10,
             duration: Number.isFinite(audio.duration) ? Math.round(audio.duration * 10) / 10 : 0,
@@ -2628,12 +2723,20 @@ var Bgm = (function(){
         };
     }
 
-    // 页面可见性变化时不做处理：音乐就是背景音，切到别的标签也继续放
     audio.addEventListener('error', ()=>{
         lastError = audio.error ? ('media-' + audio.error.code) : 'media-error';
+        syncHint();
     });
-    // 成功出声后清掉上一次的拦截记录，避免状态里残留旧错误
-    audio.addEventListener('playing', ()=>{ lastError = ''; });
+    // 成功出声后清掉上一次的拦截记录
+    audio.addEventListener('playing', ()=>{
+        lastError = '';
+        syncHint();
+    });
+    audio.addEventListener('pause', ()=>{ syncHint(); });
+    audio.addEventListener('canplay', ()=>{
+        // 元数据到了还没出声，再试一次（有些浏览器第一次 play 时文件还没就绪）
+        if(enabled() && !activated && audio.paused) play();
+    });
 
     return {
         play: play,
