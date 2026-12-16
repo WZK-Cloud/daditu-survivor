@@ -1176,6 +1176,41 @@ input[type="range"].settings-slider::-moz-range-thumb {
 .tut-intro { color:#b8d8d4; font-size:clamp(0.68rem,2.3vw,0.82rem); text-align:center; line-height:1.55; }
 .tut-goal { padding:5px 14px; border-radius:10px; border:1px dashed rgba(245,229,107,0.5); background:rgba(245,229,107,0.08); color:#f5e56b; font-size:clamp(0.68rem,2.3vw,0.8rem); font-weight:bold; text-align:center; }
 .tut-guide { width:100%; display:flex; flex-direction:column; gap:6px; margin-top:2px; }
+.tut-guide-sep { margin:5px 2px 1px; font-size:0.66rem; letter-spacing:0.16em; color:#7fa8a8; font-weight:800; }
+/* ── 局内分步教学对话框 ── */
+#tutDialog { position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:66; background:rgba(3,8,10,0.74); }
+#tutDialog.show { display:flex; }
+.tut-dialog-card { width:min(90vw,440px); padding:24px 26px 18px; border-radius:20px; border:1px solid rgba(245,229,107,0.45); background:linear-gradient(145deg,rgba(18,42,46,0.99),rgba(8,16,20,0.99)); box-shadow:0 18px 44px black; display:flex; flex-direction:column; gap:10px; }
+.tut-dialog-step { font-size:0.64rem; letter-spacing:0.18em; color:#7fa8a8; font-weight:800; }
+.tut-dialog-title { font-size:1.32rem; font-weight:900; color:#f5e56b; line-height:1.3; }
+.tut-dialog-desc { color:#c8e4de; font-size:0.87rem; line-height:1.75; }
+.tut-dialog-keys { display:flex; gap:7px; flex-wrap:wrap; }
+.tut-dialog-keys span { padding:4px 12px; border-radius:8px; border:1px solid rgba(245,229,107,0.42); background:rgba(245,229,107,0.1); color:#f5e56b; font-weight:800; font-size:0.76rem; }
+.tut-dialog-actions { display:flex; gap:10px; justify-content:center; margin-top:8px; }
+.tut-dialog-actions button { padding:9px 26px; border-radius:12px; border:1px solid #4a8a8a; background:rgba(20,40,44,0.9); color:#c8e4de; font-family:inherit; font-weight:800; font-size:0.86rem; cursor:pointer; }
+.tut-dialog-actions button.primary { border-color:#f5e56b; background:linear-gradient(135deg,#f5e56b,#d8c33f); color:#132024; }
+.tut-dialog-actions button:active { transform:translateY(2px); }
+/* ── 旧的局内分步教练气泡（已停用，仅保留样式避免误伤） ── */
+#tutCoach { position:fixed; left:50%; bottom:92px; transform:translateX(-50%); z-index:64; width:min(92vw,420px); display:none; pointer-events:none; }
+#tutCoach.show { display:block; }
+.tut-coach-card { position:relative; padding:12px 15px 11px; border-radius:15px; border:1px solid rgba(245,229,107,0.5); background:linear-gradient(160deg,rgba(16,38,42,0.97),rgba(8,18,22,0.98)); box-shadow:0 12px 34px rgba(0,0,0,0.62), 0 0 22px rgba(245,229,107,0.1); pointer-events:auto; transition:border-color 0.18s, box-shadow 0.18s; }
+.tut-coach-card.pass { border-color:#7fe3a4; box-shadow:0 0 30px rgba(127,227,164,0.5), 0 12px 34px rgba(0,0,0,0.6); }
+.tut-coach-dots { display:flex; gap:5px; margin-bottom:8px; }
+.tut-coach-dots i { flex:1; height:3px; border-radius:2px; background:rgba(126,214,223,0.2); transition:background 0.2s; }
+.tut-coach-dots i.done { background:#7fe3a4; }
+.tut-coach-dots i.on { background:#f5e56b; }
+.tut-coach-text { color:#f2f7f4; font-size:0.87rem; font-weight:800; line-height:1.45; padding-right:34px; }
+.tut-coach-hint { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; margin-top:7px; min-height:20px; }
+.tut-coach-key { padding:2px 8px; border-radius:6px; border:1px solid rgba(245,229,107,0.45); background:rgba(245,229,107,0.1); color:#f5e56b; font-weight:800; font-size:0.72rem; white-space:nowrap; }
+.tut-coach-note { color:#9fc4c4; font-size:0.72rem; }
+.tut-coach-skip { position:absolute; top:8px; right:10px; border:0; background:none; color:#7fa8a8; font-size:0.66rem; cursor:pointer; font-family:inherit; text-decoration:underline; padding:3px 2px; }
+.tut-coach-skip:hover { color:#c8e4de; }
+@keyframes tutPulse { 0% { box-shadow:0 0 0 0 rgba(245,229,107,0.72); } 70% { box-shadow:0 0 0 13px rgba(245,229,107,0); } 100% { box-shadow:0 0 0 0 rgba(245,229,107,0); } }
+.tut-focus { animation:tutPulse 1.15s ease-out infinite; }
+@media (max-width: 820px) {
+    #tutCoach { bottom:auto; top:176px; width:min(90vw,360px); }
+    .tut-coach-text { font-size:0.82rem; }
+}
 .tut-guide-row { display:flex; align-items:flex-start; gap:9px; padding:8px 10px; border-radius:11px; border:1px solid rgba(59,107,107,0.55); background:rgba(8,20,24,0.55); }
 .tut-guide-icon { width:26px; flex:0 0 26px; text-align:center; font-size:1.05rem; line-height:1.4; filter:drop-shadow(0 0 6px rgba(245,229,107,0.35)); }
 .tut-guide-title { color:#e8f8f0; font-weight:bold; font-size:0.76rem; letter-spacing:1px; }
@@ -1966,6 +2001,29 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
             <div class="tut-step" data-step="killall"><span class="tut-dot">○</span><span data-i18n="tutStepKillAll">击败 10 名敌人</span></div>
             <div class="tut-tip" id="tutTip"></div>
         </div>
+        <div id="tutDialog">
+            <div class="tut-dialog-card">
+                <div class="tut-dialog-step" id="tutDialogStep"></div>
+                <div class="tut-dialog-title" id="tutDialogTitle"></div>
+                <div class="tut-dialog-desc" id="tutDialogDesc"></div>
+                <div class="tut-dialog-keys" id="tutDialogKeys"></div>
+                <div class="tut-dialog-actions">
+                    <button type="button" id="tutDialogSkip">跳过教学</button>
+                    <button type="button" class="primary" id="tutDialogGo">开始这一步</button>
+                </div>
+            </div>
+        </div>
+        <div id="tutCoach">
+            <div class="tut-coach-card" id="tutCoachCard">
+                <div class="tut-coach-dots" id="tutCoachDots"></div>
+                <div class="tut-coach-text" id="tutCoachText"></div>
+                <div class="tut-coach-hint">
+                    <span class="tut-coach-key" id="tutCoachKey"></span>
+                    <span class="tut-coach-note" id="tutCoachNote"></span>
+                </div>
+                <button type="button" class="tut-coach-skip" id="tutCoachSkip" data-i18n="tutCoachSkip">跳过</button>
+            </div>
+        </div>
         <div id="tutorialOverlay">
             <div class="tut-card">
                 <div class="tut-badge" data-i18n="tutBadge">STAGE 01 · TUTORIAL</div>
@@ -1977,6 +2035,10 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
                     <div class="tut-guide-row"><div class="tut-guide-icon">⚔️</div><div><div class="tut-guide-title" data-i18n="tutAttackTitle">攻击</div><div class="tut-guide-desc" data-i18n="tutAttackDesc">按空格 / J，或点击右下攻击键；角色朝移动或鼠标方向挥剑。</div></div></div>
                     <div class="tut-guide-row"><div class="tut-guide-icon">❤️</div><div><div class="tut-guide-title" data-i18n="tutSurviveTitle">生存</div><div class="tut-guide-desc" data-i18n="tutSurviveDesc">红色敌人碰到你会造成伤害；生命归零本关失败。</div></div></div>
                     <div class="tut-guide-row"><div class="tut-guide-icon">⚡</div><div><div class="tut-guide-title" data-i18n="tutUpgradeTitle">升级</div><div class="tut-guide-desc" data-i18n="tutUpgradeDesc">击杀掉落经验，靠近自动拾取；升级后选择一项强化。</div></div></div>
+                    <div class="tut-guide-sep" data-i18n="tutMore">进阶 · 这些也很有用</div>
+                    <div class="tut-guide-row"><div class="tut-guide-icon">✨</div><div><div class="tut-guide-title" data-i18n="tutSkillTitle">技能键</div><div class="tut-guide-desc" data-i18n="tutSkillDesc">R 仙人模式、E 闪现、V 减速、F 护盾、Q 旋风、C 突刺；手柄用 LB / RB / X / Y。</div></div></div>
+                    <div class="tut-guide-row"><div class="tut-guide-icon">⚔️</div><div><div class="tut-guide-title" data-i18n="tutWeaponTitle">武器与专属强化</div><div class="tut-guide-desc" data-i18n="tutWeaponDesc">13 种武器各有专属加成，比如弓箭能点出「多重射击」一次射多支；属性在主页图鉴里查。</div></div></div>
+                    <div class="tut-guide-row"><div class="tut-guide-icon">🪙</div><div><div class="tut-guide-title" data-i18n="tutCoinTitle">金币与伙伴</div><div class="tut-guide-desc" data-i18n="tutCoinDesc">击杀掉金币，去商城买元素伙伴并肩作战；伙伴会自己打怪，也能按伙伴键放技能。</div></div></div>
                 </div>
                 <div class="tut-actions">
                     <button id="tutorialSkipBtn" class="tut-btn" data-i18n="tutSkip">跳过教学</button>
@@ -2303,6 +2365,19 @@ const Settings = (function(){
         upgradeRoute: 'free'
     };
     let current = {...defaults};
+    // 第一次打开时按设备能力给个合适的默认画质：手机/小屏/低内存设备直接给中画质。
+    // 手机芯片跑满高画质（2 倍渲染分辨率 + 全部模糊）很容易掉到 40 帧，先给个稳的档位。
+    function isLowPowerDevice(){
+        try {
+            const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+            const smallScreen = Math.min(window.innerWidth, window.innerHeight) < 820;
+            // 只有触屏小屏（手机/小尺寸平板）才降一档。
+            // 桌面窗口哪怕只有 1280x800 也不算小屏，四核笔记本跑这个游戏毫无压力，
+            // 按屏幕尺寸去降桌面画质属于误伤。
+            if(coarse && smallScreen) return true;
+            return false;
+        } catch(e){ return false; }
+    }
     function sanitize(input){
         const next = {...defaults};
         if(!input || typeof input !== 'object' || Array.isArray(input)) return next;
@@ -2336,9 +2411,13 @@ const Settings = (function(){
             const raw = localStorage.getItem(STORAGE_KEY);
             if(raw){
                 current = sanitize(JSON.parse(raw));
+            } else {
+                current = {...defaults};
+                if(isLowPowerDevice()) current.quality = 'medium';
             }
         } catch(e) {
             current = {...defaults};
+            if(isLowPowerDevice()) current.quality = 'medium';
         }
         applyToGlobals();
         return current;
@@ -2383,7 +2462,7 @@ const Settings = (function(){
         document.body.classList.add('quality-' + (current.quality || 'high'));
         if(typeof window !== 'undefined') window._cameraSmooth = current.cameraSmooth;
     }
-    return { load, save, reset, get, set, defaults, applyToGlobals, getCurrent: ()=>({...current}) };
+    return { load, save, reset, get, set, defaults, applyToGlobals, getCurrent: ()=>({...current}), isLowPowerDevice };
 })();
 
 // ============================================================
@@ -2548,11 +2627,14 @@ Settings.load();
 //   1) 先静音起播，让时间轴先跑起来；
 //   2) 玩家第一次点击/按键立刻取消静音，屏幕底部再放一个「点一下开启」的按钮兜底。
 var Bgm = (function(){
-    const TRACK_URL = 'music.mp3';
+    // 带版本号：换歌时改这个数字就能让浏览器丢掉旧缓存重新下载
+    const TRACK_URL = 'music.mp3?v=20261216';
     const audio = new Audio();
+    // 7MB 的音频如果和页面同时下载，会明显拖慢首屏（尤其是手机网络）。
+    // 这里先只声明地址不下载，等页面完全加载后再悄悄预取。
+    audio.preload = 'none';
     audio.src = TRACK_URL;
     audio.loop = true;
-    audio.preload = 'auto';
     audio.volume = 0.5;
 
     let gestureArmed = false;
@@ -2565,6 +2647,21 @@ var Bgm = (function(){
         if(!Number.isFinite(n)) return 0.5;
         return Math.max(0, Math.min(1, n));
     }
+
+    // 页面空闲下来再预取音频，既不抢首屏带宽，也不会耽误玩家开局听到音乐
+    function warmup(){
+        try {
+            if(!audio.paused) return;        // 已经在播了，重新 load 会把进度清空
+            if(audio.preload === 'auto') return;
+            audio.preload = 'auto';
+            audio.load();
+        } catch(e) {}
+    }
+    function scheduleWarmup(){
+        setTimeout(warmup, 1200);
+    }
+    if(document.readyState === 'complete') scheduleWarmup();
+    else window.addEventListener('load', scheduleWarmup, { once: true });
 
     function enabled(){
         return !!Settings.get('bgmEnabled');
@@ -2610,7 +2707,13 @@ var Bgm = (function(){
     }
 
     function syncHint(){
-        const need = enabled() && (!activated || audio.paused || audio.muted);
+        // 进关之后画面中间不挂胶囊，音乐开关在 Esc → 音乐 / 设置 → 音频里
+        let inGame = false;
+        try {
+            const mm = document.getElementById('mainMenu');
+            inGame = !!mm && mm.classList.contains('hide');
+        } catch(e){ inGame = false; }
+        const need = enabled() && (!activated || audio.paused || audio.muted) && !inGame;
         if(!need){
             if(hintEl) hintEl.style.display = 'none';
             return;
@@ -2741,6 +2844,8 @@ var Bgm = (function(){
         syncHint();
     });
     audio.addEventListener('pause', ()=>{ syncHint(); });
+    // 进关/回菜单不会触发音频事件，低频率兜底同步一次显隐
+    setInterval(syncHint, 600);
     audio.addEventListener('canplay', ()=>{
         // 元数据到了还没出声，再试一次（有些浏览器第一次 play 时文件还没就绪）
         if(enabled() && !activated && audio.paused) play();
@@ -2870,6 +2975,48 @@ const I18N = (function(){
             tutAttackTitle:'攻击', tutAttackDesc:'按空格 / J，或点击右下攻击键；角色朝移动或鼠标方向挥剑。',
             tutSurviveTitle:'生存', tutSurviveDesc:'红色敌人碰到你会造成伤害；生命归零本关失败。',
             tutUpgradeTitle:'升级', tutUpgradeDesc:'击杀掉落经验，靠近自动拾取；升级后选择一项强化。',
+            tutMore:'进阶 · 这些也很有用',
+            tutSkillTitle:'技能键',
+            tutSkillDesc:'R 仙人模式、E 闪现、V 减速、F 护盾、Q 旋风、C 突刺；手柄用 LB / RB / X / Y。',
+            tutWeaponTitle:'武器与专属强化',
+            tutWeaponDesc:'13 种武器各有专属加成，比如弓箭能点出「多重射击」一次射多支；属性在主页图鉴里查。',
+            tutCoinTitle:'金币与伙伴',
+            tutCoinDesc:'击杀掉金币，去商城买元素伙伴并肩作战；伙伴会自己打怪，也能按伙伴键放技能。',
+            tutReplay:'🔄 重看新手教学',
+            tutReplayDone:'✅ 已重置，下次进第一关会重新显示',
+            tutDlgStepLabel:'第 {i} 步 · 共 {n} 步',
+            tutDlgGo:'开始这一步',
+            tutDlgFight:'开始战斗',
+            tutDlgFinished:'教学完成',
+            tutDlgMoveT:'先动起来',
+            tutDlgMoveD:'朝空地走两步，熟悉一下手感。走开一点，别站在出生点上。',
+            tutDlgMoveDM:'拖住屏幕左下角，角色会跟着走。走两步熟悉一下，别站在出生点上。',
+            tutDlgAttackT:'挥出第一击',
+            tutDlgAttackD:'朝面前挥一刀试试。空格、J、鼠标左键都能攻击，按住不放会连发。',
+            tutDlgAttackDM:'点右下角那个 ⚔️ 大按钮攻击，按住不放会连发。',
+            tutDlgKillT:'干掉 3 名游荡者',
+            tutDlgKillD:'它们会朝你走过来，靠近就砍。被碰到会掉血，血量归零本关就失败了。',
+            tutDlgKillDM:'它们会朝你走过来，靠近了就攻击。被碰到会掉血，血量归零本关就失败了。',
+            tutDlgComboT:'试着连打',
+            tutDlgComboD:'按住攻击键不要松手，会自动一刀接一刀，比你一下一下点要快。',
+            tutDlgComboDM:'按住 ⚔️ 不要松手，会自动一刀接一刀，比一下一下点要快。',
+            tutDlgLevelT:'升到 2 级',
+            tutDlgLevelD:'击杀会掉经验，走近自动拾取。攒够经验升级时会出现三张强化卡，点一张装上。',
+            tutDlgLevelDM:'击杀会掉经验，走近自动捡起。攒够经验升级时会出现三张强化卡，点一张就能装上。',
+            tutDlgDoneT:'教学完成 🎉',
+            tutDlgDoneD:'基础操作都学会了。清掉本关剩下的敌人就能通关；武器和怪物的具体数值，主页图鉴里都有。',
+            tutCoachMove:'先动起来：往空地走两步',
+            tutCoachMoveNote:'走开一点，别站在出生点',
+            tutCoachAttack:'挥出第一击',
+            tutCoachAttackNote:'鼠标左键也可以',
+            tutCoachAttackNoteM:'按住可连发',
+            tutCoachKill:'干掉 3 名游荡者',
+            tutCoachCombo:'连续出手 4 次',
+            tutCoachComboNote:'按住可连发',
+            tutCoachLevel:'升到 2 级，然后点一张强化卡',
+            tutCoachDone:'教学完成 🎉',
+            tutCoachDoneNote:'接下来就是你的了，清掉剩下的敌人通关',
+            tutCoachSkip:'跳过',
             tutStart:'开始实战', tutSkip:'跳过教学', tutTrackTitle:'实战目标',
             tutStepMove:'移动一段距离', tutStepAttack:'发动一次攻击', tutStepKill3:'击败 3 名敌人',
             tutStepLevel:'升到 2 级', tutStepKillAll:'击败 10 名敌人',
@@ -2943,6 +3090,35 @@ const I18N = (function(){
             u_skill_master:'技能专精', ud_skill_master:'所有技能冷却再 -18%',
             u_unbreakable:'不灭之躯', ud_unbreakable:'生命上限 +4 并立刻回复，受到伤害 -12%',
             u_annihilate:'湮灭协议', ud_annihilate:'伤害 +3、攻速 +25%、爆裂范围 +40%，但受到伤害 +10%',
+            u_gs_cleave:'回旋斩', ud_gs_cleave:'挥击弧度 +25%，一次扫到更多敌人',
+            u_spear_reach:'贯穿之枪', ud_spear_reach:'攻击距离 +40，额外命中 2 个目标',
+            u_db_flurry:'疾风连斩', ud_db_flurry:'出手速度 +18%',
+            u_wh_stun:'震荡打击', ud_wh_stun:'眩晕时间 +0.3 秒',
+            u_bat_power:'全力挥棒', ud_bat_power:'击退力 +80%',
+            u_boom_twin:'双镖齐飞', ud_boom_twin:'一次丢出两枚回旋镖',
+            u_scythe_wide:'收割领域', ud_scythe_wide:'挥击弧度 +20%',
+            u_gaunt_combo:'连环快手', ud_gaunt_combo:'出拳速度 +20%',
+            u_whip_reach:'延长鞭身', ud_whip_reach:'攻击距离 +45',
+            u_flail_wide:'横扫八方', ud_flail_wide:'抡击弧度 +18%',
+            u_pistol_caliber:'加大口径', ud_pistol_caliber:'伤害 +2',
+            u_shotgun_pellets:'更多弹丸', ud_shotgun_pellets:'每枪 +2 发弹丸',
+            u_flame_fuel:'加装燃料罐', ud_flame_fuel:'燃料上限 +40%，并立刻补满',
+            u_bow_steady:'稳定持弓', ud_bow_steady:'射程 +80，箭速 +20%',
+            u_gs_heavy:'重刃', ud_gs_heavy:'伤害 +1，击退 +50%',
+            u_spear_impale:'穿刺冲锋', ud_spear_impale:'突刺距离 +60%',
+            u_db_third:'三段斩', ud_db_third:'每次挥击追加一段 60% 伤害',
+            u_boom_longer:'回旋延展', ud_boom_longer:'飞行距离 +40%',
+            u_gaunt_shock:'震拳', ud_gaunt_shock:'眩晕 +0.2 秒，击退 +40%',
+            u_whip_multi:'双鞭连抽', ud_whip_multi:'每次抽击追加一段 60% 伤害',
+            u_arrow_multishot:'多重射击', ud_arrow_multishot:'每次多射 2 支箭，呈扇形展开',
+            u_pistol_burst:'三连点射', ud_pistol_burst:'一次扣扳机打出 3 发',
+            u_shotgun_choke:'收束枪管', ud_shotgun_choke:'散射范围 -35%，射程 +60',
+            u_flame_wider:'扩焰喷口', ud_flame_wider:'火焰角度 +30%',
+            u_wh_grip:'稳握锤柄', ud_wh_grip:'出手速度 +12%，伤害 +1',
+            u_bat_homerun:'全垒打专家', ud_bat_homerun:'命中处溅射 40% 伤害到周围敌人',
+            u_flail_quake:'地裂一击', ud_flail_quake:'命中处产生冲击波，周围敌人受 40% 伤害',
+            u_scythe_soul:'摄魂收割', ud_scythe_soul:'每次击杀回复 1 点生命',
+            u_wh_quake:'大地震颤', ud_wh_quake:'命中处产生冲击波，周围敌人受 40% 伤害',
             rCommon:'普通', rRare:'稀有', rEpic:'史诗', rLegend:'传说', rMyth:'神话',
             a_first_blood:'初次击杀', ad_first_blood:'击败第一个敌人',
             a_codex_5:'初见名录', ad_codex_5:'图鉴收录 5 种怪物',
@@ -3115,6 +3291,48 @@ const I18N = (function(){
             tutAttackTitle:'Attack', tutAttackDesc:'Press Space / J or tap the attack button; you swing toward your facing direction.',
             tutSurviveTitle:'Survive', tutSurviveDesc:'Red enemies hurt you on contact; if health reaches 0, the stage fails.',
             tutUpgradeTitle:'Level up', tutUpgradeDesc:'Kills drop EXP orbs that are collected nearby; choose an upgrade on level-up.',
+            tutMore:'ADVANCED · ALSO GOOD TO KNOW',
+            tutSkillTitle:'Ability keys',
+            tutSkillDesc:'R immortal, E blink, V slow, F shield, Q whirlwind, C thrust; on a gamepad use LB / RB / X / Y.',
+            tutWeaponTitle:'Weapons & signature upgrades',
+            tutWeaponDesc:'13 weapons each have their own bonuses - a bow can roll Multishot and fire several arrows at once. Stats are listed in the home Codex.',
+            tutCoinTitle:'Coins & companions',
+            tutCoinDesc:'Kills drop coins; spend them in the Shop on elemental companions who fight beside you and can fire their own skill.',
+            tutReplay:'🔄 Replay tutorial',
+            tutReplayDone:'✅ Reset - it will show again on Stage 1',
+            tutDlgStepLabel:'STEP {i} OF {n}',
+            tutDlgGo:'Start this step',
+            tutDlgFight:'Start fighting',
+            tutDlgFinished:'TUTORIAL COMPLETE',
+            tutDlgMoveT:'Get moving',
+            tutDlgMoveD:'Walk a couple of steps to get a feel for it. Step away from the spawn point first.',
+            tutDlgMoveDM:'Drag the bottom-left corner of the screen - the character follows. Walk a couple of steps, away from the spawn point.',
+            tutDlgAttackT:'Throw your first swing',
+            tutDlgAttackD:'Swing in front of you. Space, J and left mouse button all attack; hold to keep swinging.',
+            tutDlgAttackDM:'Tap the big ⚔️ button at the bottom right; hold it to keep swinging.',
+            tutDlgKillT:'Take down 3 wanderers',
+            tutDlgKillD:'They walk toward you - hit them when they get close. Getting touched costs health, and at zero this stage fails.',
+            tutDlgKillDM:'They walk toward you - attack when they get close. Getting touched costs health, and at zero this stage fails.',
+            tutDlgComboT:'Try chaining attacks',
+            tutDlgComboD:'Hold the attack button down instead of tapping - it swings continuously and is faster.',
+            tutDlgComboDM:'Hold the ⚔️ button instead of tapping - it swings continuously and is faster.',
+            tutDlgLevelT:'Reach level 2',
+            tutDlgLevelD:'Kills drop XP that you pick up by walking over it. On level-up three upgrade cards appear - tap one to equip it.',
+            tutDlgLevelDM:'Kills drop XP that you collect by walking over it. On level-up three upgrade cards appear - tap one to equip it.',
+            tutDlgDoneT:'Tutorial complete 🎉',
+            tutDlgDoneD:'That is everything you need to start. Clear the rest of the stage to finish; weapon and monster stats are listed in the home Codex.',
+            tutCoachMove:'Get moving - walk a couple of steps',
+            tutCoachMoveNote:'Step away from the spawn point',
+            tutCoachAttack:'Throw your first swing',
+            tutCoachAttackNote:'Left mouse button works too',
+            tutCoachAttackNoteM:'hold to repeat',
+            tutCoachKill:'Take down 3 wanderers',
+            tutCoachCombo:'Attack 4 times in a row',
+            tutCoachComboNote:'hold to repeat',
+            tutCoachLevel:'Reach level 2, then tap an upgrade card',
+            tutCoachDone:'Tutorial complete 🎉',
+            tutCoachDoneNote:'You are on your own now - clear the rest of the stage',
+            tutCoachSkip:'Skip',
             tutStart:'Start Fight', tutSkip:'Skip Tutorial', tutTrackTitle:'Live Objectives',
             tutStepMove:'Move a short distance', tutStepAttack:'Attack once', tutStepKill3:'Defeat 3 enemies',
             tutStepLevel:'Reach Level 2', tutStepKillAll:'Defeat 10 enemies',
@@ -3188,6 +3406,35 @@ const I18N = (function(){
             u_skill_master:'Skill Mastery', ud_skill_master:'All skill cooldowns another -18%',
             u_unbreakable:'Unbreakable', ud_unbreakable:'Max HP +4 and heal it, damage taken -12%',
             u_annihilate:'Annihilation', ud_annihilate:'Damage +3, attack speed +25%, blast radius +40%, damage taken +10%',
+            u_gs_cleave:'Whirl Slash', ud_gs_cleave:'Swing arc +25%, hitting more enemies at once',
+            u_spear_reach:'Piercing Reach', ud_spear_reach:'Range +40, hits 2 extra targets',
+            u_db_flurry:'Wind Flurry', ud_db_flurry:'Attack speed +18%',
+            u_wh_stun:'Concussive Blow', ud_wh_stun:'Stun +0.3s',
+            u_bat_power:'Full Swing', ud_bat_power:'Knockback +80%',
+            u_boom_twin:'Twin Boomerangs', ud_boom_twin:'Throws two boomerangs at once',
+            u_scythe_wide:'Harvest Field', ud_scythe_wide:'Swing arc +20%',
+            u_gaunt_combo:'Combo Fists', ud_gaunt_combo:'Punch speed +20%',
+            u_whip_reach:'Longer Lash', ud_whip_reach:'Range +45',
+            u_flail_wide:'Wide Sweep', ud_flail_wide:'Swing arc +18%',
+            u_pistol_caliber:'Bigger Caliber', ud_pistol_caliber:'Damage +2',
+            u_shotgun_pellets:'More Pellets', ud_shotgun_pellets:'Two extra pellets per shot',
+            u_flame_fuel:'Extra Fuel Tank', ud_flame_fuel:'Max fuel +40% and refilled',
+            u_bow_steady:'Steady Draw', ud_bow_steady:'Range +80, arrow speed +20%',
+            u_gs_heavy:'Heavy Edge', ud_gs_heavy:'Damage +1, knockback +50%',
+            u_spear_impale:'Impaling Charge', ud_spear_impale:'Dash distance +60%',
+            u_db_third:'Third Slash', ud_db_third:'Each swing adds a 60% damage follow-up',
+            u_boom_longer:'Longer Arc', ud_boom_longer:'Flight distance +40%',
+            u_gaunt_shock:'Shock Fist', ud_gaunt_shock:'Stun +0.2s, knockback +40%',
+            u_whip_multi:'Double Lash', ud_whip_multi:'Each lash adds a 60% damage follow-up',
+            u_arrow_multishot:'Multishot', ud_arrow_multishot:'Fires 2 extra arrows in a fan',
+            u_pistol_burst:'Three-round Burst', ud_pistol_burst:'One trigger pull fires 3 rounds',
+            u_shotgun_choke:'Choke Barrel', ud_shotgun_choke:'Spread -35%, range +60',
+            u_flame_wider:'Wide Nozzle', ud_flame_wider:'Flame angle +30%',
+            u_wh_grip:'Firm Grip', ud_wh_grip:'Attack speed +12%, damage +1',
+            u_bat_homerun:'Home Run Expert', ud_bat_homerun:'Hits splash 40% damage to nearby foes',
+            u_flail_quake:'Earthsplitter', ud_flail_quake:'Hits send a shockwave dealing 40% damage',
+            u_scythe_soul:'Soul Reap', ud_scythe_soul:'Every kill restores 1 HP',
+            u_wh_quake:'Ground Quake', ud_wh_quake:'Hits send a shockwave dealing 40% damage',
             rCommon:'Common', rRare:'Rare', rEpic:'Epic', rLegend:'Legendary', rMyth:'Mythic',
             a_first_blood:'First Blood', ad_first_blood:'Defeat your first enemy',
             a_codex_5:'First Entries', ad_codex_5:'Record 5 monster types in the codex',
@@ -5700,10 +5947,10 @@ window.addEventListener('unhandledrejection', function(e){
     let challengeRecords = loadChallengeRecords();
 
     let tutorialSeen = false;
-    try { tutorialSeen = localStorage.getItem('survivor_tutorial_v1') === '1'; } catch(e) {}
+    try { tutorialSeen = localStorage.getItem('survivor_tutorial_v2') === '1'; } catch(e) {}
     function markTutorialSeen(){
         tutorialSeen = true;
-        try { localStorage.setItem('survivor_tutorial_v1', '1'); } catch(e) {}
+        try { localStorage.setItem('survivor_tutorial_v2', '1'); } catch(e) {}
     }
     let tutorialActive = false;
     let tutorialStage = -1;
@@ -6175,6 +6422,24 @@ window.addEventListener('unhandledrejection', function(e){
         {id:'skill_cd',icon:'🕒',rarity:'common',apply:()=>{player.skillCdMult=(player.skillCdMult||1)*0.88;}},
         {id:'tough',icon:'🧱',rarity:'common',apply:()=>{player.damageTakenMult=(player.damageTakenMult||1)*0.92;}},
         {id:'kill_heal',icon:'💉',rarity:'common',apply:()=>{player.killHealChance=Math.min(0.6,(player.killHealChance||0)+0.15);}},
+        // —— 普通 · 武器专属（只有拿着对应武器才会出现在卡池里）——
+        {id:'gs_cleave',icon:'🌀',rarity:'common',weaponOnly:'greatsword',apply:()=>{player.arcBonus=(player.arcBonus||1)*1.25;}},
+        {id:'spear_reach',icon:'📐',rarity:'common',weaponOnly:'spear',apply:()=>{player.rangeBonus=(player.rangeBonus||0)+40;player.meleePierceBonus=(player.meleePierceBonus||0)+2;}},
+        {id:'db_flurry',icon:'🗯️',rarity:'common',weaponOnly:'dualblades',apply:()=>{player.attackSpeedMult=(player.attackSpeedMult||1)/0.82;}},
+        {id:'wh_stun',icon:'💫',rarity:'common',weaponOnly:'warhammer',apply:()=>{player.meleeStunBonus=(player.meleeStunBonus||0)+18;}},
+        {id:'bat_power',icon:'🥎',rarity:'common',weaponOnly:'baseballbat',apply:()=>{player.meleeKnockBonus=(player.meleeKnockBonus||1)*1.8;}},
+        {id:'boom_twin',icon:'🪃',rarity:'common',weaponOnly:'boomerang',apply:()=>{player.extraBoomerangs=Math.min(3,(player.extraBoomerangs||0)+1);}},
+        {id:'scythe_wide',icon:'🌗',rarity:'common',weaponOnly:'scythe',apply:()=>{player.arcBonus=(player.arcBonus||1)*1.2;}},
+        {id:'gaunt_combo',icon:'🥋',rarity:'common',weaponOnly:'gauntlets',apply:()=>{player.attackSpeedMult=(player.attackSpeedMult||1)/0.8;}},
+        {id:'whip_reach',icon:'➰',rarity:'common',weaponOnly:'whip',apply:()=>{player.rangeBonus=(player.rangeBonus||0)+45;}},
+        {id:'flail_wide',icon:'🌐',rarity:'common',weaponOnly:'flail',apply:()=>{player.arcBonus=(player.arcBonus||1)*1.18;}},
+        {id:'pistol_caliber',icon:'🔩',rarity:'common',weaponOnly:'pistol',apply:()=>{player.damageMultiplier+=2;}},
+        {id:'shotgun_pellets',icon:'⚪',rarity:'common',weaponOnly:'shotgun',apply:()=>{player.extraPellets=Math.min(6,(player.extraPellets||0)+2);}},
+        {id:'flame_fuel',icon:'⛽',rarity:'common',weaponOnly:'flamethrower',apply:()=>{
+            player.flameMaxFuel = Math.round((player.flameMaxFuel||70) * 1.4);
+            player.flameFuel = Math.min(player.flameMaxFuel, (player.flameFuel||0) + Math.round((player.flameMaxFuel||70) * 0.4));
+        }},
+        {id:'bow_steady',icon:'🎯',rarity:'common',weaponOnly:'bow',apply:()=>{player.rangeBonus=(player.rangeBonus||0)+80;player.bulletSpeedMult=(player.bulletSpeedMult||1)*1.2;}},
         // —— 稀有 ——
         {id:'lifesteal',icon:'🩸',rarity:'rare',apply:()=>{player.lifesteal=Math.min(1,player.lifesteal+0.2);}},
         {id:'heavy_bane',icon:'🪓',rarity:'rare',apply:()=>{player.heavyBonus+=1;updateHeavyBonusDisplay();}},
@@ -6185,12 +6450,29 @@ window.addEventListener('unhandledrejection', function(e){
         {id:'chain_extra',icon:'🔗',rarity:'rare',apply:()=>{player.chainTargets=Math.min(4,(player.chainTargets||1)+1);}},
         {id:'aura_radius',icon:'🌀',rarity:'rare',apply:()=>{player.auraRadiusMult=(player.auraRadiusMult||1)+0.25;}},
         {id:'invuln',icon:'⏱️',rarity:'rare',apply:()=>{player.invulnMult=(player.invulnMult||1)+0.3;}},
+        // —— 稀有 · 武器专属 ——
+        {id:'gs_heavy',icon:'🪓',rarity:'rare',weaponOnly:'greatsword',apply:()=>{player.damageMultiplier+=1;player.meleeKnockBonus=(player.meleeKnockBonus||1)*1.5;}},
+        {id:'spear_impale',icon:'💨',rarity:'rare',weaponOnly:'spear',apply:()=>{player.dashPower=(player.dashPower||1)*1.6;}},
+        {id:'db_third',icon:'🗡️',rarity:'rare',weaponOnly:'dualblades',apply:()=>{player.meleeMultiHit=(player.meleeMultiHit||0)+1;}},
+        {id:'boom_longer',icon:'📡',rarity:'rare',weaponOnly:'boomerang',apply:()=>{player.boomRangeMult=(player.boomRangeMult||1)*1.4;}},
+        {id:'gaunt_shock',icon:'💥',rarity:'rare',weaponOnly:'gauntlets',apply:()=>{player.meleeStunBonus=(player.meleeStunBonus||0)+12;player.meleeKnockBonus=(player.meleeKnockBonus||1)*1.4;}},
+        {id:'whip_multi',icon:'🪢',rarity:'rare',weaponOnly:'whip',apply:()=>{player.meleeMultiHit=(player.meleeMultiHit||0)+1;}},
+        {id:'arrow_multishot',icon:'🏹',rarity:'rare',weaponOnly:'bow',apply:()=>{player.extraShots=Math.min(6,(player.extraShots||0)+2);}},
+        {id:'pistol_burst',icon:'🔫',rarity:'rare',weaponOnly:'pistol',apply:()=>{player.burstCount=Math.min(6,(player.burstCount||0)+2);}},
+        {id:'shotgun_choke',icon:'🎯',rarity:'rare',weaponOnly:'shotgun',apply:()=>{player.spreadMult=(player.spreadMult||1)*0.65;player.rangeBonus=(player.rangeBonus||0)+60;}},
+        {id:'flame_wider',icon:'🔥',rarity:'rare',weaponOnly:'flamethrower',apply:()=>{player.arcBonus=(player.arcBonus||1)*1.3;}},
+        {id:'wh_grip',icon:'🧤',rarity:'rare',weaponOnly:'warhammer',apply:()=>{player.attackSpeedMult=(player.attackSpeedMult||1)/0.88;player.damageMultiplier+=1;}},
         // —— 史诗 ——
         {id:'aura_slow',icon:'❄️',rarity:'epic',apply:()=>{player.chillAura=(player.chillAura||0)+0.16;}},
         {id:'aura_burn',icon:'🔆',rarity:'epic',apply:()=>{player.burnAura=(player.burnAura||0)+0.8;}},
         {id:'explode_kill',icon:'💥',rarity:'epic',apply:()=>{player.killBlast=(player.killBlast||0)+1;}},
         {id:'blast_radius',icon:'🎆',rarity:'epic',apply:()=>{player.blastRadiusMult=(player.blastRadiusMult||1)+0.35;}},
         {id:'skill_master',icon:'⚙️',rarity:'epic',apply:()=>{player.skillCdMult=(player.skillCdMult||1)*0.82;}},
+        // —— 史诗 · 武器专属（命中溅射 / 冲击波 / 击杀回血）——
+        {id:'bat_homerun',icon:'⚾',rarity:'epic',weaponOnly:'baseballbat',apply:()=>{player.meleeSplash=(player.meleeSplash||0)+1;}},
+        {id:'flail_quake',icon:'🌋',rarity:'epic',weaponOnly:'flail',apply:()=>{player.meleeQuake=(player.meleeQuake||0)+1;}},
+        {id:'scythe_soul',icon:'💀',rarity:'epic',weaponOnly:'scythe',apply:()=>{player.killHealFlat=(player.killHealFlat||0)+1;}},
+        {id:'wh_quake',icon:'🌊',rarity:'epic',weaponOnly:'warhammer',apply:()=>{player.meleeQuake=(player.meleeQuake||0)+1;}},
         // —— 传说 ——
         {id:'immortal_cd',icon:'🌟',rarity:'legend',apply:()=>{player.immortalCdMult=Math.max(0.4,(player.immortalCdMult||1)*0.7);}},
         {id:'extra_life',icon:'💎',rarity:'legend',apply:()=>{player.extraLives=(player.extraLives||0)+1;}},
@@ -6243,7 +6525,9 @@ window.addEventListener('unhandledrejection', function(e){
     let upgradeCommonStreak = 0;
     function upgradeWeightOf(u){
         const base = (UPGRADE_RARITY[u.rarity] || UPGRADE_RARITY.common).weight;
-        return Math.max(0.05, base * routeWeightFor(u.id));
+        // 本武器专属卡抬一点权重：拿着弓的时候，弓箭自己的成长线应该更容易冒出来
+        const weaponW = u.weaponOnly ? 1.9 : 1;
+        return Math.max(0.05, base * routeWeightFor(u.id) * weaponW);
     }
     function upgradeOrderOf(u){
         return (UPGRADE_RARITY[u.rarity] || UPGRADE_RARITY.common).order;
@@ -6251,7 +6535,10 @@ window.addEventListener('unhandledrejection', function(e){
     function pickRouteUpgrades(n){
         upgradePickCount++;
         const guaranteeHigh = (upgradeCommonStreak >= 4);
-        const bag = UPGRADE_POOL.map(u => ({ item:u, w: upgradeWeightOf(u) }));
+        // 武器专属卡只在该武器在手时才进池，否则会抽到一堆用不上的卡
+        const bag = UPGRADE_POOL
+            .filter(u => !u.weaponOnly || (player && u.weaponOnly === player.weaponId))
+            .map(u => ({ item:u, w: upgradeWeightOf(u) }));
         const picked = [];
         while(picked.length < n && bag.length){
             let pool = bag;
@@ -6361,12 +6648,16 @@ window.addEventListener('unhandledrejection', function(e){
         let seed = 20261205;
         const rnd = ()=>{ seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
 
-        if(key !== 'base'){
-            const cfg = BIOMES[key];
-            // 铺满全图，四边略暗做出景深
-            g.fillStyle = cfg.fill;
+        {
+            const cfg = BIOMES[key] || BIOMES.base;
+            // 铺满全图，四边略暗做出景深。
+            // 原野也必须有实底：这一层是每帧唯一的全屏覆盖，留空就会把上一帧留在画布上，越叠越花。
+            g.fillStyle = cfg.fill || '#0a1418';
             g.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-            const light = key === 'snow' ? '238,250,255' : key === 'desert' ? '248,224,160' : '112,212,132';
+            const light = key === 'snow' ? '238,250,255'
+                : key === 'desert' ? '248,224,160'
+                : key === 'grass' ? '112,212,132'
+                : '126,214,223';
             for(let i=0;i<70;i++){
                 const px = rnd()*WORLD_WIDTH, py = rnd()*WORLD_HEIGHT;
                 const rad = 120 + rnd()*320;
@@ -6481,6 +6772,13 @@ window.addEventListener('unhandledrejection', function(e){
     const MAX_PARTICLES=150, MAX_SHOCK_RINGS=15, MAX_FLOAT_TEXTS=20, MAX_SWORD_TRAIL=12, MAX_PROJECTILES=50;
     // 画质档位 + 实时帧率共同决定特效预算；低帧率时自动减量，回到 54FPS 以上再逐步恢复。
     let adaptiveFx = 1;
+    // 阴影模糊是 canvas 绘制里最贵的一项：每个带阴影的图形都要额外走一遍模糊。
+    // 低画质直接关掉，中画质折半，高画质不动——高画质玩家完全感知不到这次改动。
+    let renderShadowQ = 1;
+    function shadowQLevel(){
+        const q = Settings.get('quality');
+        return q === 'low' ? 0 : (q === 'medium' ? 0.55 : 1);
+    }
     function fxScale(){
         const q = Settings.get('quality');
         const base = q === 'low' ? 0.42 : (q === 'medium' ? 0.72 : 1);
@@ -6732,7 +7030,10 @@ window.addEventListener('unhandledrejection', function(e){
     // ========== 初始化 ==========
     function initGame() {
         player = { x:WORLD_WIDTH/2, y:WORLD_HEIGHT/2, health:6, maxHealth:6, facing:0, swordAngle:0, bodyTilt:0, level:1, exp:0, expToNext:4, damageMultiplier:1, speedMultiplier:1.0, expMultiplier:1.15, lifesteal:0, knockback:0, heavyBonus:0, invulnTimer:0, weaponId:'greatsword', rangeBonus:0, arcBonus:1, attackSpeedMult:1, flameFuel:70, flameMaxFuel:70, isFlaming:false, flameTick:0, immortalActive:false, immortalTimer:0, immortalCooldown:0, immortalTick:0, flameEnchant:0, thrustCooldown:0, thrustActive:false, thrustTimer:0, thrustDir:{x:1,y:0}, thrustHitEnemies:null, whirlwindCooldown:0, whirlwindActive:false, whirlwindTimer:0, blinkCooldown:0, shieldCooldown:0, shieldActive:false, shieldTimer:0, slowCooldown:0, slowActive:false, slowTimer:0, armor:0, regenRate:0, regenTimer:0, coinBonus:1, dodgeChance:0, thorns:0, chainKill:0, chillAura:0, burnAura:0, burnAuraTimer:0, killBlast:0, immortalCdMult:1, extraLives:0, damageTakenMult:1,
-            skillCdMult:1, killHealChance:0, chainTargets:1, auraRadiusMult:1, invulnMult:1, blastRadiusMult:1 };
+            skillCdMult:1, killHealChance:0, chainTargets:1, auraRadiusMult:1, invulnMult:1, blastRadiusMult:1,
+            meleePierceBonus:0, meleeStunBonus:0, meleeKnockBonus:1, meleeMultiHit:0, meleeSplash:0, meleeQuake:0,
+            extraShots:0, burstCount:0, extraPellets:0, spreadMult:1, bulletSpeedMult:1,
+            extraBoomerangs:0, boomRangeMult:1, dashPower:1, killHealFlat:0 };
         const diff = Settings.get('difficulty');
         if(diff === 'easy'){ player.health = 10; player.maxHealth = 10; }
         else if(diff === 'hard'){ player.health = 4; player.maxHealth = 4; }
@@ -7945,6 +8246,7 @@ window.addEventListener('unhandledrejection', function(e){
         tutorialActive = false;
         if(tutorialOverlay) tutorialOverlay.classList.remove('show');
         if(tutorialTrack) tutorialTrack.classList.remove('show');
+        if(typeof tutDlgClose === 'function') tutDlgClose();
         if(bossBar) bossBar.classList.remove('show');
         isDemoMode = false;
         gameStarted = true;
@@ -8005,6 +8307,8 @@ window.addEventListener('unhandledrejection', function(e){
         gameOver = true;
         isPaused = true;
         tutorialActive = false;
+        if(typeof hideTutCoach === 'function') hideTutCoach();
+        if(typeof tutDlgClose === 'function') tutDlgClose();
         if(tutorialTrack) tutorialTrack.classList.remove('show');
         if(tutorialOverlay) tutorialOverlay.classList.remove('show');
         if(bossBar) bossBar.classList.remove('show');
@@ -8223,24 +8527,29 @@ window.addEventListener('unhandledrejection', function(e){
         tutorialKillAll = false;
         tutorialStartPos = { x: player.x, y: player.y };
         isPaused = true;
+        hideTutCoach();
         if(tutorialOverlay) tutorialOverlay.classList.add('show');
         if(tutorialTrack) tutorialTrack.classList.remove('show');
         refreshTutorialTrack();
     }
     function beginTutorialPlay(){
-        tutorialActive = true;
+        // 纯文字教学：卡片看完就结束，进关后不再有任何教学弹窗、气泡或目标条
         markTutorialSeen();
         if(tutorialOverlay) tutorialOverlay.classList.remove('show');
-        if(tutorialTrack) tutorialTrack.classList.add('show');
+        if(tutorialTrack) tutorialTrack.classList.remove('show');
+        tutorialActive = false;
         tutorialStage = -1;
+        hideTutCoach();
+        tutDlgClose();
         isPaused = false;
-        refreshTutorialTrack();
     }
     function skipTutorial(){
         markTutorialSeen();
         tutorialActive = false;
         if(tutorialOverlay) tutorialOverlay.classList.remove('show');
         if(tutorialTrack) tutorialTrack.classList.remove('show');
+        hideTutCoach();
+        tutDlgClose();
         isPaused = false;
     }
     function refreshTutorialTrack(){
@@ -8285,6 +8594,273 @@ window.addEventListener('unhandledrejection', function(e){
         }
         if(tutorialKillAll && tutorialTrack) tutorialTrack.classList.remove('show');
     }
+
+    // ── 局内分步教学：一次一个对话框，说完就收起，做完再弹下一个 ──────
+    const TUT_DIALOG_STEPS = [
+        { title:'tutDlgMoveT',  desc:'tutDlgMoveD',  descMobile:'tutDlgMoveDM',  keys:['WASD','↑←↓→'], mobileKeys:['左侧摇杆'], done:()=>tutorialMoved },
+        { title:'tutDlgAttackT',desc:'tutDlgAttackD',descMobile:'tutDlgAttackDM',keys:['空格','J','鼠标左键'], mobileKeys:['⚔️ 攻击键'], done:()=>tutorialAttacked },
+        { title:'tutDlgKillT',  desc:'tutDlgKillD',  descMobile:'tutDlgKillDM',  keys:[], mobileKeys:[], done:()=>tutorialKill3 },
+        { title:'tutDlgComboT', desc:'tutDlgComboD', descMobile:'tutDlgComboDM', keys:['按住 空格'], mobileKeys:['按住 ⚔️'], done:()=>tutAttackCount >= 4 },
+        { title:'tutDlgLevelT', desc:'tutDlgLevelD', descMobile:'tutDlgLevelDM', keys:[], mobileKeys:[], done:()=>tutorialLevel2 && tutUpgradePicked }
+    ];
+    let tutDlgIdx = 0;
+    let tutDlgWaiting = false;   // true = 对话框已收起，正在等玩家做动作
+
+    function tutDlgEl(id){ return document.getElementById(id); }
+    function tutDlgClose(){
+        const box = tutDlgEl('tutDialog');
+        if(box) box.classList.remove('show');
+    }
+    function tutDlgOpen(idx){
+        const box = tutDlgEl('tutDialog');
+        if(!box) return;
+        tutDlgIdx = idx;
+        tutDlgWaiting = false;
+        const touch = tutIsTouchUi();
+        const step = TUT_DIALOG_STEPS[idx];
+        const done = idx >= TUT_DIALOG_STEPS.length;
+        // 标题
+        tutDlgEl('tutDialogTitle').textContent = I18N.t(done ? 'tutDlgDoneT' : step.title);
+        const descKey = done ? 'tutDlgDoneD' : ((touch && step.descMobile) ? step.descMobile : step.desc);
+        tutDlgEl('tutDialogDesc').textContent = I18N.t(descKey);
+        tutDlgEl('tutDialogStep').textContent = done
+            ? I18N.t('tutDlgFinished')
+            : I18N.t('tutDlgStepLabel', { i: idx + 1, n: TUT_DIALOG_STEPS.length });
+        // 按键胶囊
+        const keysEl = tutDlgEl('tutDialogKeys');
+        if(keysEl){
+            keysEl.innerHTML = '';
+            const list = done ? [] : ((touch && step.mobileKeys.length) ? step.mobileKeys : step.keys);
+            list.forEach(k=>{
+                const sp = document.createElement('span');
+                sp.textContent = k;
+                keysEl.appendChild(sp);
+            });
+        }
+        // 按钮
+        const go = tutDlgEl('tutDialogGo');
+        const skip = tutDlgEl('tutDialogSkip');
+        if(go) go.textContent = I18N.t(done ? 'tutDlgFight' : 'tutDlgGo');
+        if(skip) skip.style.display = done ? 'none' : '';
+        // 弹框时暂停，玩家读完点按钮再放开
+        isPaused = true;
+        box.classList.add('show');
+    }
+    function tutDlgProceed(){
+        const box = tutDlgEl('tutDialog');
+        const wasShowing = box && box.classList.contains('show');
+        if(!wasShowing) return;
+        tutDlgClose();
+        if(tutDlgIdx >= TUT_DIALOG_STEPS.length){
+            // 教学全部结束
+            tutorialActive = false;
+            if(tutorialTrack) tutorialTrack.classList.remove('show');
+            isPaused = false;
+            return;
+        }
+        tutDlgWaiting = true;
+        isPaused = false;
+    }
+    function updateTutDialog(){
+        if(!tutorialActive || !tutDlgWaiting) return;
+        const step = TUT_DIALOG_STEPS[tutDlgIdx];
+        if(!step) return;
+        if(!step.done()) return;
+        tutDlgWaiting = false;
+        tutDlgOpen(tutDlgIdx + 1);
+    }
+    function startTutDialogFlow(){
+        tutDlgIdx = 0;
+        tutDlgWaiting = false;
+        tutDlgOpen(0);
+    }
+    const tutDlgGoBtn = document.getElementById('tutDialogGo');
+    const tutDlgSkipBtn = document.getElementById('tutDialogSkip');
+    if(tutDlgGoBtn) tutDlgGoBtn.addEventListener('click', (e)=>{ e.preventDefault(); tutDlgProceed(); });
+    if(tutDlgSkipBtn) tutDlgSkipBtn.addEventListener('click', (e)=>{ e.preventDefault(); skipTutorial(); });
+
+    // ── 旧的局内气泡引擎（已停用：只保留函数，不再被调用） ────────────────
+    // 每个步骤都要玩家在游戏里真的做出对应动作才通过，不是看完文字就完事。
+    const TUT_COACH_STEPS = [
+        { id:'move',  key:'WASD', mobileKey:'左侧摇杆', text:'tutCoachMove',   note:'tutCoachMoveNote',   focus:'#moveZone' },
+        { id:'attack',key:'空格', mobileKey:'⚔️ 攻击键', text:'tutCoachAttack', note:'tutCoachAttackNote', noteMobile:'tutCoachAttackNoteM', focus:'#swordBtn' },
+        { id:'kill3', key:'',     mobileKey:'',         text:'tutCoachKill',   note:'',                   focus:null, count:()=>Math.min(kills,3) + ' / 3' },
+        { id:'combo', key:'按住', mobileKey:'长按',     text:'tutCoachCombo',  note:'tutCoachComboNote',   focus:'#swordBtn', count:()=>Math.min(tutAttackCount,4) + ' / 4' },
+        { id:'level', key:'',     mobileKey:'',         text:'tutCoachLevel',  note:'',                   focus:'#upgradePanel' }
+    ];
+    let tutCoachStep = 0;
+    let tutCoachLock = false;
+    let tutAttackCount = 0;
+    let tutRingTick = 0;
+    let tutLastTick = 0;
+    let tutUpgradePicked = false;   // 教程第 5 步：是否真的点过一张强化卡
+
+    function tutCoachEl(id){ return document.getElementById(id); }
+    // 暂停时主循环的 frameCount 是不走的（spawnLogic 提前 return），只能按真实时间节流
+    function tutShouldTick(){
+        const now = performance.now();
+        if(now - tutLastTick < 160) return false;
+        tutLastTick = now;
+        return true;
+    }
+    function tutNoteKey(step, touch){
+        if(touch && step.noteMobile) return step.noteMobile;
+        return step.note;
+    }
+    function tutIsTouchUi(){
+        // 触屏且屏幕不大 => 用摇杆/按钮文案；否则给键盘键位
+        return window.matchMedia && window.matchMedia('(pointer: coarse)').matches
+            && Math.min(window.innerWidth, window.innerHeight) < 900;
+    }
+    function tutClearFocus(){
+        document.querySelectorAll('.tut-focus').forEach(el => el.classList.remove('tut-focus'));
+    }
+    function tutApplyFocus(sel){
+        tutClearFocus();
+        if(!sel) return;
+        if(!tutIsTouchUi()) return;      // 桌面上这些元素多半是隐藏的，高亮没意义
+        const el = document.querySelector(sel);
+        if(el) el.classList.add('tut-focus');
+    }
+    function renderTutCoach(){
+        const step = TUT_COACH_STEPS[tutCoachStep];
+        if(!step) return;
+        const touch = tutIsTouchUi();
+        const txt = tutCoachEl('tutCoachText');
+        const keyEl = tutCoachEl('tutCoachKey');
+        const noteEl = tutCoachEl('tutCoachNote');
+        const dots = tutCoachEl('tutCoachDots');
+        if(txt) txt.textContent = I18N.t(step.text);
+        const keyLabel = touch ? step.mobileKey : step.key;
+        if(keyEl){
+            keyEl.textContent = keyLabel || '';
+            keyEl.style.display = keyLabel ? 'inline-block' : 'none';
+        }
+        if(noteEl){
+            const noteKeyStr = tutNoteKey(step, touch);
+            let note = noteKeyStr ? I18N.t(noteKeyStr) : '';
+            if(step.count){
+                const cnt = step.count();
+                note = note ? cnt + ' · ' + note : cnt;
+            }
+            noteEl.textContent = note;
+        }
+        if(dots){
+            if(dots.childElementCount !== TUT_COACH_STEPS.length){
+                dots.innerHTML = TUT_COACH_STEPS.map(() => '<i></i>').join('');
+            }
+            Array.prototype.forEach.call(dots.children, (d, i)=>{
+                d.className = i < tutCoachStep ? 'done' : (i === tutCoachStep ? 'on' : '');
+            });
+        }
+        tutApplyFocus(step.focus);
+    }
+    function tutStepDone(i){
+        switch(i){
+            case 0: return tutorialMoved;
+            case 1: return tutorialAttacked;
+            case 2: return tutorialKill3;
+            case 3: return tutAttackCount >= 4;
+            case 4: return tutorialLevel2 && tutUpgradePicked;
+            default: return true;
+        }
+    }
+    function showTutCoach(){
+        tutCoachStep = 0;
+        tutCoachLock = false;
+        tutAttackCount = 0;
+        tutRingTick = 0;
+        tutUpgradePicked = false;
+        const root = tutCoachEl('tutCoach');
+        const card = tutCoachEl('tutCoachCard');
+        if(card) card.classList.remove('pass');
+        if(root) root.classList.add('show');
+        renderTutCoach();
+        // 脚下打一圈金色涟漪，告诉玩家"这个人是你"
+        if(player && typeof spawnShockRing === 'function'){
+            spawnShockRing(player.x, player.y, 34, 245, 229, 107, 30, 4);
+        }
+    }
+    function hideTutCoach(){
+        const root = tutCoachEl('tutCoach');
+        if(root) root.classList.remove('show');
+        tutClearFocus();
+    }
+    function advanceTutCoach(){
+        if(tutCoachStep >= TUT_COACH_STEPS.length) return;
+        const card = tutCoachEl('tutCoachCard');
+        tutCoachLock = true;
+        if(card) card.classList.add('pass');
+        try {
+            if(typeof AudioEngine !== 'undefined' && !isDemoMode) AudioEngine.play('button_click');
+        } catch(err) {}
+        if(typeof spawnShockRing === 'function' && player){
+            spawnShockRing(player.x, player.y, 26, 127, 227, 164, 24, 3);
+        }
+        const nextIdx = tutCoachStep + 1;
+        setTimeout(()=>{
+            tutCoachLock = false;
+            if(card) card.classList.remove('pass');
+            if(nextIdx >= TUT_COACH_STEPS.length){
+                // 最后一步通过后先亮一下「教学完成」，再整块退场
+                const txt = tutCoachEl('tutCoachText');
+                const noteEl = tutCoachEl('tutCoachNote');
+                const keyEl = tutCoachEl('tutCoachKey');
+                if(txt) txt.textContent = I18N.t('tutCoachDone');
+                if(noteEl) noteEl.textContent = I18N.t('tutCoachDoneNote');
+                if(keyEl) keyEl.style.display = 'none';
+                const dots = tutCoachEl('tutCoachDots');
+                if(dots) Array.prototype.forEach.call(dots.children, d => { d.className = 'done'; });
+                if(card) card.classList.add('pass');
+                tutCoachStep = TUT_COACH_STEPS.length;
+                setTimeout(()=>{
+                    hideTutCoach();
+                    tutorialActive = false;
+                    if(tutorialTrack) tutorialTrack.classList.remove('show');
+                }, 1900);
+                return;
+            }
+            if(!tutorialActive) return;
+            tutCoachStep = nextIdx;
+            renderTutCoach();
+            if(typeof spawnShockRing === 'function' && player){
+                spawnShockRing(player.x, player.y, 30, 245, 229, 107, 28, 3);
+            }
+        }, 850);
+    }
+    function updateTutorialCoach(){
+        if(!tutorialActive) return;
+        // 关卡已经结束（通关或阵亡）就别再挂着气泡等玩家操作了
+        if(gameOver || (storyMode && storyFinished)){
+            if(!tutCoachLock){
+                tutorialActive = false;
+                hideTutCoach();
+                if(tutorialTrack) tutorialTrack.classList.remove('show');
+            }
+            return;
+        }
+        if(tutCoachLock) return;
+        if(tutCoachStep >= TUT_COACH_STEPS.length) return;
+        const curStep = TUT_COACH_STEPS[tutCoachStep];
+        if(curStep && curStep.count){
+            const noteEl = tutCoachEl('tutCoachNote');
+            if(noteEl){
+                const cnt = curStep.count();
+                const noteKeyStr = tutNoteKey(curStep, tutIsTouchUi());
+                const base = noteKeyStr ? I18N.t(noteKeyStr) : '';
+                const next = base ? cnt + ' · ' + base : cnt;
+                if(noteEl.textContent !== next) noteEl.textContent = next;
+            }
+        }
+        // 第一步站着不动时，每隔约 1.5 秒在脚下补一圈涟漪，避免玩家找不到自己
+        if(tutCoachStep === 0 && !tutorialMoved && player && typeof spawnShockRing === 'function'){
+            tutRingTick++;
+            if(tutRingTick % 9 === 0) spawnShockRing(player.x, player.y, 30, 245, 229, 107, 40, 3);
+        }
+        if(tutStepDone(tutCoachStep)) advanceTutCoach();
+    }
+    const tutCoachSkipBtn = document.getElementById('tutCoachSkip');
+    if(tutCoachSkipBtn) tutCoachSkipBtn.addEventListener('click', (e)=>{ e.preventDefault(); skipTutorial(); });
 
     if(tutorialStartBtn) tutorialStartBtn.addEventListener('click', (e)=>{ e.preventDefault(); beginTutorialPlay(); });
     if(tutorialSkipBtn) tutorialSkipBtn.addEventListener('click', (e)=>{ e.preventDefault(); skipTutorial(); });
@@ -8899,6 +9475,26 @@ window.addEventListener('unhandledrejection', function(e){
         const hb = document.getElementById('helpBody');
         if(!hp || !hb) return;
         hb.textContent = I18N.t('helpText');
+        // 引导只在第一次进第一关时出现，点过跳过就再也看不到。
+        // 这里给一条回头路：重置标记，下次进第一关重新走一遍。
+        const replay = document.createElement('button');
+        replay.type = 'button';
+        replay.id = 'replayTutorialBtn';
+        replay.textContent = I18N.t('tutReplay');
+        replay.style.cssText = 'display:block;width:100%;padding:9px 12px;border-radius:11px;'
+            + 'border:1px solid rgba(245,229,107,0.5);background:rgba(245,229,107,0.12);color:#f5e56b;'
+            + 'font-weight:800;font-size:0.82rem;cursor:pointer;font-family:inherit;flex:0 0 auto;';
+        replay.addEventListener('click', ()=>{
+            tutorialSeen = false;
+            try { localStorage.removeItem('survivor_tutorial_v2'); } catch(e) {}
+            replay.textContent = I18N.t('tutReplayDone');
+            replay.disabled = true;
+            replay.style.opacity = '0.6';
+            replay.style.cursor = 'default';
+        });
+        const closeBtn = document.getElementById('closeHelpBtn');
+        if(closeBtn && closeBtn.parentNode) closeBtn.parentNode.insertBefore(replay, closeBtn);
+        else hb.appendChild(replay);
         hb.scrollTop = 0;
         hp.classList.add('show');
     }
@@ -8972,6 +9568,10 @@ window.addEventListener('unhandledrejection', function(e){
     // 4K / 带鱼屏下能显著降低填充率压力，同时保持逻辑坐标与鼠标一致。
     let renderDpr = 1;
     let resizeCanvasTimer = null;
+    // 动态分辨率：帧率撑不住时优先降像素量（特效、逻辑都不动），这是观感损失最小的保帧手段
+    let dynamicResScale = 1;
+    let lowFpsRounds = 0;
+    let highFpsRounds = 0;
     function targetRenderDpr(){
         const quality = Settings.get('quality');
         const base = Math.min(window.devicePixelRatio || 1, quality === 'low' ? 1 : (quality === 'medium' ? 1.5 : 2));
@@ -8980,12 +9580,14 @@ window.addEventListener('unhandledrejection', function(e){
         const budgetDpr = Math.sqrt(pixelBudget / area);
         // 4K / 5K 屏允许低画质适度降采样（CSS 拉伸回全屏），避免仍按 1:1 渲染 800 万像素
         const minDpr = quality === 'low' ? 0.6 : (quality === 'medium' ? 0.8 : 1);
-        return Math.max(minDpr, Math.min(base, budgetDpr));
+        const baseDpr = Math.max(minDpr, Math.min(base, budgetDpr));
+        // 再乘上动态缩放，最低压到 0.5 倍（更低的画面糊得没法看）
+        return Math.max(0.5, baseDpr * dynamicResScale);
     }
     function getLogicalSize(){
         return {w: canvas.width / renderDpr, h: canvas.height / renderDpr, dpr: renderDpr};
     }
-    function resizeCanvas(){
+    function resizeCanvas(keepCamera){
         renderDpr = targetRenderDpr();
         const cw = Math.max(1, Math.round(window.innerWidth * renderDpr));
         const ch = Math.max(1, Math.round(window.innerHeight * renderDpr));
@@ -8996,7 +9598,8 @@ window.addEventListener('unhandledrejection', function(e){
         canvas.style.width = window.innerWidth + 'px';
         canvas.style.height = window.innerHeight + 'px';
         ctx.setTransform(renderDpr, 0, 0, renderDpr, 0, 0);
-        if(player){
+        // 动态降档时不要重置镜头，否则画面会突然跳一下
+        if(player && !keepCamera){
             camera.x = player.x - window.innerWidth/2;
             camera.y = player.y - window.innerHeight/2;
             cameraTarget.x = camera.x; cameraTarget.y = camera.y;
@@ -9216,7 +9819,10 @@ window.addEventListener('unhandledrejection', function(e){
             aimAtNearestEnemy();
         }
         if(aiMode) aiState.attackAttempts = (aiState.attackAttempts||0) + 1;
-        if(tutorialActive && !tutorialAttacked){ tutorialAttacked = true; refreshTutorialTrack(); }
+        if(tutorialActive){
+            tutAttackCount++;                                  // 教程第 4 步要求连续出手 4 次
+            if(!tutorialAttacked){ tutorialAttacked = true; refreshTutorialTrack(); }
+        }
         const w = WEAPONS[player.weaponId];
         if(w){
             const rangeMult = player.immortalActive ? 2 : 1;
@@ -9238,8 +9844,9 @@ window.addEventListener('unhandledrejection', function(e){
             }
             if(w.rangedType === 'shotgun'){
                 if(bullets.length >= 84) return false;
-                const pellets = Math.max(1, w.pellets || 5);
-                const spread = w.spread || 0.19;
+                const pellets = Math.max(1, (w.pellets || 5) + (player.extraPellets || 0));
+                const spread = (w.spread || 0.19) * (player.spreadMult || 1);
+                const pelletSpeed = (w.bulletSpeed || 13) * (player.bulletSpeedMult || 1);
                 swordCooldown = Math.floor(swordCooldownMax * cdMult);
                 updateSwordButtonState(); updateCooldownMask();
                 const scatColor = equippedWeaponSkin().color || null;
@@ -9249,7 +9856,7 @@ window.addEventListener('unhandledrejection', function(e){
                     bullets.push({
                         x: player.x + Math.cos(ang) * (PLAYER_RADIUS + 8),
                         y: player.y + Math.sin(ang) * (PLAYER_RADIUS + 8),
-                        vx: Math.cos(ang) * w.bulletSpeed, vy: Math.sin(ang) * w.bulletSpeed,
+                        vx: Math.cos(ang) * pelletSpeed, vy: Math.sin(ang) * pelletSpeed,
                         damage: w.damage, pierce: 1, maxDistance: w.range + (player.rangeBonus||0),
                         distance: 0, hitEnemies: new Set(), type: 'bullet',
                         angle: ang, color: scatColor, knockbackMult: w.knockbackMult
@@ -9263,14 +9870,25 @@ window.addEventListener('unhandledrejection', function(e){
                 if(bullets.length >= 90) return false;
                 swordCooldown = Math.floor(swordCooldownMax * cdMult);
                 updateSwordButtonState(); updateCooldownMask();
-                bullets.push({
-                    x: player.x + Math.cos(player.facing) * (PLAYER_RADIUS + 8),
-                    y: player.y + Math.sin(player.facing) * (PLAYER_RADIUS + 8),
-                    vx: Math.cos(player.facing) * w.bulletSpeed, vy: Math.sin(player.facing) * w.bulletSpeed,
-                    damage: w.damage, pierce: w.pierce, maxDistance: w.range + (player.rangeBonus||0),
-                    distance: 0, hitEnemies: new Set(), type: w.rangedType,
-                    angle: player.facing, color: (equippedWeaponSkin().color || null), knockbackMult: w.knockbackMult
-                });
+                // 多重射击（弓）/ 连发（手枪）：一次出手射出多颗，呈小扇形铺开。
+                // 两个加成各归各的武器：换掉弓之后，攒下的多重射击不该让手枪也跟着连发。
+                const ownShots = w.id === 'bow' ? (player.extraShots || 0) : 0;
+                const ownBurst = w.id === 'pistol' ? (player.burstCount || 0) : 0;
+                const shotCount = 1 + ownShots + ownBurst;
+                const shotSpeed = (w.bulletSpeed || 12) * (player.bulletSpeedMult || 1);
+                const fanStep = 0.11;
+                for(let si = 0; si < shotCount; si++){
+                    const off = (si - (shotCount - 1) / 2) * fanStep;
+                    const ang = player.facing + off;
+                    bullets.push({
+                        x: player.x + Math.cos(ang) * (PLAYER_RADIUS + 8),
+                        y: player.y + Math.sin(ang) * (PLAYER_RADIUS + 8),
+                        vx: Math.cos(ang) * shotSpeed, vy: Math.sin(ang) * shotSpeed,
+                        damage: w.damage, pierce: w.pierce, maxDistance: w.range + (player.rangeBonus||0),
+                        distance: 0, hitEnemies: new Set(), type: w.rangedType,
+                        angle: ang, color: (equippedWeaponSkin().color || null), knockbackMult: w.knockbackMult
+                    });
+                }
                 triggerShake(3, 4);
                 weaponAttackFX(w.rangedType, player.facing);
                 return true;
@@ -9280,11 +9898,17 @@ window.addEventListener('unhandledrejection', function(e){
             if(boomerangs.length >= 16) return false;
             swordCooldown = Math.floor(swordCooldownMax * cdMult);
             updateSwordButtonState(); updateCooldownMask();
-            boomerangs.push({
-                x: player.x, y: player.y, angle: player.facing,
-                distance: 0, maxDistance: (w ? w.range : 110) + (player.rangeBonus||0),
-                speed: 6, phase: 'out', hitEnemies: new Set(), rotation: 0
-            });
+            // 双镖齐飞：一次丢出多枚，各自偏一点角度
+            const boomCount = 1 + (player.extraBoomerangs || 0);
+            for(let bi = 0; bi < boomCount; bi++){
+                const off = (bi - (boomCount - 1) / 2) * 0.34;
+                boomerangs.push({
+                    x: player.x, y: player.y, angle: player.facing + off,
+                    distance: 0,
+                    maxDistance: ((w ? w.range : 110) + (player.rangeBonus||0)) * (player.boomRangeMult || 1),
+                    speed: 6, phase: 'out', hitEnemies: new Set(), rotation: 0
+                });
+            }
             const boomRGB = hexToRgb(equippedWeaponSkin().color) || [255,200,100];
             spawnEnergyPulse(player.x, player.y, boomRGB[0], boomRGB[1], boomRGB[2]);
             if(swordBtn){ swordBtn.classList.add('pressed'); setTimeout(()=>swordBtn.classList.remove('pressed'), 80); }
@@ -9315,9 +9939,11 @@ window.addEventListener('unhandledrejection', function(e){
         const reach = PLAYER_RADIUS+swordRange;
         let hitAny = false;
         const w = WEAPONS[player.weaponId];
-        const pierce = w ? w.pierce : 0;
-        const knockbackMult = w ? w.knockbackMult : 1;
-        const stunFrames = w ? w.stun : 0;
+        const pierce = (w ? w.pierce : 0) + (player.meleePierceBonus || 0);
+        const knockbackMult = (w ? w.knockbackMult : 1) * (player.meleeKnockBonus || 1);
+        const stunFrames = (w ? w.stun : 0) + (player.meleeStunBonus || 0);
+        // 命中溅射先攒起来，等这一轮遍历结束再统一结算，避免边遍历边改数组
+        const pendingSplash = [];
         let hitCount = 0;
         const maxHits = pierce > 0 ? pierce : 9999;
         for(let i=enemies.length-1;i>=0;i--){
@@ -9365,6 +9991,29 @@ window.addEventListener('unhandledrejection', function(e){
                 spawnFloatText(e.x, e.y-20, I18N.t('floatShieldBlock', { n: sd }), 150, 220, 255, 18);
                 if(rem>0){ e.health -= rem; e.hitFlash = 6; }
             } else { e.health -= damage; e.hitFlash = 6; }
+            // 多段斩（双刀三段、长鞭双抽）：同一次挥击补一段 60% 的追加伤害
+            const extraSegs = player.meleeMultiHit || 0;
+            if(extraSegs > 0){
+                const segDmg = Math.max(1, Math.floor(damage * 0.6)) * extraSegs;
+                e.health -= segDmg;
+                e.hitFlash = 6;
+                if(Settings.get('damageNumbers')){
+                    const dn2 = getDamageNumber();
+                    dn2.x = e.x + 12; dn2.y = e.y - 30; dn2.value = segDmg; dn2.life = 1.0;
+                    dn2.decay = 0.04; dn2.vy = -1.4; dn2.r = 255; dn2.g = 170; dn2.b = 210;
+                    dn2.pop = 1; dn2.big = false;
+                    damageNumbers.push(dn2);
+                }
+            }
+            // 溅射 / 冲击波：记下中心点，循环结束后统一处理
+            if((player.meleeSplash || 0) > 0 || (player.meleeQuake || 0) > 0){
+                pendingSplash.push({
+                    x: e.x, y: e.y,
+                    radius: (player.meleeQuake || 0) > 0 ? 110 : 85,
+                    dmg: Math.max(1, Math.floor(damage * 0.4)),
+                    quake: (player.meleeQuake || 0) > 0
+                });
+            }
             if(player.knockback>0 || knockbackMult>1){
                 const ang = Math.atan2(dy,dx);
                 let kb = (player.knockback||0) * 0.15 * knockbackMult;
@@ -9439,6 +10088,39 @@ window.addEventListener('unhandledrejection', function(e){
                 player.exp += Math.floor(e.type.expValue*player.expMultiplier);
                 checkLevelUp();
             }
+        }
+        // 溅射结算放到遍历之后：这一轮命中都记完了再统一处理范围伤害，
+        // 免得在敌人数组遍历中途删元素导致漏判或越界。
+        if(pendingSplash.length){
+            const splashHit = new Set();
+            for(const sp of pendingSplash){
+                if(sp.quake && !isDemoMode) spawnShockRing(sp.x, sp.y, sp.radius, 255, 200, 120, 16, 3);
+                else if(sp.quake) spawnShockRing(sp.x, sp.y, sp.radius, 255, 200, 120, 16, 3);
+                for(const o of enemies){
+                    if(o.health <= 0) continue;
+                    if(Math.hypot(o.x - sp.x, o.y - sp.y) > sp.radius + o.radius) continue;
+                    if(splashHit.has(o)) continue;   // 同一次挥击里多个溅射点不重复打同一个目标
+                    splashHit.add(o);
+                    o.health -= sp.dmg;
+                    o.hitFlash = 8;
+                    if(Settings.get('damageNumbers')){
+                        const dn3 = getDamageNumber();
+                        dn3.x = o.x - 10; dn3.y = o.y - 18; dn3.value = sp.dmg; dn3.life = 1.0;
+                        dn3.decay = 0.045; dn3.vy = -1.0; dn3.r = 255; dn3.g = 200; dn3.b = 120;
+                        dn3.pop = 1; dn3.big = false;
+                        damageNumbers.push(dn3);
+                    }
+                }
+            }
+            for(let i = enemies.length - 1; i >= 0; i--){
+                const o = enemies[i];
+                if(o.health > 0) continue;
+                enemyDeathExplosion(o);
+                enemies.splice(i, 1);
+                onEnemyKilled(o);
+                player.exp += Math.floor(o.type.expValue * player.expMultiplier);
+            }
+            checkLevelUp();
         }
         if(hitAny){ updateHUD(); updateExpBar(); }
     }
@@ -9536,7 +10218,7 @@ window.addEventListener('unhandledrejection', function(e){
         if (!player.thrustActive) { if (player.thrustCooldown > 0) player.thrustCooldown--; return; }
         player.thrustTimer--;
         const w = WEAPONS.spear;
-        const perFrameDist = THRUST_DISTANCE / THRUST_DURATION;
+        const perFrameDist = (THRUST_DISTANCE * (player.dashPower || 1)) / THRUST_DURATION;
         player.x += player.thrustDir.x * perFrameDist;
         player.y += player.thrustDir.y * perFrameDist;
         player.x = Math.max(PLAYER_RADIUS, Math.min(WORLD_WIDTH - PLAYER_RADIUS, player.x));
@@ -10467,6 +11149,7 @@ window.addEventListener('unhandledrejection', function(e){
                 applyWeapon(player.weaponId);
                 updateHUD(); updateExpBar();
                 if(upgradePanel) upgradePanel.classList.remove('show'); isPaused = false;
+                if(tutorialActive) tutUpgradePicked = true;      // 教程第 5 步认这个
                 if(player.exp>=player.expToNext) setTimeout(checkLevelUp, 100);
             };
             card.addEventListener('click', handler);
@@ -13746,8 +14429,37 @@ window.addEventListener('unhandledrejection', function(e){
         drawCompanionFlash();
     }
 
+    // 全屏暗角预渲染成 1/4 尺寸的小图，每帧只做一次 drawImage 拉伸，
+    // 比每帧现场求一遍径向渐变（一个全屏像素一个像素算）省很多。
+    const vignetteCache = { key:'', canvas:null };
+    function getVignetteOverlay(w, h){
+        const cw = Math.max(2, Math.round(w / 4));
+        const ch = Math.max(2, Math.round(h / 4));
+        const key = cw + 'x' + ch;
+        if(vignetteCache.key !== key){
+            const c = document.createElement('canvas');
+            c.width = cw;
+            c.height = ch;
+            const g = c.getContext('2d');
+            const rg = g.createRadialGradient(cw/2, ch/2, Math.min(cw,ch)*0.36, cw/2, ch/2, Math.max(cw,ch)*0.75);
+            rg.addColorStop(0, 'rgba(0,0,0,0)');
+            rg.addColorStop(1, 'rgba(0,0,0,0.5)');
+            g.fillStyle = rg;
+            g.fillRect(0, 0, cw, ch);
+            vignetteCache.key = key;
+            vignetteCache.canvas = c;
+        }
+        return vignetteCache.canvas;
+    }
+
     function render(){
         const {w,h} = getLogicalSize();
+        // 每帧彻底刷掉上一帧：copy 连 alpha 一起覆盖，任何没被地形贴图盖到的角落都不会累积成残影
+        ctx.globalCompositeOperation = 'copy';
+        ctx.fillStyle = '#0a1418';
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'source-over';
+        renderShadowQ = shadowQLevel();
         let shX = 0, shY = 0;
         if(screenShake.intensity > 0.5){
             shX = (Math.random()-0.5)*screenShake.intensity;
@@ -13761,8 +14473,15 @@ window.addEventListener('unhandledrejection', function(e){
         ctx.save();
         ctx.translate(shX, shY);
         
-        ctx.fillStyle = '#0a1418';
-        ctx.fillRect(-20,-20,w+40,h+40);
+        // 世界地形图铺满整个视口时，这层底色会被完全盖住，等于白刷一次全屏。
+        // 只有贴近世界边缘、地形图盖不满的时候才需要它兜底。
+        const groundCoversView = worldGroundCanvas
+            && camera.x >= 0 && camera.y >= 0
+            && camera.x + w <= WORLD_WIDTH && camera.y + h <= WORLD_HEIGHT;
+        if(!groundCoversView){
+            ctx.fillStyle = '#0a1418';
+            ctx.fillRect(-20,-20,w+40,h+40);
+        }
 
         // 地形层：草地/沙漠/雪地，贴在网格与星云之下
         drawWorldGround(w, h);
@@ -13828,14 +14547,36 @@ window.addEventListener('unhandledrejection', function(e){
             }
         }
 
-        for(const sl of speedLines){
-            const sx = sl.x-camera.x, sy = sl.y-camera.y;
-            if(sx>-50 && sx<w+50 && sy>-50 && sy<h+50){
-                const ex = sx+Math.cos(sl.angle)*sl.length;
-                const ey = sy+Math.sin(sl.angle)*sl.length;
-                ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,ey);
-                ctx.strokeStyle = `rgba(${sl.r},${sl.g},${sl.b},${sl.life})`;
-                ctx.lineWidth = sl.width*sl.life; ctx.stroke();
+        // 速度线最多三百多条，一条一个 stroke 太亏：按「颜色 + 透明度档 + 线宽档」归组，
+        // 每组合成一条 path 一次描边。透明度量化到 5 档、线宽量化到 1~4px，肉眼看不出来。
+        if(speedLines.length){
+            const batches = render._slBatches || (render._slBatches = new Map());
+            if(batches.size > 240) batches.clear();
+            batches.clear();
+            for(const sl of speedLines){
+                const sx = sl.x-camera.x, sy = sl.y-camera.y;
+                if(sx < -50 || sx > w+50 || sy < -50 || sy > h+50) continue;
+                const qa = Math.max(1, Math.min(5, Math.round(sl.life * 5)));
+                const qw = Math.max(1, Math.min(4, Math.round(sl.width * sl.life)));
+                const key = ((sl.r << 16) | (sl.g << 8) | sl.b) + '|' + qa + '|' + qw;
+                let b = batches.get(key);
+                if(!b){
+                    b = { r:sl.r, g:sl.g, b:sl.b, a:qa / 5, w:qw, segs:[] };
+                    batches.set(key, b);
+                }
+                b.segs.push(sx, sy, sx + Math.cos(sl.angle) * sl.length, sy + Math.sin(sl.angle) * sl.length);
+            }
+            for(const b of batches.values()){
+                if(!b.segs.length) continue;
+                ctx.strokeStyle = 'rgba(' + b.r + ',' + b.g + ',' + b.b + ',' + b.a + ')';
+                ctx.lineWidth = b.w;
+                ctx.beginPath();
+                for(let i=0;i<b.segs.length;i+=4){
+                    ctx.moveTo(b.segs[i], b.segs[i+1]);
+                    ctx.lineTo(b.segs[i+2], b.segs[i+3]);
+                }
+                ctx.stroke();
+                b.segs.length = 0;
             }
         }
 
@@ -13849,7 +14590,7 @@ window.addEventListener('unhandledrejection', function(e){
                 if(player.immortalActive) ctx.fillStyle = `rgba(200,160,255,${a})`;
                 else if(player.flameEnchant > 0) ctx.fillStyle = `rgba(255,140,40,${a})`;
                 else ctx.fillStyle = `rgba(180,240,255,${a})`;
-                ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 15;
+                ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 15 * renderShadowQ;
                 ctx.beginPath(); ctx.arc(sx, sy, 6 * st.life, 0, Math.PI*2); ctx.fill();
                 if(i > 0){
                     const prev = swordTrail[i-1];
@@ -13986,7 +14727,7 @@ window.addEventListener('unhandledrejection', function(e){
                         const coreRGB = core.r + ',' + core.g + ',' + core.b;
                         ctx.save();
                         ctx.shadowColor = 'rgba(' + coreRGB + ',' + (phase2 ? '0.9' : '0.7') + ')';
-                        ctx.shadowBlur = 24;
+                        ctx.shadowBlur = 24 * renderShadowQ;
                         // 章节色光晕
                         const halo = ctx.createRadialGradient(sx, sy, r*0.5, sx, sy, r*1.75);
                         halo.addColorStop(0, 'rgba(' + coreRGB + ',' + (phase2 ? '0.30' : '0.20') + ')');
@@ -13998,7 +14739,7 @@ window.addEventListener('unhandledrejection', function(e){
                         ctx.beginPath(); ctx.arc(sx,sy,r+14,frameCount*0.02,Math.PI*2+frameCount*0.02); ctx.stroke();
                         ctx.setLineDash([]);
                         // 章节专属王冠
-                        ctx.shadowColor = crownColor; ctx.shadowBlur = 14;
+                        ctx.shadowColor = crownColor; ctx.shadowBlur = 14 * renderShadowQ;
                         const crownGrd = ctx.createLinearGradient(sx, sy-r*1.6, sx, sy);
                         crownGrd.addColorStop(0, phase2 ? '#ffffff' : crownColor);
                         crownGrd.addColorStop(1, '#6a3418');
@@ -14035,7 +14776,7 @@ window.addEventListener('unhandledrejection', function(e){
                         ctx.beginPath(); ctx.arc(sx,sy,r*0.72,0,Math.PI*2); ctx.stroke();
                         // 双眼
                         ctx.fillStyle = 'rgb(' + coreRGB + ')';
-                        ctx.shadowBlur = 18; ctx.shadowColor = crownColor;
+                        ctx.shadowBlur = 18 * renderShadowQ; ctx.shadowColor = crownColor;
                         ctx.beginPath(); ctx.ellipse(sx-r*0.3, sy-r*0.08, r*0.12, r*0.18, 0, 0, Math.PI*2); ctx.fill();
                         ctx.beginPath(); ctx.ellipse(sx+r*0.3, sy-r*0.08, r*0.12, r*0.18, 0, 0, Math.PI*2); ctx.fill();
                         ctx.fillStyle = '#ffffff';
@@ -14182,15 +14923,52 @@ window.addEventListener('unhandledrejection', function(e){
             }
         }
 
-        for(const p of particles){
-            const sx = p.x-camera.x, sy = p.y-camera.y;
-            if(sx>-20 && sx<w+20 && sy>-20 && sy<h+20){
-                const a = p.life/p.maxLife;
-                const s = p.size*a;
-                ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${a})`;
-                if(p.shape===0){ ctx.beginPath(); ctx.arc(sx,sy,s,0,Math.PI*2); ctx.fill(); }
-                else if(p.shape===1){ ctx.fillRect(sx-s,sy-s,s*2,s*2); }
-                else { ctx.beginPath(); ctx.moveTo(sx,sy-s); ctx.lineTo(sx+s,sy+s); ctx.lineTo(sx-s,sy+s); ctx.closePath(); ctx.fill(); }
+        // 粒子上限 150，同样按「颜色 + 透明度档 + 形状」归组：圆形/三角合成一条 path 一次填充，
+        // 方块因为不能进 path 就只共用 fillStyle，省掉的仍是每颗一次的配色切换。
+        if(particles.length){
+            const pb = render._pBatches || (render._pBatches = new Map());
+            pb.clear();
+            for(const p of particles){
+                const sx = p.x-camera.x, sy = p.y-camera.y;
+                if(sx < -20 || sx > w+20 || sy < -20 || sy > h+20) continue;
+                const a = p.life / p.maxLife;
+                const s = p.size * a;
+                if(s <= 0.4) continue;
+                const qa = Math.max(1, Math.min(5, Math.round(a * 5)));
+                const key = ((p.r << 16) | (p.g << 8) | p.b) + '|' + qa + '|' + p.shape;
+                let bt = pb.get(key);
+                if(!bt){
+                    bt = { r:p.r, g:p.g, b:p.b, a:qa / 5, shape:p.shape, pts:[] };
+                    pb.set(key, bt);
+                }
+                bt.pts.push(sx, sy, s);
+            }
+            for(const bt of pb.values()){
+                const pts = bt.pts;
+                if(!pts.length) continue;
+                ctx.fillStyle = 'rgba(' + bt.r + ',' + bt.g + ',' + bt.b + ',' + bt.a + ')';
+                if(bt.shape === 1){
+                    for(let i=0;i<pts.length;i+=3){ ctx.fillRect(pts[i]-pts[i+2], pts[i+1]-pts[i+2], pts[i+2]*2, pts[i+2]*2); }
+                } else {
+                    ctx.beginPath();
+                    if(bt.shape === 0){
+                        for(let i=0;i<pts.length;i+=3){
+                            const x = pts[i], y = pts[i+1], r = pts[i+2];
+                            ctx.moveTo(x + r, y);
+                            ctx.arc(x, y, r, 0, Math.PI*2);
+                        }
+                    } else {
+                        for(let i=0;i<pts.length;i+=3){
+                            const x = pts[i], y = pts[i+1], r = pts[i+2];
+                            ctx.moveTo(x, y - r);
+                            ctx.lineTo(x + r, y + r);
+                            ctx.lineTo(x - r, y + r);
+                            ctx.closePath();
+                        }
+                    }
+                    ctx.fill();
+                }
+                pts.length = 0;
             }
         }
 
@@ -14227,7 +15005,7 @@ window.addEventListener('unhandledrejection', function(e){
             for(const s of MJ_MODE.sparkles){
                 const sx = s.x-camera.x, sy = s.y-camera.y;
                 ctx.save(); ctx.globalAlpha = s.life;
-                ctx.fillStyle = s.color; ctx.shadowColor = s.color; ctx.shadowBlur = 15;
+                ctx.fillStyle = s.color; ctx.shadowColor = s.color; ctx.shadowBlur = 15 * renderShadowQ;
                 const size = s.size*s.life;
                 ctx.beginPath();
                 ctx.moveTo(sx,sy-size*2); ctx.lineTo(sx+size*0.5,sy-size*0.5);
@@ -14493,7 +15271,7 @@ window.addEventListener('unhandledrejection', function(e){
             const a = Math.min(1, ft.life*2);
             ctx.save(); ctx.translate(sx,sy); ctx.scale(ft.scale, ft.scale);
             ctx.font = `bold ${ft.size}px "Courier New", monospace`;
-            ctx.shadowColor = `rgba(${ft.r},${ft.g},${ft.b},1)`; ctx.shadowBlur = 10;
+            ctx.shadowColor = `rgba(${ft.r},${ft.g},${ft.b},1)`; ctx.shadowBlur = 10 * renderShadowQ;
             ctx.fillStyle = `rgba(${ft.r},${ft.g},${ft.b},${a})`;
             ctx.fillText(ft.text, 0, 0);
             ctx.restore();
@@ -14503,7 +15281,8 @@ window.addEventListener('unhandledrejection', function(e){
             if(sx>-50 && sx<w+50 && sy>-50 && sy<h+50){
                 // 弹出：数字先冲到 1.6 倍再急落回 1 倍，像被"砸"出来而不是浮出来
                 const popScale = 1 + (dn.pop || 0) * 0.62;
-                const size = Math.floor(14 + 4 * dn.life) * (dn.big ? 1.45 : 1);
+                // 字号量化到 4px 档：原来十几个不同字号会让浏览器反复重建文字布局缓存
+                const size = Math.round((16 + Math.round(dn.life * 4) * 4) * (dn.big ? 1.4 : 1));
                 ctx.save();
                 ctx.translate(sx, sy);
                 ctx.scale(popScale, popScale);
@@ -14546,11 +15325,7 @@ window.addEventListener('unhandledrejection', function(e){
             ctx.textAlign = 'left';
         }
 
-        const vg = ctx.createRadialGradient(w/2, h/2, Math.min(w,h)*0.4, w/2, h/2, Math.max(w,h)*0.75);
-        vg.addColorStop(0, 'rgba(0,0,0,0)');
-        vg.addColorStop(1, 'rgba(0,0,0,0.5)');
-        ctx.fillStyle = vg;
-        ctx.fillRect(0,0,w,h);
+        ctx.drawImage(getVignetteOverlay(w, h), 0, 0, w, h);
 
         if(player.slowActive && player.slowTimer > 0){
             ctx.fillStyle = `rgba(80, 200, 200, 0.06)`;
@@ -14652,6 +15427,7 @@ window.addEventListener('unhandledrejection', function(e){
                     }
                 } else if(isPaused && !achievementPanelOpen){
                     updateVisualEffects();
+                    if(tutorialActive && tutShouldTick()) refreshTutorialTrack();
                 }
                 // 剧情关卡：击杀目标制，不再限时；最后一关达标后进入 BOSS 战
                 if(storyMode && !storyFinished && !gameOver && !isPaused && !achievementPanelOpen){
@@ -14701,12 +15477,43 @@ window.addEventListener('unhandledrejection', function(e){
             if(fpsTimer >= 500){
                 currentFPS = Math.round((fpsFrameCount / fpsTimer) * 1000);
                 if(fpsDisplay && Settings.get('showFPS')){
-                    fpsDisplay.textContent = 'FPS: ' + currentFPS;
+                    // 降过分辨率时把倍率显示出来，方便一眼看出是真掉帧还是已经在自动降档
+                    fpsDisplay.textContent = 'FPS: ' + currentFPS + (dynamicResScale < 0.995 ? ' · ×' + dynamicResScale.toFixed(2) : '');
                 }
-                // 只在真正战斗时自适应；菜单演示/暂停不降特效
-                if(gameStarted && !isDemoMode && !gameOver && !isPaused && currentFPS > 0){
+                // 只在真正战斗时自适应；菜单演示/暂停/开局前 3 秒都不降。
+                // 开局那几帧要构建地形、编译首帧、解码音频，必然低帧，按它降档会误伤画质。
+                if(gameStarted && !isDemoMode && !gameOver && !isPaused && currentFPS > 0 && gameTime > 3){
                     if(currentFPS < 44) adaptiveFx = Math.max(0.6, adaptiveFx - 0.12);
                     else if(currentFPS > 54) adaptiveFx = Math.min(1, adaptiveFx + 0.04);
+
+                    // 动态分辨率：改一次分辨率就得重建 canvas 缓冲区，那一下本身就是一次明显卡顿，
+                    // 所以不搞「一档一档慢慢降」，确认掉帧后一次跳到目标值。
+                    // 只在真正掉帧时动，稳 60 帧的设备永远碰不到这段逻辑。
+                    if(currentFPS < 42){
+                        lowFpsRounds++;
+                        highFpsRounds = 0;
+                        const bad = currentFPS < 32;
+                        if(lowFpsRounds >= (bad ? 1 : 2) && dynamicResScale > 0.72){
+                            const target = bad ? 0.72 : 0.82;
+                            if(target < dynamicResScale - 0.01){
+                                dynamicResScale = Math.max(0.72, target);
+                                resizeCanvas(true);
+                            }
+                            lowFpsRounds = 0;
+                        }
+                    } else if(currentFPS > 55){
+                        highFpsRounds++;
+                        lowFpsRounds = 0;
+                        // 回升要稳得多才做，避免在临界点来回重建
+                        if(highFpsRounds >= 8 && dynamicResScale < 1){
+                            dynamicResScale = 1;
+                            highFpsRounds = 0;
+                            resizeCanvas(true);
+                        }
+                    } else {
+                        lowFpsRounds = 0;
+                        highFpsRounds = 0;
+                    }
                 }
                 fpsFrameCount = 0;
                 fpsTimer = 0;
@@ -15063,6 +15870,9 @@ window.addEventListener('unhandledrejection', function(e){
                 btn.addEventListener('click', ()=>{
                     Settings.set('quality', val);
                     adaptiveFx = 1;
+                    dynamicResScale = 1;
+                    lowFpsRounds = 0;
+                    highFpsRounds = 0;
                     resizeCanvas();
                     seg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
                     btn.classList.add('active');
@@ -16154,8 +16964,11 @@ window.addEventListener('unhandledrejection', function(e){
     if(location.search.indexOf('debug=1') >= 0){
         window.__dbg = {
             getPlayer: ()=>player,
+            biome: (k)=>{ if(k) planBiome(k); return currentBiome; },
             getEnemies: ()=>enemies,
-            upgrades: ()=>UPGRADE_POOL.map(u=>({id:u.id, rarity:u.rarity})),
+            upgrades: ()=>UPGRADE_POOL.map(u=>({id:u.id, rarity:u.rarity, weaponOnly:u.weaponOnly||null})),
+            bullets: ()=>bullets.map(b=>({x:Math.round(b.x), y:Math.round(b.y), angle:+(b.angle||0).toFixed(3), dmg:b.damage})),
+            clearBullets: ()=>{ bullets.length = 0; return 0; },
             roll: (n)=>pickRouteUpgrades(n).map(u=>u.id),
             openUpgrade: ()=>{ showUpgradeSelection(); },
             hurt: (n)=>applyPlayerDamage(n),
@@ -16183,13 +16996,34 @@ window.addEventListener('unhandledrejection', function(e){
             bgmSetVolume: (v)=>Bgm.setVolume(v),
             bgmPlay: ()=>{ Bgm.setEnabled(true); return Bgm.status(); },
             bgmPause: ()=>{ Bgm.setEnabled(false); return Bgm.status(); },
+            killN: (cnt)=>{
+                let done = 0;
+                const limit = Math.max(0, cnt || 1);
+                while(done < limit && enemies.length){ onEnemyKilled(enemies.pop()); done++; }
+                return done;
+            },
             killAll: ()=>{
                 const n = enemies.length;
                 while(enemies.length) onEnemyKilled(enemies.pop());
                 return n;
             },
             state: ()=>({isPaused:isPaused, aiMode:aiMode, gameStarted:gameStarted, gameOver:gameOver}),
+            kills: ()=>kills,
+            tut: ()=>({active:tutorialActive, step:tutCoachStep, attackCount:tutAttackCount, moved:tutorialMoved, attacked:tutorialAttacked, kill3:tutorialKill3, level2:tutorialLevel2, picked:tutUpgradePicked}),
             feel: ()=>({hitStopFrames:hitStopFrames, hitStopGuard:hitStopGuard, impactFlash:+impactFlash.toFixed(3), comboHits:comboHits, comboTimer:comboTimer, shake:+screenShake.intensity.toFixed(2), dirX:screenShake.dirX, dirY:screenShake.dirY}),
+            device: ()=>({lowPower:Settings.isLowPowerDevice(), coarse:!!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches), minSide:Math.min(window.innerWidth, window.innerHeight), cores:navigator.hardwareConcurrency, mem:navigator.deviceMemory || null}),
+            perf: ()=>({dpr:+renderDpr.toFixed(3), dyn:+dynamicResScale.toFixed(2), fx:+adaptiveFx.toFixed(2), fps:currentFPS, lowRounds:lowFpsRounds, highRounds:highFpsRounds, canvas:canvas.width + 'x' + canvas.height, enemies:enemies.length, particles:particles.length, speedLines:speedLines.length, quality:Settings.get('quality'), shadowQ:+renderShadowQ.toFixed(2)}),
+            setDyn: (v)=>{ dynamicResScale = Math.max(0.5, Math.min(1, v)); resizeCanvas(); return {dpr:+renderDpr.toFixed(3), dyn:dynamicResScale}; },
+            bench: (n)=>{
+                const times = [];
+                for(let i=0;i<(n||20);i++){
+                    const t0 = performance.now();
+                    render();
+                    times.push(performance.now() - t0);
+                }
+                times.sort((a,b)=>a-b);
+                return { avg:+(times.reduce((x,y)=>x+y,0)/times.length).toFixed(2), p50:+times[Math.floor(times.length*0.5)].toFixed(2), max:+times[times.length-1].toFixed(2) };
+            },
             impact: (w)=>{ requestImpact({weight:typeof w==='number'?w:0.8, dirX:1, dirY:0}); return {weight:typeof w==='number'?w:0.8, hitStopFrames:hitStopFrames, impactFlash:+impactFlash.toFixed(3), comboHits:comboHits}; }
         };
     }
