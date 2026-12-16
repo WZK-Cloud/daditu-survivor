@@ -2283,6 +2283,7 @@ const Settings = (function(){
         damageNumbers: true,
         particles: true,
         screenShake: true,
+        hitFeel: true,
         quality: 'high',
         autoAttack: false,
         mouseFacing: true,
@@ -2461,7 +2462,14 @@ const AudioEngine = (function(){
         arrow_bow: () => { playTone(200, 0.15, 'sine', 0.22, 800); playNoise(0.1, 2000, 0.13, 'bandpass'); },
         flame_start: () => { playNoise(0.4, 800, 0.18, 'lowpass', 1200); },
         flame_loop: () => { playNoise(0.2, 600, 0.06, 'lowpass'); },
-        hit_enemy: () => { playNoise(0.05, 2000, 0.18, 'bandpass'); playTone(600, 0.05, 'square', 0.08, 300); },
+        // 打击音拆成三层：低频"闷"给重量、中频"啪"给接触瞬间、噪声给碎裂细节。
+        // pitch 由连击数决定，连打时音高一路走高，节奏感就是这么出来的。
+        hit_enemy: (pitch) => {
+            const k = Math.max(0.7, Math.min(2.2, pitch || 1));
+            playTone(180, 0.07, 'triangle', 0.22, 70);
+            playTone(640 * k, 0.045, 'square', 0.09, 320);
+            playNoise(0.05, 1600 * k, 0.18, 'bandpass');
+        },
         crit: () => { playTone(1200, 0.15, 'sine', 0.25, 2400); playNoise(0.1, 5000, 0.18, 'highpass'); },
         kill_enemy: () => { playTone(200, 0.2, 'triangle', 0.2, 80); playNoise(0.15, 800, 0.18, 'lowpass'); },
         explode: () => { playNoise(0.4, 200, 0.4, 'lowpass', 60); playTone(80, 0.4, 'sine', 0.25, 40); },
@@ -2828,7 +2836,7 @@ const I18N = (function(){
             settingsTitle:'⚙️ 设置', settingsSubtitle:'调整游戏体验', savedDefault:'✅ 设置已保存',
             grpAudio:'🔊 音频', grpVideo:'🖥️ 画面', grpControl:'🎮 操作', grpGame:'🎯 游戏',
             optSound:'音效', optVolume:'主音量', optFps:'显示帧率', optFpsLimit:'帧率限制', optQuality:'画质',
-            optParticles:'粒子效果', optShake:'屏幕震动', optDmgNum:'伤害数字',
+            optParticles:'粒子效果', optShake:'屏幕震动', optDmgNum:'伤害数字', optHitFeel:'打击反馈', comboLabel:'连击',
             optMouseFacing:'鼠标朝向', optAutoAttack:'自动攻击', optCamera:'相机平滑',
             optDifficulty:'难度', optLanguage:'语言', optReset:'重置设置',
             qLow:'低', qMed:'中', qHigh:'高', dEasy:'简单', dNormal:'普通', dHard:'困难', resetBtn:'恢复默认',
@@ -3073,7 +3081,7 @@ const I18N = (function(){
             settingsTitle:'⚙️ Settings', settingsSubtitle:'Tune your experience', savedDefault:'✅ Settings saved',
             grpAudio:'🔊 Audio', grpVideo:'🖥️ Video', grpControl:'🎮 Controls', grpGame:'🎯 Game',
             optSound:'Sound', optVolume:'Master Volume', optFps:'Show FPS', optFpsLimit:'FPS Limit', optQuality:'Quality',
-            optParticles:'Particles', optShake:'Screen Shake', optDmgNum:'Damage Numbers',
+            optParticles:'Particles', optShake:'Screen Shake', optDmgNum:'Damage Numbers', optHitFeel:'Hit Feedback', comboLabel:'COMBO',
             optMouseFacing:'Mouse Facing', optAutoAttack:'Auto Attack', optCamera:'Camera Smoothing',
             optDifficulty:'Difficulty', optLanguage:'Language', optReset:'Reset Settings',
             qLow:'Low', qMed:'Med', qHigh:'High', dEasy:'Easy', dNormal:'Normal', dHard:'Hard', resetBtn:'Restore Defaults',
@@ -3320,7 +3328,7 @@ const I18N = (function(){
             settingsTitle:'⚙️ 設定', settingsSubtitle:'ゲーム体験を調整', savedDefault:'✅ 設定を保存しました',
             grpAudio:'🔊 サウンド', grpVideo:'🖥️ 画面', grpControl:'🎮 操作', grpGame:'🎯 ゲーム',
             optSound:'効果音', optVolume:'全体音量', optFps:'FPS表示', optFpsLimit:'FPS上限', optQuality:'画質',
-            optParticles:'パーティクル', optShake:'画面揺れ', optDmgNum:'ダメージ数値',
+            optParticles:'パーティクル', optShake:'画面揺れ', optDmgNum:'ダメージ数値', optHitFeel:'ヒット感', comboLabel:'コンボ',
             optMouseFacing:'マウス照準', optAutoAttack:'自動攻撃', optCamera:'カメラ追従',
             optDifficulty:'難易度', optLanguage:'言語', optReset:'設定リセット',
             qLow:'低', qMed:'中', qHigh:'高', dEasy:'簡単', dNormal:'普通', dHard:'困難', resetBtn:'初期化',
@@ -3514,7 +3522,7 @@ const I18N = (function(){
             settingsTitle:'⚙️ 설정', settingsSubtitle:'게임 환경 조정', savedDefault:'✅ 설정 저장됨',
             grpAudio:'🔊 오디오', grpVideo:'🖥️ 화면', grpControl:'🎮 조작', grpGame:'🎯 게임',
             optSound:'효과음', optVolume:'전체 음량', optFps:'FPS 표시', optFpsLimit:'FPS 제한', optQuality:'화질',
-            optParticles:'파티클', optShake:'화면 흔들림', optDmgNum:'데미지 숫자',
+            optParticles:'파티클', optShake:'화면 흔들림', optDmgNum:'데미지 숫자', optHitFeel:'타격감', comboLabel:'콤보',
             optMouseFacing:'마우스 조준', optAutoAttack:'자동 공격', optCamera:'카메라 부드러움',
             optDifficulty:'난이도', optLanguage:'언어', optReset:'설정 초기화',
             qLow:'낮음', qMed:'중간', qHigh:'높음', dEasy:'쉬움', dNormal:'보통', dHard:'어려움', resetBtn:'기본값 복원',
@@ -3708,7 +3716,7 @@ const I18N = (function(){
             settingsTitle:'⚙️ Ajustes', settingsSubtitle:'Ajusta tu experiencia', savedDefault:'✅ Ajustes guardados',
             grpAudio:'🔊 Audio', grpVideo:'🖥️ Vídeo', grpControl:'🎮 Controles', grpGame:'🎯 Juego',
             optSound:'Sonido', optVolume:'Volumen', optFps:'Mostrar FPS', optFpsLimit:'Límite de FPS', optQuality:'Calidad',
-            optParticles:'Partículas', optShake:'Vibración de pantalla', optDmgNum:'Números de daño',
+            optParticles:'Partículas', optShake:'Vibración de pantalla', optDmgNum:'Números de daño', optHitFeel:'Impacto al golpe', comboLabel:'COMBO',
             optMouseFacing:'Apuntar con ratón', optAutoAttack:'Ataque automático', optCamera:'Suavizado de cámara',
             optDifficulty:'Dificultad', optLanguage:'Idioma', optReset:'Restablecer ajustes',
             qLow:'Baja', qMed:'Media', qHigh:'Alta', dEasy:'Fácil', dNormal:'Normal', dHard:'Difícil', resetBtn:'Restaurar',
@@ -3902,7 +3910,7 @@ const I18N = (function(){
             settingsTitle:'⚙️ Réglages', settingsSubtitle:'Ajuste ton expérience', savedDefault:'✅ Réglages enregistrés',
             grpAudio:'🔊 Audio', grpVideo:'🖥️ Vidéo', grpControl:'🎮 Commandes', grpGame:'🎯 Jeu',
             optSound:'Son', optVolume:'Volume général', optFps:'Afficher les FPS', optFpsLimit:'Limite FPS', optQuality:'Qualité',
-            optParticles:'Particules', optShake:'Secousse écran', optDmgNum:'Nombres de dégâts',
+            optParticles:'Particules', optShake:'Secousse écran', optDmgNum:'Nombres de dégâts', optHitFeel:'Impact des coups', comboLabel:'COMBO',
             optMouseFacing:'Viser à la souris', optAutoAttack:'Attaque auto', optCamera:'Lissage caméra',
             optDifficulty:'Difficulté', optLanguage:'Langue', optReset:'Réinitialiser',
             qLow:'Basse', qMed:'Moyenne', qHigh:'Haute', dEasy:'Facile', dNormal:'Normale', dHard:'Difficile', resetBtn:'Par défaut',
@@ -4096,7 +4104,7 @@ const I18N = (function(){
             settingsTitle:'⚙️ Einstellungen', settingsSubtitle:'Erlebnis anpassen', savedDefault:'✅ Einstellungen gespeichert',
             grpAudio:'🔊 Audio', grpVideo:'🖥️ Grafik', grpControl:'🎮 Steuerung', grpGame:'🎯 Spiel',
             optSound:'Sound', optVolume:'Gesamtlautstärke', optFps:'FPS anzeigen', optFpsLimit:'FPS-Limit', optQuality:'Qualität',
-            optParticles:'Partikel', optShake:'Bildschirmwackeln', optDmgNum:'Schadenszahlen',
+            optParticles:'Partikel', optShake:'Bildschirmwackeln', optDmgNum:'Schadenszahlen', optHitFeel:'Trefferfeedback', comboLabel:'KOMBO',
             optMouseFacing:'Maus-Zielen', optAutoAttack:'Auto-Angriff', optCamera:'Kamera-Glättung',
             optDifficulty:'Schwierigkeit', optLanguage:'Sprache', optReset:'Einstellungen zurücksetzen',
             qLow:'Niedrig', qMed:'Mittel', qHigh:'Hoch', dEasy:'Leicht', dNormal:'Normal', dHard:'Schwer', resetBtn:'Zurücksetzen',
@@ -4290,7 +4298,7 @@ const I18N = (function(){
             settingsTitle:'⚙️ Настройки', settingsSubtitle:'Настрой игровой опыт', savedDefault:'✅ Настройки сохранены',
             grpAudio:'🔊 Звук', grpVideo:'🖥️ Графика', grpControl:'🎮 Управление', grpGame:'🎯 Игра',
             optSound:'Звук', optVolume:'Громкость', optFps:'Показывать FPS', optFpsLimit:'Лимит FPS', optQuality:'Качество',
-            optParticles:'Частицы', optShake:'Тряска экрана', optDmgNum:'Числа урона',
+            optParticles:'Частицы', optShake:'Тряска экрана', optDmgNum:'Числа урона', optHitFeel:'Отдача удара', comboLabel:'КОМБО',
             optMouseFacing:'Прицел мышью', optAutoAttack:'Автоатака', optCamera:'Плавность камеры',
             optDifficulty:'Сложность', optLanguage:'Язык', optReset:'Сбросить настройки',
             qLow:'Низкое', qMed:'Среднее', qHigh:'Высокое', dEasy:'Легко', dNormal:'Обычно', dHard:'Сложно', resetBtn:'Сброс',
@@ -6281,7 +6289,16 @@ window.addEventListener('unhandledrejection', function(e){
     let shockRings = [], floatTexts = [], swordTrail = [], energyPulses = [];
     let projectiles = [], boomerangs = [], bullets = [], explosionQueue = [];
     let ambientParticles = [], groundDecorations = [], nebulas = [];
-    let screenShake = {intensity:0, duration:0};
+    let screenShake = {intensity:0, duration:0, dirX:0, dirY:0};
+
+    // ===== 打击感状态 =====
+    // hitStopFrames：命中瞬间把世界冻住几帧，这是"重量感"最直接的来源
+    // hitStopGuard：两帧之间留出冷却，避免高频武器把游戏拖成慢动作
+    let hitStopFrames = 0;
+    let hitStopGuard = 0;
+    let impactFlash = 0;   // 屏幕白闪强度，只在重击时出现
+    let comboHits = 0;     // 连续命中数，用来给打击音升调
+    let comboTimer = 0;
     let bgPulse = 0;
     let killFlash = 0;
     let gridPattern = null;
@@ -6519,9 +6536,66 @@ window.addEventListener('unhandledrejection', function(e){
     }
     function getSpeedLine(){ if(speedLinePool.length>0) return speedLinePool.pop(); return {x:0,y:0,angle:0,length:0,life:0,decay:0,width:0,r:255,g:240,b:200}; }
     function recycleSpeedLine(sl){ if(speedLinePool.length<150) speedLinePool.push(sl); }
-    function getDamageNumber(){ if(damageNumberPool.length>0) return damageNumberPool.pop(); return {x:0,y:0,value:0,life:0,decay:0,vy:0,r:255,g:220,b:100}; }
+    function getDamageNumber(){ if(damageNumberPool.length>0) return damageNumberPool.pop(); return {x:0,y:0,value:0,life:0,decay:0,vy:0,r:255,g:220,b:100,pop:0,big:false}; }
     function recycleDamageNumber(dn){ if(damageNumberPool.length<80) damageNumberPool.push(dn); }
-    function triggerShake(i,d){ if(!Settings.get('screenShake')) return; if(i>screenShake.intensity){screenShake.intensity=i;screenShake.duration=d;} }
+    function triggerShake(i, d, dirX, dirY){
+        if(!Settings.get('screenShake')) return;
+        if(i > screenShake.intensity){
+            screenShake.intensity = i;
+            screenShake.duration = d;
+            // 带方向的震屏：镜头先沿被击方向被"顶"一下，再叠随机抖动，比纯乱抖更像真挨了打
+            screenShake.dirX = Number.isFinite(dirX) ? dirX : 0;
+            screenShake.dirY = Number.isFinite(dirY) ? dirY : 0;
+        }
+    }
+
+    // 按武器算"这一下有多重"：0 是轻拍，1 是全力抡圆了砸
+    function impactWeightFor(weaponId, damage){
+        const w = WEAPONS[weaponId];
+        const kb = w ? (w.knockbackMult || 1) : 1.6;
+        const heavy = (weaponId === 'warhammer' || weaponId === 'flail' || weaponId === 'baseballbat') ? 0.45 : 0;
+        const sizeBonus = Math.min(0.2, (damage || 0) / 80);
+        return Math.max(0, Math.min(1, (kb - 1) / 4 * 0.6 + heavy + sizeBonus));
+    }
+
+    // ========== 打击感总入口 ==========
+    // 所有"打到了"的反馈都从这里走：顿帧、方向震屏、重击白闪、连击升调。
+    // 一处调参全局统一，也方便玩家用设置里的开关一键关掉。
+    function requestImpact(opts){
+        opts = opts || {};
+        if(!Settings.get('hitFeel')) return;
+        const demo = (typeof isDemoMode !== 'undefined') && isDemoMode;
+        const dirX = Number.isFinite(opts.dirX) ? opts.dirX : 0;
+        const dirY = Number.isFinite(opts.dirY) ? opts.dirY : 0;
+        const weight = Math.max(0, Math.min(1, Number.isFinite(opts.weight) ? opts.weight : 0.3));
+
+        // 连击计时：0.35 秒内连续命中算同一串
+        comboHits = comboTimer > 0 ? Math.min(24, comboHits + 1) : 1;
+        comboTimer = 21;
+
+        // 顿帧：只有够重的攻击才冻，轻击完全不冻，所以不会整体变慢
+        if(!demo && hitStopGuard <= 0){
+            let frames = 0;
+            if(weight > 0.62) frames = 3;
+            else if(weight > 0.34) frames = 2;
+            if(frames > 0){
+                hitStopFrames = Math.max(hitStopFrames, frames);
+                hitStopGuard = 10;
+            }
+        }
+
+        // 方向震屏
+        triggerShake(3 + weight * 7, 5 + Math.round(weight * 4), dirX, dirY);
+
+        // 重击白闪
+        if(weight > 0.62) impactFlash = Math.max(impactFlash, 0.09 + weight * 0.10);
+
+        // 打击音：连击越高越尖
+        if(!demo){
+            const pitch = 1 + Math.min(comboHits, 16) * 0.055;
+            AudioEngine.play('hit_enemy', pitch);
+        }
+    }
 
     // ========== 武器专属打击特效 ==========
     function weaponFxBaseColor(){
@@ -9289,8 +9363,8 @@ window.addEventListener('unhandledrejection', function(e){
                 const rem = damage-sd;
                 spawnParticles(e.x, e.y, 5, 150, 220, 255, 4, 3, 20, 1);
                 spawnFloatText(e.x, e.y-20, I18N.t('floatShieldBlock', { n: sd }), 150, 220, 255, 18);
-                if(rem>0){ e.health -= rem; e.hitFlash = 6; if(!isDemoMode) AudioEngine.play('hit_enemy'); }
-            } else { e.health -= damage; e.hitFlash = 6; if(!isDemoMode) AudioEngine.play('hit_enemy'); }
+                if(rem>0){ e.health -= rem; e.hitFlash = 6; }
+            } else { e.health -= damage; e.hitFlash = 6; }
             if(player.knockback>0 || knockbackMult>1){
                 const ang = Math.atan2(dy,dx);
                 let kb = (player.knockback||0) * 0.15 * knockbackMult;
@@ -9321,16 +9395,25 @@ window.addEventListener('unhandledrejection', function(e){
                     speedLines.push(sl);
                 }
             }
-            triggerShake(4,6);
+            const impactAngle = Math.atan2(dy, dx);
+            e.hitSquash = 8;
+            e.hitAngle = impactAngle;
+            requestImpact({
+                weight: impactWeightFor(player.weaponId, damage),
+                dirX: Math.cos(impactAngle),
+                dirY: Math.sin(impactAngle)
+            });
             spawnParticles(e.x, e.y, 6, 255, 220, 100, 4, 3, 20, 0);
             spawnParticles(e.x, e.y, 3, type.coreColor.r, type.coreColor.g, type.coreColor.b, 3, 2, 18, 1);
             weaponImpactFX(e, damage, player.weaponId, attackAngle);
             const col = player.immortalActive ? {r:255,g:220,b:255} : ((e.weightClass==='heavy' && player.heavyBonus>0)?{r:245,g:200,b:66}:{r:255,g:229,b:102});
-            if(Settings.get('damageNumbers')) spawnFloatText(e.x, e.y-20, '-'+damage, col.r, col.g, col.b, 18+damage*2);
+            // 伤害数字统一走下面的 damageNumbers（带描边和弹跳），
+            // 以前这里还叠一层浮字，两个数字压在一起反而看不清
             if(Settings.get('damageNumbers')){
                 const dn = getDamageNumber();
                 dn.x = e.x; dn.y = e.y-15; dn.value = damage; dn.life = 1.0;
                 dn.decay = 0.035; dn.vy = -1.2; dn.r = col.r; dn.g = col.g; dn.b = col.b;
+                dn.pop = 1; dn.big = damage >= 8;
                 damageNumbers.push(dn);
             }
             for(let s=0;s<3;s++){
@@ -11341,6 +11424,7 @@ window.addEventListener('unhandledrejection', function(e){
             const e = enemies[i]; const type = e.type;
             if(e.attackTimer>0) e.attackTimer--;
             if(e.hitFlash>0) e.hitFlash--;
+            if(e.hitSquash>0) e.hitSquash--;
             if(e.spawnTimer>0) e.spawnTimer--;
             if(e.spawnPulse > 0) e.spawnPulse -= 0.04;
             if(type.hopper) e.hopTimer = (e.hopTimer || 0) + 1;
@@ -12300,6 +12384,12 @@ window.addEventListener('unhandledrejection', function(e){
         }
         if(bgPulse > 0) bgPulse -= 0.03;
         if(killFlash > 0) killFlash -= 0.04;
+        if(hitStopGuard > 0) hitStopGuard--;
+        if(comboTimer > 0){
+            comboTimer--;
+            if(comboTimer <= 0) comboHits = 0;
+        }
+        if(impactFlash > 0) impactFlash = Math.max(0, impactFlash - 0.035);
         const particleCap = maxParticleCount();
         if(particles.length > particleCap){
             const extra = particles.length - particleCap;
@@ -12442,6 +12532,7 @@ window.addEventListener('unhandledrejection', function(e){
         for(let i=damageNumbers.length-1;i>=0;i--){
             const dn = damageNumbers[i];
             dn.life -= dn.decay; dn.y += dn.vy;
+            if(dn.pop > 0) dn.pop -= 0.16;
             if(dn.life<=0){ recycleDamageNumber(dn); damageNumbers.splice(i,1); }
         }
     }
@@ -13658,9 +13749,14 @@ window.addEventListener('unhandledrejection', function(e){
     function render(){
         const {w,h} = getLogicalSize();
         let shX = 0, shY = 0;
-        if(screenShake.intensity>0.5){
+        if(screenShake.intensity > 0.5){
             shX = (Math.random()-0.5)*screenShake.intensity;
             shY = (Math.random()-0.5)*screenShake.intensity;
+            // 方向冲量：镜头沿被击方向额外顶一段，挨打的方向感就出来了
+            if(screenShake.dirX || screenShake.dirY){
+                shX += screenShake.dirX * screenShake.intensity * 0.55;
+                shY += screenShake.dirY * screenShake.intensity * 0.55;
+            }
         }
         ctx.save();
         ctx.translate(shX, shY);
@@ -13866,6 +13962,16 @@ window.addEventListener('unhandledrejection', function(e){
                     ctx.fill();
                 }
                 ctx.save(); ctx.globalAlpha = pa;
+                // 受击挤压：沿击打方向拉长、垂直方向压扁，命中瞬间肉眼可见地"被打变形"
+                if(e.hitSquash > 0){
+                    const sq = e.hitSquash / 8;
+                    const ha = e.hitAngle || 0;
+                    ctx.translate(sx, sy);
+                    ctx.rotate(ha);
+                    ctx.scale(1 + sq * 0.34, 1 - sq * 0.24);
+                    ctx.rotate(-ha);
+                    ctx.translate(-sx, -sy);
+                }
                 if(flash){
                     ctx.fillStyle = 'rgba(255,255,255,0.9)';
                     ctx.beginPath(); ctx.arc(sx,sy,r,0,Math.PI*2); ctx.fill();
@@ -14395,15 +14501,50 @@ window.addEventListener('unhandledrejection', function(e){
         for(const dn of damageNumbers){
             const sx = dn.x-camera.x, sy = dn.y-camera.y;
             if(sx>-50 && sx<w+50 && sy>-50 && sy<h+50){
-                ctx.font = 'bold '+Math.floor(14+4*dn.life)+'px "Courier New", monospace';
-                ctx.fillStyle = `rgba(${dn.r},${dn.g},${dn.b},${dn.life})`;
-                ctx.fillText(dn.value, sx, sy);
+                // 弹出：数字先冲到 1.6 倍再急落回 1 倍，像被"砸"出来而不是浮出来
+                const popScale = 1 + (dn.pop || 0) * 0.62;
+                const size = Math.floor(14 + 4 * dn.life) * (dn.big ? 1.45 : 1);
+                ctx.save();
+                ctx.translate(sx, sy);
+                ctx.scale(popScale, popScale);
+                ctx.font = 'bold ' + size + 'px "Courier New", monospace';
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = `rgba(8,12,18,${Math.min(1, dn.life) * 0.85})`;
+                ctx.strokeText(dn.value, 0, 0);
+                ctx.fillStyle = `rgba(${dn.r},${dn.g},${dn.b},${Math.min(1, dn.life * 1.2)})`;
+                ctx.fillText(dn.value, 0, 0);
+                ctx.restore();
             }
         }
         ctx.textAlign = 'left';
         ctx.restore();
 
         drawBossDirectionHint(w, h);
+
+        // 连击计数：3 连以上才冒出来，连得越多字越大越烫手，断了立刻消失
+        if(Settings.get('hitFeel') && comboHits >= 3 && comboTimer > 0){
+            const fade = Math.min(1, comboTimer / 12);
+            const grow = Math.min(1, (comboHits - 3) / 20);
+            const hot = Math.min(1, (comboHits - 3) / 17);
+            const size = 24 + grow * 16;
+            const cg = Math.round(232 - hot * 118);
+            const cb = Math.round(112 - hot * 92);
+            const cy = h * 0.16;
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.globalAlpha = fade;
+            ctx.font = 'bold ' + Math.round(size) + 'px "Courier New", monospace';
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = 'rgba(10,12,18,0.82)';
+            ctx.strokeText('×' + comboHits, w / 2, cy);
+            ctx.fillStyle = 'rgb(255,' + cg + ',' + cb + ')';
+            ctx.fillText('×' + comboHits, w / 2, cy);
+            ctx.font = 'bold ' + Math.round(size * 0.38) + 'px "Courier New", monospace';
+            ctx.fillStyle = 'rgba(255,255,255,0.72)';
+            ctx.fillText(I18N.t('comboLabel'), w / 2, cy + size * 0.66);
+            ctx.restore();
+            ctx.textAlign = 'left';
+        }
 
         const vg = ctx.createRadialGradient(w/2, h/2, Math.min(w,h)*0.4, w/2, h/2, Math.max(w,h)*0.75);
         vg.addColorStop(0, 'rgba(0,0,0,0)');
@@ -14438,6 +14579,11 @@ window.addEventListener('unhandledrejection', function(e){
         
         if(bgPulse > 0){
             ctx.fillStyle = `rgba(255,220,255,${bgPulse * 0.4})`;
+            ctx.fillRect(0,0,w,h);
+        }
+
+        if(impactFlash > 0){
+            ctx.fillStyle = `rgba(255,255,255,${impactFlash})`;
             ctx.fillRect(0,0,w,h);
         }
 
@@ -14477,7 +14623,12 @@ window.addEventListener('unhandledrejection', function(e){
                 padState = GamepadInput.poll();
                 // 主菜单演示允许在图鉴打开时继续跑，画面不会僵住，看门狗也不会误判卡死
                 if(!gameOver && !isPaused && (!achievementPanelOpen || isDemoMode)){
-                    if(isDemoMode){
+                    // 命中顿帧：只冻结角色和敌人的动作，粒子、震屏、伤害数字继续跑。
+                    // 观感是"时间被砸停了、火花还在飞"，重量感主要靠这个。
+                    if(hitStopFrames > 0 && !isDemoMode){
+                        hitStopFrames--;
+                        updateVisualEffects();
+                    } else if(isDemoMode){
                         aiMode = true;
                         updateImmortal();
                         updateThrust();
@@ -14968,6 +15119,24 @@ window.addEventListener('unhandledrejection', function(e){
             sw.addEventListener('click', ()=>{
                 const v = !Settings.get('damageNumbers');
                 Settings.set('damageNumbers', v);
+                sw.classList.toggle('on', v);
+                showSavedTip();
+            });
+            const ctrl = document.createElement('div');
+            ctrl.className = 'settings-control';
+            ctrl.appendChild(sw);
+            row.appendChild(ctrl);
+            videoGroup.appendChild(row);
+        }
+        {
+            const row = document.createElement('div');
+            row.className = 'settings-row';
+            row.innerHTML = `<div class="settings-label">${I18N.t('optHitFeel')}</div>`;
+            const sw = document.createElement('div');
+            sw.className = 'switch' + (Settings.get('hitFeel') ? ' on' : '');
+            sw.addEventListener('click', ()=>{
+                const v = !Settings.get('hitFeel');
+                Settings.set('hitFeel', v);
                 sw.classList.toggle('on', v);
                 showSavedTip();
             });
@@ -16019,7 +16188,9 @@ window.addEventListener('unhandledrejection', function(e){
                 while(enemies.length) onEnemyKilled(enemies.pop());
                 return n;
             },
-            state: ()=>({isPaused:isPaused, aiMode:aiMode, gameStarted:gameStarted, gameOver:gameOver})
+            state: ()=>({isPaused:isPaused, aiMode:aiMode, gameStarted:gameStarted, gameOver:gameOver}),
+            feel: ()=>({hitStopFrames:hitStopFrames, hitStopGuard:hitStopGuard, impactFlash:+impactFlash.toFixed(3), comboHits:comboHits, comboTimer:comboTimer, shake:+screenShake.intensity.toFixed(2), dirX:screenShake.dirX, dirY:screenShake.dirY}),
+            impact: (w)=>{ requestImpact({weight:typeof w==='number'?w:0.8, dirX:1, dirY:0}); return {weight:typeof w==='number'?w:0.8, hitStopFrames:hitStopFrames, impactFlash:+impactFlash.toFixed(3), comboHits:comboHits}; }
         };
     }
 
