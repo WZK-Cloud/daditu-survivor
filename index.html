@@ -977,6 +977,17 @@ input[type="range"].settings-slider::-moz-range-thumb {
 .death-btn:active { transform:translateY(4px); box-shadow:0 1px 0 #0a1a1e, 0 3px 10px rgba(0,0,0,0.7); }
 .death-btn.primary { background:linear-gradient(135deg,rgba(245,200,80,0.95),rgba(200,140,30,0.95)); border-color:#f5e56b; color:#1a1410; text-shadow:0 1px 2px rgba(255,255,255,0.3); box-shadow:0 5px 0 #6a4a10, 0 8px 20px rgba(245,229,107,0.3); }
 .death-btn.primary:active { box-shadow:0 1px 0 #6a4a10, 0 3px 10px rgba(0,0,0,0.5); }
+#scoreCardOverlay { position:absolute; left:0; top:0; width:100%; height:100%; display:none; align-items:center; justify-content:center; z-index:120; background:rgba(2,6,9,0.88); }
+#scoreCardOverlay.show { display:flex; }
+.score-card-box { display:flex; flex-direction:column; align-items:center; gap:12px; max-height:94vh; padding:12px; box-sizing:border-box; }
+#scoreCardImg { max-width:min(420px,86vw); max-height:70vh; border-radius:14px; border:1px solid rgba(126,214,223,0.4); box-shadow:0 12px 40px rgba(0,0,0,0.75); }
+.score-card-actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+@media (max-width:520px) {
+    .death-actions { flex-direction:column; width:100%; }
+    .death-btn { width:100%; justify-content:center; box-sizing:border-box; }
+    .score-card-actions { width:100%; flex-direction:column; }
+    .score-card-actions .death-btn { width:100%; }
+}
 
 /* ===== PC 端：技能图标沿用移动端样式，图标下方标注快捷键 ===== */
 @media (hover:hover) and (pointer:fine) {
@@ -2072,7 +2083,17 @@ input[type="range"].settings-slider:hover { border-color:#7ed6df; }
                 <div class="death-stats" id="deathStats"></div>
                 <div class="death-actions">
                     <button id="deathRestartBtn" class="death-btn primary" data-i18n="deathRestart">🔄 再来一局</button>
+                    <button id="deathCardBtn" class="death-btn" data-i18n="deathCard">📸 战绩卡片</button>
                     <button id="deathHomeBtn" class="death-btn" data-i18n="deathHome">🏠 回到主页面</button>
+                </div>
+            </div>
+        </div>
+        <div id="scoreCardOverlay">
+            <div class="score-card-box">
+                <img id="scoreCardImg" alt="score card">
+                <div class="score-card-actions">
+                    <button id="scoreCardSaveBtn" class="death-btn primary" data-i18n="cardSave">💾 保存图片</button>
+                    <button id="scoreCardCloseBtn" class="death-btn" data-i18n="close">关闭</button>
                 </div>
             </div>
         </div>
@@ -2929,6 +2950,7 @@ const I18N = (function(){
             aiIndicator:'🤖 AI 控制中',
             deathRestart:'🔄 再来一局', deathHome:'🏠 回到主页面',
             deathTitle:'你倒下了', deathStats:'击杀数: {k}  |  等级: {l}',
+            deathCard:'📸 战绩卡片', cardSave:'💾 保存图片',
             glTitle:'📋 游戏列表', glSubtitle:'游戏功能一览 · 每个按钮的作用都标注在下方', close:'关闭',
             glHint:'快捷键：空格 攻击 / C 突刺 / Q 旋风 / E 闪现 / F 护盾 / V 减速 / R 仙人形态',
             glLang:'语言', glLangDesc:'支持中文、英文、日文等 8 种语言，切换立即生效',
@@ -3245,6 +3267,7 @@ const I18N = (function(){
             aiIndicator:'🤖 AI in control',
             deathRestart:'🔄 Play Again', deathHome:'🏠 Back to Home',
             deathTitle:'You Fell', deathStats:'Kills: {k}  |  Level: {l}',
+            deathCard:'📸 Score Card', cardSave:'💾 Save Image',
             glTitle:'📋 Game Menu', glSubtitle:'All game functions · each button is described below', close:'Close',
             glHint:'Hotkeys: Space Attack / C Thrust / Q Whirlwind / E Blink / F Shield / V Slow / R Immortal',
             glLang:'Language', glLangDesc:'Switch instantly between 8 languages, 中文 / English / 日本語 …',
@@ -6329,6 +6352,7 @@ window.addEventListener('unhandledrejection', function(e){
     }
     function onEnemyKilled(e){
         kills++;
+        onEliteAffixDeath(e);
         if(typeof recordCodexKill === 'function') recordCodexKill(e);
         if(typeof upgradeKillNova === 'function' && e) upgradeKillNova(e);
         if(!isDemoMode && gameStarted && !gameOver) addCoins(Math.max(1, Math.round(1 * (player.coinBonus || 1))));
@@ -6367,6 +6391,148 @@ window.addEventListener('unhandledrejection', function(e){
             if(challengeBossActive && !enemies.some(e=>e.isBoss)) onChallengeBossDefeated();
         }
         refreshTutorialTrack();
+    }
+
+    // ========== 精英词缀 ==========
+    // 精英每只随机带 1 条（60 杀后 2 条）词缀，效果写在下面，颜色用来画脚下细环
+    const ELITE_AFFIX_DEFS = {
+        split: { key:'split', color:[150,232,255] },
+        toxic: { key:'toxic', color:[138,228,92] },
+        leech: { key:'leech', color:[255,96,128] },
+        thorn: { key:'thorn', color:[255,190,86] },
+        blink: { key:'blink', color:[188,152,255] }
+    };
+    const ELITE_AFFIX_TEXT = {
+        zh: { split:'分裂', toxic:'爆毒', leech:'吸髓', thorn:'尖刺', blink:'瞬移' },
+        en: { split:'Split', toxic:'Toxic', leech:'Leech', thorn:'Thorns', blink:'Blink' }
+    };
+    const ELITE_AFFIX_ORDER = ['split','toxic','leech','thorn','blink'];
+    function eliteAffixText(key){
+        const table = ELITE_AFFIX_TEXT[I18N.getLang()] || ELITE_AFFIX_TEXT.en;
+        return table[key] || key;
+    }
+    function rollEliteAffixes(){
+        const pool = ELITE_AFFIX_ORDER.slice();
+        const out = [];
+        const want = kills >= 60 ? 2 : 1;
+        for(let i = 0; i < want && pool.length; i++){
+            out.push(pool.splice(Math.floor(Math.random()*pool.length), 1)[0]);
+        }
+        return out;
+    }
+    // 爆毒：死后原地留一片毒云，站进去每 40 帧掉 1 血
+    const toxicClouds = [];
+    function spawnToxicCloud(x, y){
+        toxicClouds.push({ x:x, y:y, radius:78, life:300, maxLife:300, tick:0 });
+        if(toxicClouds.length > 12) toxicClouds.shift();
+    }
+    function updateToxicClouds(){
+        for(let i = toxicClouds.length - 1; i >= 0; i--){
+            const c = toxicClouds[i];
+            c.life--;
+            if(c.life <= 0){ toxicClouds.splice(i, 1); continue; }
+            if(!player || player.health <= 0) continue;
+            if(Math.hypot(player.x - c.x, player.y - c.y) < c.radius){
+                c.tick++;
+                if(c.tick >= 40){
+                    c.tick = 0;
+                    const d = applyPlayerDamage(1);
+                    if(d > 0) resolvePlayerHurt(d);
+                }
+            }
+        }
+    }
+    // 吸髓 / 瞬移：每帧跑一次
+    function tickEliteAffixes(e){
+        if(!e.affixes || !e.affixes.length) return;
+        if(e.affixes.includes('leech')){
+            e.leechTimer = (e.leechTimer || 0) - 1;
+            if(e.leechTimer <= 0){
+                e.leechTimer = 60;
+                if(e.health < e.maxHealth && Math.hypot(e.x - player.x, e.y - player.y) < 220){
+                    e.health = Math.min(e.maxHealth, e.health + 1);
+                    spawnFloatText(e.x, e.y - 30, '+1', 255, 96, 128, 14);
+                }
+            }
+        }
+        if(e.affixes.includes('blink')){
+            e.blinkTimer = (e.blinkTimer || 0) - 1;
+            if(e.blinkTimer <= 0){
+                e.blinkTimer = 160 + Math.floor(Math.random()*70);
+                const ang = Math.atan2(player.y - e.y, player.x - e.x);
+                const dist = 160 + Math.random()*60;
+                const nx = Math.max(40, Math.min(WORLD_WIDTH - 40, e.x + Math.cos(ang)*dist));
+                const ny = Math.max(40, Math.min(WORLD_HEIGHT - 40, e.y + Math.sin(ang)*dist));
+                spawnShockRing(e.x, e.y, 46, 188, 152, 255, 14, 2);
+                e.x = nx; e.y = ny;
+                spawnShockRing(nx, ny, 54, 188, 152, 255, 16, 3);
+            }
+        }
+    }
+    // 分裂 / 爆毒：死亡时结算一次
+    function onEliteAffixDeath(e){
+        if(!e || !e.affixes || !e.affixes.length) return;
+        if(e.affixes.includes('toxic')) spawnToxicCloud(e.x, e.y);
+        if(e.affixes.includes('split')){
+            const st = ENEMY_TYPES.grunt;
+            const hp = Math.max(1, Math.ceil(st.healthBase * 1.6));
+            for(let i = 0; i < 2; i++){
+                const ang = (i === 0 ? 0 : Math.PI) + Math.random()*0.7;
+                const sx = Math.max(40, Math.min(WORLD_WIDTH - 40, e.x + Math.cos(ang)*46));
+                const sy = Math.max(40, Math.min(WORLD_HEIGHT - 40, e.y + Math.sin(ang)*46));
+                enemies.push({
+                    x:sx, y:sy, attackTimer:0, radius:st.radius, health:hp, maxHealth:hp, hitFlash:0,
+                    knockbackVX:0, knockbackVY:0, spawnTimer:20, typeKey:'grunt', type:st,
+                    weightClass:'light', wobblePhase:Math.random()*Math.PI*2, phaseTimer:0, phaseActive:false,
+                    summonTimer:0, shield:0, maxShield:0, shieldRegenTimer:0, burnTimer:0, healTimer:0,
+                    stunTimer:0, homeRunTimer:0, homeRunDamage:0, burnTimer2:0, burnDamage2:0, burnTick:0,
+                    spawnPulse:1.0, drainTimer:0, faceAngle:Math.random()*Math.PI*2
+                });
+            }
+            spawnParticles(e.x, e.y, 14, 150, 232, 255, 4, 3, 26, 0);
+        }
+    }
+    // 毒云与词缀标记的绘制
+    function drawToxicClouds(){
+        for(const c of toxicClouds){
+            const sx = c.x - camera.x, sy = c.y - camera.y;
+            if(sx < -c.radius - 40 || sx > 3000 + c.radius || sy < -c.radius - 40) continue;
+            const t = Math.max(0, c.life / c.maxLife);
+            const a = 0.09 + 0.09 * Math.min(1, t * 2.5);
+            const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, c.radius);
+            g.addColorStop(0, 'rgba(120,226,86,' + a + ')');
+            g.addColorStop(0.72, 'rgba(96,200,70,' + (a * 0.65) + ')');
+            g.addColorStop(1, 'rgba(80,180,60,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(sx, sy, c.radius, 0, Math.PI*2); ctx.fill();
+            ctx.strokeStyle = 'rgba(150,240,110,' + (0.16 + 0.10*Math.sin(frameCount*0.07)) + ')';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(sx, sy, c.radius*0.93, 0, Math.PI*2); ctx.stroke();
+        }
+    }
+    function drawEliteAffixMarks(e){
+        const sx = e.x - camera.x, sy = e.y - camera.y;
+        const r = e.type.radius;
+        const first = ELITE_AFFIX_DEFS[e.affixes[0]];
+        const cr = first ? first.color[0] : 230;
+        const cg = first ? first.color[1] : 240;
+        const cb = first ? first.color[2] : 245;
+        // 脚下一条短色条：远处先用颜色分清是哪一类
+        ctx.strokeStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',0.9)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(sx - 11, sy + r + 9);
+        ctx.lineTo(sx + 11, sy + r + 9);
+        ctx.stroke();
+        // 头顶词缀名：一行字，深色描边保证在任何地形上都读得清
+        const label = e.affixes.map(eliteAffixText).join(' · ');
+        ctx.font = 'bold 12px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = 'rgba(3,9,12,0.92)';
+        ctx.strokeText(label, sx, sy - r - 12);
+        ctx.fillStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',1)';
+        ctx.fillText(label, sx, sy - r - 12);
     }
 
     // ========== 敌人 ==========
@@ -6585,6 +6751,7 @@ window.addEventListener('unhandledrejection', function(e){
     let hitStopGuard = 0;
     let impactFlash = 0;   // 屏幕白闪强度，只在重击时出现
     let comboHits = 0;     // 连续命中数，用来给打击音升调
+    let maxComboHits = 0;  // 本局连击峰值，结算卡片用
     let comboTimer = 0;
     let bgPulse = 0;
     let killFlash = 0;
@@ -6870,6 +7037,7 @@ window.addEventListener('unhandledrejection', function(e){
         // 连击计时：0.35 秒内连续命中算同一串
         comboHits = comboTimer > 0 ? Math.min(24, comboHits + 1) : 1;
         comboTimer = 21;
+        if(comboHits > maxComboHits) maxComboHits = comboHits;
 
         // 顿帧：只有够重的攻击才冻，轻击完全不冻，所以不会整体变慢
         if(!demo && hitStopGuard <= 0){
@@ -7039,6 +7207,8 @@ window.addEventListener('unhandledrejection', function(e){
         else if(diff === 'hard'){ player.health = 4; player.maxHealth = 4; }
         enemies = [];
         kills=0; gameOver=false; isPaused=false;
+        maxComboHits=0;
+        toxicClouds.length = 0;
         resetCompanionState();
         storyBossActive = false;
         storyBossDefeated = false;
@@ -7169,6 +7339,127 @@ window.addEventListener('unhandledrejection', function(e){
         if(!loopRunning){ loopRunning = true; gameLoopId = requestAnimationFrame(gameLoop); }
     }
 
+    // ========== 战绩卡片 ==========
+    let scoreCardUrl = '';
+    let scoreCardRank = '';
+    function scoreRankOf(k, combo, sec){
+        const score = k * 1.0 + combo * 1.5 + sec / 12;
+        if(score >= 110) return { letter:'S', color:'#ffd45e', score:Math.round(score) };
+        if(score >= 70)  return { letter:'A', color:'#8ff0a6', score:Math.round(score) };
+        if(score >= 40)  return { letter:'B', color:'#7ed6df', score:Math.round(score) };
+        return { letter:'C', color:'#a8b6bd', score:Math.round(score) };
+    }
+    function scoreCardModeName(en){
+        if(storyMode) return en ? 'Story' : '剧情模式';
+        if(challengeMode) return en ? 'Challenge' : '挑战模式';
+        if(weeklyMode) return en ? 'Weekly' : '每周挑战';
+        return en ? 'Survival' : '普通模式';
+    }
+    function buildScoreCard(){
+        const en = I18N.getLang() === 'en';
+        const W = 640, H = 900;
+        const cv = document.createElement('canvas');
+        cv.width = W; cv.height = H;
+        const g = cv.getContext('2d');
+        const sec = Math.floor(gameTime);
+        const rank = scoreRankOf(kills, maxComboHits, sec);
+
+        const bg = g.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#0d1c22');
+        bg.addColorStop(0.55, '#0a1418');
+        bg.addColorStop(1, '#101c26');
+        g.fillStyle = bg;
+        g.fillRect(0, 0, W, H);
+        g.strokeStyle = 'rgba(126,214,223,0.06)';
+        g.lineWidth = 1;
+        for(let x = 0; x <= W; x += 40){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+        for(let y = 0; y <= H; y += 40){ g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+        g.strokeStyle = 'rgba(126,214,223,0.55)';
+        g.lineWidth = 3;
+        g.strokeRect(18, 18, W - 36, H - 36);
+        g.strokeStyle = 'rgba(126,214,223,0.22)';
+        g.lineWidth = 1;
+        g.strokeRect(28, 28, W - 56, H - 56);
+
+        g.textAlign = 'center';
+        g.fillStyle = '#cfeff5';
+        g.font = 'bold 40px "Microsoft YaHei", "PingFang SC", sans-serif';
+        g.fillText(en ? 'MAP SURVIVOR' : '大地图幸存者', W/2, 92);
+        g.font = '600 15px "Courier New", monospace';
+        g.fillStyle = 'rgba(126,214,223,0.72)';
+        g.fillText('S U R V I V O R   R E P O R T', W/2, 120);
+
+        g.font = 'bold 200px "Courier New", monospace';
+        g.fillStyle = rank.color;
+        g.shadowColor = rank.color;
+        g.shadowBlur = 42;
+        g.fillText(rank.letter, W/2, 372);
+        g.shadowBlur = 0;
+
+        g.strokeStyle = 'rgba(126,214,223,0.28)';
+        g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(80, 420); g.lineTo(W - 80, 420); g.stroke();
+
+        const rows = [
+            [en ? 'KILLS' : '击杀', String(kills)],
+            [en ? 'TIME' : '存活', Math.floor(sec/60) + (en ? 'm ' : ' 分 ') + (sec%60) + (en ? 's' : ' 秒')],
+            [en ? 'LEVEL' : '等级', String(player ? player.level : 1)],
+            [en ? 'BEST COMBO' : '最高连击', maxComboHits > 0 ? '×' + maxComboHits : '—'],
+            [en ? 'WEAPON' : '武器', (WEAPONS[player.weaponId] && WEAPONS[player.weaponId].name) || '—']
+        ];
+        let y = 482;
+        for(const row of rows){
+            g.textAlign = 'left';
+            g.fillStyle = 'rgba(168,196,206,0.85)';
+            g.font = '600 21px "Microsoft YaHei", "PingFang SC", sans-serif';
+            g.fillText(row[0], 90, y);
+            g.textAlign = 'right';
+            g.fillStyle = '#eaf7fb';
+            g.font = 'bold 26px "Courier New", monospace';
+            g.fillText(row[1], W - 90, y);
+            y += 56;
+        }
+
+        g.textAlign = 'center';
+        g.fillStyle = 'rgba(126,214,223,0.82)';
+        g.font = '600 18px "Microsoft YaHei", "PingFang SC", sans-serif';
+        g.fillText(scoreCardModeName(en), W/2, y + 26);
+
+        const d = new Date();
+        const pad = (n)=> String(n).padStart(2, '0');
+        g.fillStyle = 'rgba(140,165,175,0.7)';
+        g.font = '500 15px "Courier New", monospace';
+        g.fillText(d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + '   ' + pad(d.getHours()) + ':' + pad(d.getMinutes()), W/2, H - 54);
+        g.fillStyle = 'rgba(126,214,223,0.45)';
+        g.font = '500 13px "Courier New", monospace';
+        g.fillText('daditu-survivor.pages.dev', W/2, H - 30);
+
+        scoreCardUrl = cv.toDataURL('image/png');
+        scoreCardRank = rank.letter;
+        return scoreCardUrl;
+    }
+    function openScoreCard(){
+        const img = document.getElementById('scoreCardImg');
+        const ov = document.getElementById('scoreCardOverlay');
+        if(!img || !ov) return;
+        img.src = buildScoreCard();
+        ov.classList.add('show');
+        if(window.AudioEngine) AudioEngine.play('button_click');
+    }
+    function closeScoreCard(){
+        const ov = document.getElementById('scoreCardOverlay');
+        if(ov) ov.classList.remove('show');
+    }
+    function saveScoreCard(){
+        if(!scoreCardUrl) return;
+        const a = document.createElement('a');
+        a.href = scoreCardUrl;
+        a.download = '大地图幸存者_' + scoreCardRank + '_' + kills + '杀.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+
     // ========== 死亡界面 ==========
     function updateDeathStats(){
         if(!deathStats) return;
@@ -7192,6 +7483,7 @@ window.addEventListener('unhandledrejection', function(e){
     }
     function returnToHome(e){
         if(e){ e.preventDefault(); e.stopPropagation(); }
+        closeScoreCard();
         if(deathOverlay) deathOverlay.classList.remove('show');
         if(gameListPanel) gameListPanel.classList.remove('show');
         if(settingsPanel) settingsPanel.classList.remove('show');
@@ -9802,6 +10094,13 @@ window.addEventListener('unhandledrejection', function(e){
             chargeTimer:0, chargeState:'idle', chargeAngle:0, hopTimer:Math.random()*40|0
         };
         if(type.ranged) e.rangedAttackTimer = type.attackCooldown*0.5;
+        if(typeKey === 'elite' && !isDemoMode){
+            e.affixes = rollEliteAffixes();
+            e.leechTimer = 60;
+            e.blinkTimer = 160 + Math.floor(Math.random()*70);
+            e.maxHealth = Math.ceil(e.maxHealth * (1 + 0.4 * e.affixes.length));
+            e.health = e.maxHealth;
+        }
         enemies.push(e);
         if(!isDemoMode) AudioEngine.play('spawn_enemy');
         spawnShockRing(sx, sy, type.radius*3, type.color.r, type.color.g, type.color.b, 20, 2);
@@ -9962,6 +10261,11 @@ window.addEventListener('unhandledrejection', function(e){
             hitCount++;
             if(aiMode) aiState.hitCount = (aiState.hitCount||0) + 1;
             let damage = w ? Math.floor(w.damage * player.damageMultiplier) : Math.floor(swordDamage*player.damageMultiplier);
+            // 尖刺词缀：外壳硬，近战只有六成效果，砍上去还冒火星
+            if(e.affixes && e.affixes.includes('thorn')){
+                damage = Math.max(1, Math.floor(damage * 0.6));
+                if(Math.random() < 0.6) spawnParticles(e.x, e.y, 3, 255, 190, 86, 3, 3, 16, 0);
+            }
             if(e.weightClass==='heavy') damage += player.heavyBonus;
             if(player.immortalActive) damage = Math.floor(damage * 5);
             if(type.frontShield){
@@ -12101,12 +12405,14 @@ window.addEventListener('unhandledrejection', function(e){
     // ========== 敌人更新（完整版） ==========
     function updateEnemies(){
         if(gameOver||isPaused) return;
+        updateToxicClouds();
         let playerSlowed = false, slowFactor = 1.0, tookDamageThisFrame = false;
 
         for(let i=enemies.length-1;i>=0;i--){
             const e = enemies[i]; const type = e.type;
             if(e.attackTimer>0) e.attackTimer--;
             if(e.hitFlash>0) e.hitFlash--;
+            tickEliteAffixes(e);
             if(e.hitSquash>0) e.hitSquash--;
             if(e.spawnTimer>0) e.spawnTimer--;
             if(e.spawnPulse > 0) e.spawnPulse -= 0.04;
@@ -14683,6 +14989,13 @@ window.addEventListener('unhandledrejection', function(e){
             }
         }
 
+        drawToxicClouds();
+        for(const e of enemies){
+            if(!e.affixes || !e.affixes.length) continue;
+            const ax = e.x - camera.x, ay = e.y - camera.y;
+            if(ax < -120 || ax > w+120 || ay < -120 || ay > h+120) continue;
+            drawEliteAffixMarks(e);
+        }
         for(const e of enemies){
             const sx = e.x-camera.x, sy = e.y-camera.y;
             if(sx < -100 || sx > w+100 || sy < -100 || sy > h+100) continue;
@@ -16420,6 +16733,14 @@ window.addEventListener('unhandledrejection', function(e){
         closeGameListBtn.addEventListener('touchstart', (e)=>{ e.preventDefault(); e.stopPropagation(); closeGameListPanel(); }, {passive:false});
     }
     if(deathRestartBtn) deathRestartBtn.addEventListener('click', handleRestart);
+    (function bindScoreCard(){
+        const cardBtn = document.getElementById('deathCardBtn');
+        const saveBtn = document.getElementById('scoreCardSaveBtn');
+        const closeBtn = document.getElementById('scoreCardCloseBtn');
+        if(cardBtn) cardBtn.addEventListener('click', openScoreCard);
+        if(saveBtn) saveBtn.addEventListener('click', saveScoreCard);
+        if(closeBtn) closeBtn.addEventListener('click', closeScoreCard);
+    })();
     if(deathHomeBtn) deathHomeBtn.addEventListener('click', returnToHome);
 
     canvas.addEventListener('touchstart', (e)=>e.preventDefault(), {passive:false});
@@ -16965,6 +17286,38 @@ window.addEventListener('unhandledrejection', function(e){
         window.__dbg = {
             getPlayer: ()=>player,
             biome: (k)=>{ if(k) planBiome(k); return currentBiome; },
+            spawnElite: ()=>spawnEnemy(false, 'elite'),
+            eliteWith: (keys)=>{
+                const e = spawnEnemy(false, 'elite');
+                if(e && keys) e.affixes = keys.slice();
+                return e ? { x:Math.round(e.x), y:Math.round(e.y), hp:e.maxHealth, a:e.affixes } : null;
+            },
+            killAffix: ()=>{
+                const idx = enemies.findIndex(x=>x.affixes && x.affixes.length);
+                if(idx < 0) return null;
+                const e = enemies[idx];
+                enemies.splice(idx, 1);
+                onEnemyKilled(e);
+                return { affixes:e.affixes, left:enemies.length };
+            },
+            eliteState: ()=>{
+                const e = enemies.find(x=>x.affixes && x.affixes.length);
+                if(!e) return null;
+                return { a:e.affixes, hp:e.health, max:e.maxHealth, leech:e.leechTimer,
+                         blink:e.blinkTimer, dist:Math.round(Math.hypot(e.x-player.x, e.y-player.y)),
+                         x:Math.round(e.x), y:Math.round(e.y) };
+            },
+            killFirst: ()=>{
+                const e = enemies[0];
+                if(!e) return null;
+                const idx = enemies.indexOf(e);
+                if(idx >= 0) enemies.splice(idx, 1);
+                onEnemyKilled(e);
+                return { type:e.typeKey, affixes:e.affixes || null, left:enemies.length };
+            },
+            card: ()=>{ buildScoreCard(); return { rank:scoreCardRank, len:scoreCardUrl.length }; },
+            affixes: ()=>enemies.filter(e=>e.affixes).map(e=>({ a:e.affixes, hp:e.health, max:e.maxHealth })),
+            toxicClouds: ()=>toxicClouds.length,
             getEnemies: ()=>enemies,
             upgrades: ()=>UPGRADE_POOL.map(u=>({id:u.id, rarity:u.rarity, weaponOnly:u.weaponOnly||null})),
             bullets: ()=>bullets.map(b=>({x:Math.round(b.x), y:Math.round(b.y), angle:+(b.angle||0).toFixed(3), dmg:b.damage})),
